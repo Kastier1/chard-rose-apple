@@ -337,7 +337,7 @@ public class GoalPanel extends JPanel
 		}
 	}
 
-	static Color colorOf(GoalAdvisor.Verdict.Kind kind)
+	public static Color colorOf(GoalAdvisor.Verdict.Kind kind)
 	{
 		switch (kind)
 		{
