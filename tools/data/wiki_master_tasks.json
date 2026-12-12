@@ -1,0 +1,1815 @@
+{
+ "about": "Rows of the OSRS Wiki task tables (name as linked, weight, requirements cell), read 2026-12-12 from each master page or its \"/Slayer assignments\" subpage. Krystilia's Slayer levels from Krystilia/Strategies. CC BY-NC-SA 3.0.",
+ "masters": {
+  "Turael": [
+   [
+    "Banshees",
+    8,
+    "Slayer 15, Combat 20, completion of Priest in Peril"
+   ],
+   [
+    "Bats",
+    7,
+    "Combat 5"
+   ],
+   [
+    "Bears",
+    7,
+    "Combat 13"
+   ],
+   [
+    "Birds",
+    6,
+    ""
+   ],
+   [
+    "Cave bug",
+    8,
+    "Slayer 7"
+   ],
+   [
+    "Cave crawlers",
+    8,
+    "Slayer 10, Combat 10"
+   ],
+   [
+    "Cave slimes",
+    8,
+    "Slayer 17, Combat 15"
+   ],
+   [
+    "Cows",
+    8,
+    ""
+   ],
+   [
+    "Crawling Hands",
+    8,
+    "Slayer 5, completion of Priest in Peril"
+   ],
+   [
+    "Dog slayer task",
+    7,
+    "Combat 15"
+   ],
+   [
+    "Dwarves",
+    7,
+    "Combat 6"
+   ],
+   [
+    "Ghosts",
+    7,
+    "Combat 13"
+   ],
+   [
+    "Goblins",
+    7,
+    ""
+   ],
+   [
+    "Icefiend",
+    8,
+    "Combat 20"
+   ],
+   [
+    "Kalphites",
+    6,
+    "Combat 15"
+   ],
+   [
+    "Lizards",
+    8,
+    "Slayer 22"
+   ],
+   [
+    "Minotaurs",
+    7,
+    "Combat 7"
+   ],
+   [
+    "Monkeys",
+    6,
+    ""
+   ],
+   [
+    "Rats",
+    7,
+    ""
+   ],
+   [
+    "Scorpions",
+    7,
+    "Combat 7"
+   ],
+   [
+    "Skeletons",
+    7,
+    "Combat 15"
+   ],
+   [
+    "Spiders",
+    6,
+    ""
+   ],
+   [
+    "Wolves",
+    7,
+    "Combat 20"
+   ],
+   [
+    "Zombies",
+    7,
+    "Combat 10"
+   ]
+  ],
+  "Spria": [
+   [
+    "Banshee",
+    8,
+    "Slayer 15, Combat 20, completion of Priest in Peril"
+   ],
+   [
+    "Bat",
+    7,
+    "Combat 5"
+   ],
+   [
+    "Bear",
+    7,
+    "Combat 13"
+   ],
+   [
+    "Bird",
+    6,
+    ""
+   ],
+   [
+    "Cave bug",
+    8,
+    "Slayer 7"
+   ],
+   [
+    "Cave crawlers",
+    8,
+    "Slayer 10, Combat 10"
+   ],
+   [
+    "Cave slimes",
+    8,
+    "Slayer 17, Combat 15"
+   ],
+   [
+    "Cows",
+    8,
+    ""
+   ],
+   [
+    "Crawling Hands",
+    8,
+    "Slayer 5, completion of Priest in Peril"
+   ],
+   [
+    "Dog_(disambiguation)",
+    7,
+    "Combat 15"
+   ],
+   [
+    "Dwarves",
+    7,
+    "Combat 6"
+   ],
+   [
+    "Ghost",
+    7,
+    "Combat 13"
+   ],
+   [
+    "Goblin",
+    7,
+    ""
+   ],
+   [
+    "Icefiend",
+    8,
+    "Combat 20"
+   ],
+   [
+    "Kalphite",
+    6,
+    "Combat 15"
+   ],
+   [
+    "Lizard",
+    8,
+    "Slayer 22"
+   ],
+   [
+    "Minotaurs",
+    7,
+    "Combat 7"
+   ],
+   [
+    "Monkey_(monster)",
+    6,
+    ""
+   ],
+   [
+    "Rat",
+    7,
+    ""
+   ],
+   [
+    "Scorpion",
+    7,
+    "Combat 7"
+   ],
+   [
+    "Skeleton",
+    7,
+    "Combat 15"
+   ],
+   [
+    "Sourhog",
+    6,
+    "Completion of A Porcine of Interest"
+   ],
+   [
+    "Spider",
+    6,
+    ""
+   ],
+   [
+    "Wolf",
+    7,
+    "Combat 20"
+   ],
+   [
+    "Zombie",
+    7,
+    "Combat 10"
+   ]
+  ],
+  "Mazchna": [
+   [
+    "Banshee",
+    8,
+    "Slayer 15, Combat 20, completion of Priest in Peril"
+   ],
+   [
+    "Bat",
+    7,
+    "Combat 5"
+   ],
+   [
+    "Bear",
+    6,
+    "Combat 13"
+   ],
+   [
+    "Catablepon",
+    8,
+    "Combat 35"
+   ],
+   [
+    "Cave bug",
+    8,
+    "Slayer 7"
+   ],
+   [
+    "Cave crawlers",
+    8,
+    "Slayer 10, Combat 10"
+   ],
+   [
+    "Cave slimes",
+    8,
+    "Slayer 17, Combat 15"
+   ],
+   [
+    "Cockatrice",
+    8,
+    "Slayer 25, Combat 25, Defence 20"
+   ],
+   [
+    "Crabs",
+    8,
+    "Slayer 1"
+   ],
+   [
+    "Crawling Hands",
+    8,
+    "Slayer 5, completion of Priest in Peril"
+   ],
+   [
+    "Dogs",
+    7,
+    "Combat 15"
+   ],
+   [
+    "Flesh Crawler",
+    7,
+    "Combat 15"
+   ],
+   [
+    "Ghost",
+    7,
+    "Combat 13"
+   ],
+   [
+    "Ghouls",
+    7,
+    "Combat 25, completion of Priest in Peril"
+   ],
+   [
+    "Hill Giant",
+    7,
+    "Combat 25"
+   ],
+   [
+    "Hobgoblin",
+    7,
+    "Combat 20"
+   ],
+   [
+    "Ice warrior",
+    7,
+    "Combat 45"
+   ],
+   [
+    "Kalphite",
+    6,
+    "Combat 15"
+   ],
+   [
+    "Killerwatt",
+    6,
+    "Slayer 37, Combat 50, completion of Ernest the Chicken"
+   ],
+   [
+    "Lizard",
+    8,
+    "Slayer 22"
+   ],
+   [
+    "Mogre",
+    8,
+    "Slayer 32, Combat 30, completion of Skippy and the Mogres"
+   ],
+   [
+    "Pyrefiend",
+    8,
+    "Slayer 30, Combat 25"
+   ],
+   [
+    "Rockslug",
+    8,
+    "Slayer 20, Combat 20"
+   ],
+   [
+    "Scorpion",
+    7,
+    "Combat 7"
+   ],
+   [
+    "Shades",
+    8,
+    "Combat 30"
+   ],
+   [
+    "Skeleton",
+    7,
+    "Combat 15"
+   ],
+   [
+    "Vampyre",
+    6,
+    "Combat 35, completion of Priest in Peril"
+   ],
+   [
+    "Wall beast",
+    7,
+    "Slayer 35, Combat 30, Defence 5"
+   ],
+   [
+    "Wolf",
+    7,
+    "Combat 20"
+   ],
+   [
+    "Zombie",
+    7,
+    "Combat 10"
+   ]
+  ],
+  "Vannaka": [
+   [
+    "Aberrant spectre",
+    8,
+    "Slayer 60, Combat 65, completion of Priest in Peril"
+   ],
+   [
+    "Abyssal demon",
+    5,
+    "Slayer 85, Combat 85, completion of Priest in Peril or Fairytale II - Cure a Queen"
+   ],
+   [
+    "Ankou",
+    8,
+    "Combat 40"
+   ],
+   [
+    "Basilisk",
+    8,
+    "Slayer 40, Combat 40, Defence 20"
+   ],
+   [
+    "Bloodveld",
+    8,
+    "Slayer 50, Combat 50, completion of Priest in Peril"
+   ],
+   [
+    "Blue dragon",
+    7,
+    "Combat 65, partial completion of Dragon Slayer I"
+   ],
+   [
+    "Brine rats",
+    7,
+    "Slayer 47, Combat 45, completion of Olaf's Quest"
+   ],
+   [
+    "Crabs",
+    8,
+    ""
+   ],
+   [
+    "Crocodiles",
+    6,
+    "Combat 50"
+   ],
+   [
+    "Dagannoth",
+    7,
+    "Combat 75, completion of Horror from the Deep"
+   ],
+   [
+    "Dust devil",
+    8,
+    "Slayer 65, Combat 70, partial completion of Desert Treasure I"
+   ],
+   [
+    "Elves",
+    7,
+    "Combat 70, completion of Regicide"
+   ],
+   [
+    "Fever spider",
+    7,
+    "Slayer 42, Combat 40, partial completion of Rum Deal"
+   ],
+   [
+    "Fire giant",
+    7,
+    "Combat 65"
+   ],
+   [
+    "Gargoyle",
+    5,
+    "Slayer 75, Combat 80, completion of Priest in Peril"
+   ],
+   [
+    "Ghouls",
+    7,
+    "Combat 25, completion of Priest in Peril"
+   ],
+   [
+    "Gryphon",
+    10,
+    "Slayer 51, Sailing 45, completion of Troubled Tortugans"
+   ],
+   [
+    "Harpie Bug Swarm",
+    8,
+    "Slayer 33, Combat 45, Firemaking 33"
+   ],
+   [
+    "Hellhound",
+    7,
+    "Combat 75"
+   ],
+   [
+    "Hill Giant",
+    7,
+    "Combat 25"
+   ],
+   [
+    "Hobgoblin",
+    7,
+    "Combat 20"
+   ],
+   [
+    "Ice giant",
+    7,
+    "Combat 50"
+   ],
+   [
+    "Ice warrior",
+    7,
+    "Combat 45"
+   ],
+   [
+    "Infernal Mages",
+    8,
+    "Slayer 45, Combat 40, completion of Priest in Peril"
+   ],
+   [
+    "Jelly",
+    8,
+    "Slayer 52, Combat 57"
+   ],
+   [
+    "Jungle horror",
+    8,
+    "Combat 65, completion of Cabin Fever"
+   ],
+   [
+    "Kalphite",
+    7,
+    "Combat 15"
+   ],
+   [
+    "Kurask",
+    7,
+    "Slayer 70, Combat 65"
+   ],
+   [
+    "Lesser demon",
+    7,
+    "Combat 60"
+   ],
+   [
+    "Mogre",
+    7,
+    "Slayer 32, Combat 30, completion of Skippy and the Mogres"
+   ],
+   [
+    "Molanisk",
+    7,
+    "Slayer 39, Combat 50, completion of Death to the Dorgeshuun"
+   ],
+   [
+    "Moss giant",
+    7,
+    "Combat 40"
+   ],
+   [
+    "Nechryael",
+    5,
+    "Slayer 80, Combat 85, completion of Priest in Peril"
+   ],
+   [
+    "Ogre",
+    7,
+    "Combat 40"
+   ],
+   [
+    "Otherworldly being",
+    8,
+    "Combat 40, completion of Lost City"
+   ],
+   [
+    "Pyrefiend",
+    8,
+    "Slayer 30, Combat 25"
+   ],
+   [
+    "Sea snake",
+    6,
+    "Slayer 40, Combat 50, completion of Royal Trouble"
+   ],
+   [
+    "Shades",
+    8,
+    "Combat 30"
+   ],
+   [
+    "Shadow warrior",
+    8,
+    "Combat 60, completion of Legends' Quest"
+   ],
+   [
+    "Spiritual creatures",
+    8,
+    "Slayer 63, Combat 60, completion of Death Plateau"
+   ],
+   [
+    "Terror dog",
+    6,
+    "Slayer 40, Combat 60, completion of Haunted Mine"
+   ],
+   [
+    "Troll",
+    7,
+    "Combat 60"
+   ],
+   [
+    "Turoth",
+    8,
+    "Slayer 55, Combat 60"
+   ],
+   [
+    "Vampyre",
+    7,
+    "Combat 35, completion of Priest in Peril"
+   ],
+   [
+    "Werewolf",
+    7,
+    "Combat 60, completion of Priest in Peril"
+   ]
+  ],
+  "Chaeldar": [
+   [
+    "Aberrant spectre",
+    8,
+    "Slayer 60, Combat 65, completion of Priest in Peril"
+   ],
+   [
+    "Abyssal demon",
+    12,
+    "Slayer 85, Combat 85, completion of Priest in Peril or Fairytale II - Cure a Queen"
+   ],
+   [
+    "Aviansie",
+    9,
+    "Unlocked the Watch the birdie ability"
+   ],
+   [
+    "Basilisk",
+    7,
+    "Slayer 40, Combat 40, Defence 20"
+   ],
+   [
+    "Black demon",
+    10,
+    "Combat 80"
+   ],
+   [
+    "Bloodveld",
+    8,
+    "Slayer 50, Combat 50, completion of Priest in Peril"
+   ],
+   [
+    "Blue dragon",
+    8,
+    "Combat 65, partial completion of Dragon Slayer I"
+   ],
+   [
+    "Brine rats",
+    7,
+    "Slayer 47, Combat 45, completion of Olaf's Quest"
+   ],
+   [
+    "Cave horror",
+    10,
+    "Slayer 58, Combat 85, completion of Cabin Fever"
+   ],
+   [
+    "Cave kraken",
+    12,
+    "Slayer 87, Combat 80, Magic 50"
+   ],
+   [
+    "Crabs",
+    8,
+    "Slayer 1"
+   ],
+   [
+    "Custodian stalker",
+    11,
+    "Slayer 54, completion of Shadows of Custodia"
+   ],
+   [
+    "Dagannoth",
+    11,
+    "Combat 75, completion of Horror from the Deep"
+   ],
+   [
+    "Dust devil",
+    9,
+    "Slayer 65, Combat 70, partial completion of Desert Treasure I"
+   ],
+   [
+    "Elves",
+    8,
+    "Combat 70, completion of Regicide"
+   ],
+   [
+    "Fever spider",
+    7,
+    "Slayer 42, Combat 40, partial completion of Rum Deal"
+   ],
+   [
+    "Fire giant",
+    12,
+    "Combat 65"
+   ],
+   [
+    "Fossil Island Wyvern",
+    7,
+    "Slayer 66, Combat 60, completion of Bone Voyage and Elemental Workshop I"
+   ],
+   [
+    "Gargoyle",
+    11,
+    "Slayer 75, Combat 80, completion of Priest in Peril"
+   ],
+   [
+    "Greater demon",
+    9,
+    "Combat 70"
+   ],
+   [
+    "Gryphons",
+    10,
+    "Slayer 51, Sailing 45, completion of Troubled Tortugans"
+   ],
+   [
+    "Hellhound",
+    9,
+    "Combat 75"
+   ],
+   [
+    "Jelly",
+    10,
+    "Slayer 52, Combat 57"
+   ],
+   [
+    "Jungle horror",
+    10,
+    "Combat 65, completion of Cabin Fever"
+   ],
+   [
+    "Kalphite",
+    11,
+    "Combat 15"
+   ],
+   [
+    "Kurask",
+    12,
+    "Slayer 70, Combat 65"
+   ],
+   [
+    "Lesser demon",
+    9,
+    "Combat 60"
+   ],
+   [
+    "Lesser Nagua",
+    4,
+    "Slayer 48, completion of Perilous Moons"
+   ],
+   [
+    "Lizardmen",
+    8,
+    "Unlocked the Reptile got ripped ability"
+   ],
+   [
+    "Mutated zygomite",
+    7,
+    "Slayer 57, Combat 60, completion of Lost City"
+   ],
+   [
+    "Nechryael",
+    12,
+    "Slayer 80, Combat 85, completion of Priest in Peril"
+   ],
+   [
+    "Shadow warrior",
+    8,
+    "Combat 60, completion of Legends' Quest"
+   ],
+   [
+    "Skeletal Wyvern",
+    7,
+    "Slayer 72, Combat 70, completion of Elemental Workshop I"
+   ],
+   [
+    "Spiritual creatures",
+    12,
+    "Slayer 63, Combat 60, completion of Death Plateau"
+   ],
+   [
+    "Troll",
+    11,
+    "Combat 60"
+   ],
+   [
+    "Turoth",
+    10,
+    "Slayer 55, Combat 60"
+   ],
+   [
+    "TzHaar",
+    8,
+    "Unlocked the Hot stuff ability"
+   ],
+   [
+    "Vampyre",
+    6,
+    "Unlocked the Actual Vampyre Slayer ability"
+   ],
+   [
+    "Warped creature",
+    6,
+    "Unlocked the Warped Reality ability"
+   ],
+   [
+    "Wyrm",
+    6,
+    "Slayer 62"
+   ]
+  ],
+  "Konar": [
+   [
+    "Aberrant spectre",
+    6,
+    "Slayer 60, Combat 65"
+   ],
+   [
+    "Abyssal demon",
+    9,
+    "Slayer 85, Combat 85, completion of Priest in Peril or Fairytale II - Cure a Queen"
+   ],
+   [
+    "Ankou",
+    5,
+    "Combat 40"
+   ],
+   [
+    "Aviansie",
+    6,
+    "Unlocked the Watch the birdie ability"
+   ],
+   [
+    "Basilisk",
+    5,
+    "Slayer 40, unlocked the Basilocked ability"
+   ],
+   [
+    "Black demon",
+    9,
+    "Combat 80"
+   ],
+   [
+    "Black dragon",
+    6,
+    "Combat 80, partial completion of Dragon Slayer I"
+   ],
+   [
+    "Bloodveld",
+    9,
+    "Slayer 50, Combat 50"
+   ],
+   [
+    "Blue dragon",
+    4,
+    "Combat 65, partial completion of Dragon Slayer I, completion of Watchtower for access to Ogre Enclave"
+   ],
+   [
+    "Boss#Boss_slayer",
+    8,
+    "Unlocked the Like a boss ability"
+   ],
+   [
+    "Brine rat",
+    2,
+    "Slayer 47, Combat 45, completion of Olaf's Quest"
+   ],
+   [
+    "Cave kraken",
+    9,
+    "Slayer 87, Combat 80, Magic 50"
+   ],
+   [
+    "Dagannoth",
+    8,
+    "Combat 75, completion of Horror from the Deep"
+   ],
+   [
+    "Dark beast",
+    5,
+    "Slayer 90, Combat 90, partial completion of Mourning's End Part II"
+   ],
+   [
+    "Drake",
+    10,
+    "Slayer 84"
+   ],
+   [
+    "Dust devil",
+    6,
+    "Slayer 65, Combat 70, partial completion of Desert Treasure I"
+   ],
+   [
+    "Fire giant",
+    9,
+    "Combat 65"
+   ],
+   [
+    "Fossil Island Wyvern",
+    5,
+    "Slayer 66, Combat 60, completion of Bone Voyage and Elemental Workshop I"
+   ],
+   [
+    "Gargoyle",
+    6,
+    "Slayer 75, Combat 80, completion of Priest in Peril"
+   ],
+   [
+    "Greater demon",
+    7,
+    "Combat 75"
+   ],
+   [
+    "Hellhound",
+    8,
+    "Combat 75"
+   ],
+   [
+    "Hydra",
+    10,
+    "Slayer 95"
+   ],
+   [
+    "Jelly",
+    6,
+    "Slayer 52, Combat 57"
+   ],
+   [
+    "Kalphite",
+    9,
+    "Combat 15"
+   ],
+   [
+    "Kurask",
+    3,
+    "Slayer 70, Combat 65, completion of Song of the Elves"
+   ],
+   [
+    "Lesser Nagua",
+    2,
+    "Slayer 48, completion of Perilous Moons"
+   ],
+   [
+    "Lizardmen",
+    8,
+    "Unlocked the Reptile got ripped ability"
+   ],
+   [
+    "Metal dragon",
+    15,
+    "Combat 85, partial completion of Dragon Slayer I"
+   ],
+   [
+    "Mutated Zygomite",
+    2,
+    "Slayer 57, Combat 60, completion of Lost City"
+   ],
+   [
+    "Nechryael",
+    7,
+    "Slayer 80, Combat 85"
+   ],
+   [
+    "Red dragon",
+    5,
+    "Combat 68, partial completion of Dragon Slayer I, unlocked the Seeing red ability"
+   ],
+   [
+    "Skeletal Wyvern",
+    5,
+    "Slayer 72, Combat 70, completion of Elemental Workshop I"
+   ],
+   [
+    "Smoke devil",
+    7,
+    "Slayer 93, Combat 85"
+   ],
+   [
+    "Troll",
+    6,
+    "Combat 60"
+   ],
+   [
+    "Turoth",
+    3,
+    "Slayer 55, Combat 60"
+   ],
+   [
+    "Vampyre",
+    4,
+    "Unlocked the Actual Vampyre Slayer ability"
+   ],
+   [
+    "Warped creature",
+    4,
+    "Unlocked the Warped Reality ability"
+   ],
+   [
+    "Waterfiend",
+    2,
+    "Combat 75, Barbarian Training up to Pyre ships"
+   ],
+   [
+    "Wyrm",
+    10,
+    "Slayer 62"
+   ]
+  ],
+  "Nieve": [
+   [
+    "Aberrant spectre",
+    6,
+    "Slayer 60, Combat 65, completion of Priest in Peril"
+   ],
+   [
+    "Abyssal demon",
+    9,
+    "Slayer 85, Combat 85, completion of Priest in Peril or Fairytale II - Cure a Queen"
+   ],
+   [
+    "Ankou",
+    5,
+    "Combat 40"
+   ],
+   [
+    "Aquanite",
+    5,
+    "Slayer 78, Sailing 73, Unlocked the Lured In ability"
+   ],
+   [
+    "Araxyte",
+    8,
+    "Slayer 92, Completion of Priest in Peril"
+   ],
+   [
+    "Aviansie",
+    6,
+    "Unlocked the Watch the birdie ability"
+   ],
+   [
+    "Basilisk",
+    6,
+    "Slayer 40, unlocked the Basilocked ability"
+   ],
+   [
+    "Black demon",
+    9,
+    "Combat 80"
+   ],
+   [
+    "Black dragon",
+    6,
+    "Combat 80, partial completion of Dragon Slayer I"
+   ],
+   [
+    "Bloodveld",
+    9,
+    "Slayer 50, Combat 50, completion of Priest in Peril"
+   ],
+   [
+    "Blue dragon",
+    4,
+    "Combat 65, partial completion of Dragon Slayer I"
+   ],
+   [
+    "Boss#Boss_slayer",
+    8,
+    "Unlocked the Like a boss ability"
+   ],
+   [
+    "Brine rat",
+    3,
+    "Slayer 47, Combat 45, completion of Olaf's Quest"
+   ],
+   [
+    "Cave horror",
+    5,
+    "Slayer 58, Combat 85, completion of Cabin Fever"
+   ],
+   [
+    "Cave kraken",
+    6,
+    "Slayer 87, Combat 80, Magic 50"
+   ],
+   [
+    "Custodian stalker",
+    8,
+    "Slayer 54, completion of Shadows of Custodia"
+   ],
+   [
+    "Dagannoth",
+    8,
+    "Combat 75, completion of Horror from the Deep"
+   ],
+   [
+    "Dark beast",
+    5,
+    "Slayer 90, Combat 90, partial completion of Mourning's End Part II"
+   ],
+   [
+    "Drake",
+    7,
+    "Slayer 84"
+   ],
+   [
+    "Dust devil",
+    6,
+    "Slayer 65, Combat 70, partial completion of Desert Treasure I"
+   ],
+   [
+    "Elves",
+    4,
+    "Combat 70, completion of Regicide"
+   ],
+   [
+    "Fire giant",
+    9,
+    "Combat 65"
+   ],
+   [
+    "Fossil Island Wyvern",
+    5,
+    "Slayer 66, Combat 60, completion of Bone Voyage and Elemental Workshop I"
+   ],
+   [
+    "Frost dragon",
+    5,
+    "Sailing 87, Combat 85, partial completion of Dragon Slayer I"
+   ],
+   [
+    "Gargoyle",
+    6,
+    "Slayer 75, Combat 80, completion of Priest in Peril"
+   ],
+   [
+    "Greater demon",
+    7,
+    "Combat 75"
+   ],
+   [
+    "Gryphons",
+    7,
+    "Slayer 51, Sailing 45, completion of Troubled Tortugans, Unlocked the Wings Spread ability"
+   ],
+   [
+    "Hellhound",
+    8,
+    "Combat 75"
+   ],
+   [
+    "Kalphite",
+    9,
+    "Combat 15"
+   ],
+   [
+    "Kurask",
+    3,
+    "Slayer 70, Combat 65"
+   ],
+   [
+    "Lizardmen",
+    8,
+    "Unlocked the Reptile got ripped ability"
+   ],
+   [
+    "Metal dragon",
+    12,
+    "Combat 85, partial completion of Dragon Slayer I"
+   ],
+   [
+    "Mutated Zygomite",
+    2,
+    "Slayer 57, Combat 60, completion of Lost City"
+   ],
+   [
+    "Nechryael",
+    7,
+    "Slayer 80, Combat 85, completion of Priest in Peril"
+   ],
+   [
+    "Red dragon",
+    5,
+    "Combat 68, partial completion of Dragon Slayer I, unlocked the Seeing red ability"
+   ],
+   [
+    "Scabarites",
+    4,
+    "Combat 85, partial completion of Contact!"
+   ],
+   [
+    "Skeletal Wyvern",
+    5,
+    "Slayer 72, Combat 70, completion of Elemental Workshop I"
+   ],
+   [
+    "Smoke devil",
+    7,
+    "Slayer 93, Combat 85"
+   ],
+   [
+    "Spiritual creature",
+    6,
+    "Slayer 63, Combat 60, completion of Death Plateau"
+   ],
+   [
+    "Suqah",
+    8,
+    "Combat 85, partial completion of Lunar Diplomacy"
+   ],
+   [
+    "Troll",
+    6,
+    "Combat 60"
+   ],
+   [
+    "Turoth",
+    3,
+    "Slayer 55, Combat 60"
+   ],
+   [
+    "TzHaar",
+    10,
+    "Unlocked the Hot stuff ability"
+   ],
+   [
+    "Vampyre",
+    6,
+    "Unlocked the Actual Vampyre Slayer ability"
+   ],
+   [
+    "Warped creature",
+    6,
+    "Unlocked the Warped Reality ability"
+   ],
+   [
+    "Wyrm",
+    7,
+    "Slayer 62"
+   ]
+  ],
+  "Duradel": [
+   [
+    "Aberrant spectres",
+    7,
+    "Slayer 60, Combat 65, completion of Priest in Peril"
+   ],
+   [
+    "Abyssal demons",
+    12,
+    "Slayer 85, Combat 85, completion of Priest in Peril or Fairytale II - Cure a Queen"
+   ],
+   [
+    "Ankou",
+    5,
+    "Combat 40"
+   ],
+   [
+    "Aquanites",
+    5,
+    "Slayer 78, Sailing 73, Unlocked the Lured In ability"
+   ],
+   [
+    "Araxytes",
+    10,
+    "Slayer 92, Completion of Priest in Peril"
+   ],
+   [
+    "Aviansie",
+    8,
+    "Unlocked the Watch the birdie ability"
+   ],
+   [
+    "Basilisks",
+    7,
+    "Slayer 40, unlocked the Basilocked ability"
+   ],
+   [
+    "Black demons",
+    8,
+    "Combat 80"
+   ],
+   [
+    "Black dragons",
+    9,
+    "Combat 80, partial completion of Dragon Slayer I"
+   ],
+   [
+    "Bloodveld",
+    8,
+    "Slayer 50, Combat 50, completion of Priest in Peril"
+   ],
+   [
+    "Blue dragons",
+    4,
+    "Combat 65, partial completion of Dragon Slayer I"
+   ],
+   [
+    "Boss#Boss_slayer",
+    12,
+    "Unlocked the Like a boss ability"
+   ],
+   [
+    "Cave horrors",
+    4,
+    "Slayer 58, Combat 85, completion of Cabin Fever"
+   ],
+   [
+    "Cave krakens",
+    9,
+    "Slayer 87, Combat 80, Magic 50"
+   ],
+   [
+    "Dagannoth",
+    9,
+    "Combat 75, completion of Horror from the Deep"
+   ],
+   [
+    "Dark beast",
+    11,
+    "Slayer 90, Combat 90, started Mourning's End Part II"
+   ],
+   [
+    "Drake",
+    8,
+    "Slayer 84"
+   ],
+   [
+    "dust devil",
+    5,
+    "Slayer 65, Combat 70, partial completion of Desert Treasure I"
+   ],
+   [
+    "Elves",
+    4,
+    "Combat 70, completion of Regicide"
+   ],
+   [
+    "Fire giants",
+    7,
+    "Combat 65"
+   ],
+   [
+    "Fossil Island wyverns",
+    7,
+    "Slayer 66, Combat 60, completion of Bone Voyage, completion of Elemental Workshop I"
+   ],
+   [
+    "Frost dragon",
+    5,
+    "Sailing 87, Combat 85, partial completion of Dragon Slayer I"
+   ],
+   [
+    "Gargoyles",
+    8,
+    "Slayer 75, Combat 80, completion of Priest in Peril"
+   ],
+   [
+    "Greater demons",
+    9,
+    "Combat 75"
+   ],
+   [
+    "Gryphons",
+    7,
+    "Slayer 51, Sailing 45, completion of Troubled Tortugans, Unlocked the Wings Spread ability"
+   ],
+   [
+    "Hellhounds",
+    10,
+    "Combat 75"
+   ],
+   [
+    "Kalphites",
+    9,
+    "Combat 15"
+   ],
+   [
+    "kurask",
+    4,
+    "Slayer 70, Combat 65"
+   ],
+   [
+    "Lizardmen",
+    10,
+    "Unlocked the Reptile got ripped ability"
+   ],
+   [
+    "Metal dragons",
+    14,
+    "Combat 85, partial completion of Dragon Slayer I"
+   ],
+   [
+    "Zygomites",
+    2,
+    "Slayer 57, Combat 60, completion of Lost City"
+   ],
+   [
+    "Nechryael",
+    9,
+    "Slayer 80, Combat 85, completion of Priest in Peril"
+   ],
+   [
+    "Red dragons",
+    8,
+    "Combat 68, partial completion of Dragon Slayer I, unlocked the Seeing red ability"
+   ],
+   [
+    "Skeletal Wyvern",
+    7,
+    "Slayer 72, Combat 70, completion of Elemental Workshop I"
+   ],
+   [
+    "Smoke devils",
+    9,
+    "Slayer 93, Combat 85"
+   ],
+   [
+    "Spiritual creatures",
+    7,
+    "Slayer 63, Combat 60, completion of Death Plateau"
+   ],
+   [
+    "Suqah",
+    8,
+    "Combat 85, partial completion of Lunar Diplomacy"
+   ],
+   [
+    "Trolls",
+    6,
+    "Combat 60"
+   ],
+   [
+    "TzHaar",
+    10,
+    "Unlocked the Hot stuff ability"
+   ],
+   [
+    "Vampyres",
+    8,
+    "Unlocked the Actual Vampyre Slayer ability"
+   ],
+   [
+    "Warped creature",
+    8,
+    "Unlocked the Warped Reality ability"
+   ],
+   [
+    "Waterfiends",
+    2,
+    "Combat 75, Barbarian Training up to Pyre ships"
+   ],
+   [
+    "Wyrms",
+    8,
+    "Slayer 62"
+   ]
+  ],
+  "Mortimer": [
+   [
+    "Crawling Hands",
+    10,
+    "Slayer 5, completion of Priest in Peril"
+   ],
+   [
+    "Cave crawlers",
+    10,
+    "Slayer 10, Combat 10"
+   ],
+   [
+    "Banshees",
+    10,
+    "Slayer 15, Combat 20, completion of Priest in Peril"
+   ],
+   [
+    "Rockslug",
+    10,
+    "Slayer 20, Combat 20"
+   ],
+   [
+    "Cockatrice",
+    10,
+    "Slayer 25, Combat 25, Defence 20"
+   ],
+   [
+    "Pyrefiends",
+    10,
+    "Slayer 30, Combat 25"
+   ],
+   [
+    "Basilisks",
+    10,
+    "Slayer 40, Combat 40, Defence 20"
+   ],
+   [
+    "Infernal Mages",
+    10,
+    "Slayer 45, Combat 40, completion of Priest in Peril"
+   ],
+   [
+    "Bloodvelds",
+    8,
+    "Slayer 50, Combat 50, completion of Priest in Peril"
+   ],
+   [
+    "Gryphons",
+    10,
+    "Slayer 51, Sailing 45, completion of Troubled Tortugans"
+   ],
+   [
+    "Jellies",
+    10,
+    "Slayer 52, Combat 57"
+   ],
+   [
+    "Custodian stalker",
+    8,
+    "Slayer 54, completion of Shadows of Custodia"
+   ],
+   [
+    "Turoth",
+    10,
+    "Slayer 55, Combat 60"
+   ],
+   [
+    "Warped creatures",
+    10,
+    "Slayer 56, completion of The Path of Glouphrie"
+   ],
+   [
+    "Cave horrors",
+    10,
+    "Slayer 58, Combat 85, completion of Cabin Fever"
+   ],
+   [
+    "Aberrant spectres",
+    10,
+    "Slayer 60, Combat 65, completion of Priest in Peril"
+   ],
+   [
+    "Wyrms",
+    10,
+    "Slayer 62"
+   ],
+   [
+    "Dust devils",
+    8,
+    "Slayer 65, Combat 70, partial completion of Desert Treasure I"
+   ],
+   [
+    "Kurask",
+    10,
+    "Slayer 70, Combat 65"
+   ],
+   [
+    "Venators",
+    10,
+    "Slayer 74, Combat 60, completion of The Blood Moon Rises"
+   ],
+   [
+    "Gargoyles",
+    10,
+    "Slayer 75, Combat 80, completion of Priest in Peril"
+   ],
+   [
+    "Aquanites",
+    10,
+    "Slayer 78, Sailing 73"
+   ],
+   [
+    "Nechryael",
+    8,
+    "Slayer 80, Combat 85, completion of Priest in Peril"
+   ],
+   [
+    "Drakes",
+    10,
+    "Slayer 84"
+   ],
+   [
+    "Abyssal demons",
+    8,
+    "Slayer 85, Combat 85, completion of Priest in Peril or Fairytale II - Cure a Queen"
+   ],
+   [
+    "Dark beast",
+    10,
+    "Slayer 90, Combat 90, started Mourning's End Part II"
+   ],
+   [
+    "Araxytes",
+    8,
+    "Slayer 92, Completion of Priest in Peril"
+   ],
+   [
+    "Smoke devils",
+    8,
+    "Slayer 93, Combat 85"
+   ],
+   [
+    "Hydras",
+    10,
+    "Slayer 95"
+   ]
+  ],
+  "Krystilia": [
+   [
+    "Abyssal demon",
+    5,
+    "Slayer 85"
+   ],
+   [
+    "Ankou",
+    6,
+    ""
+   ],
+   [
+    "Aviansie",
+    7,
+    ""
+   ],
+   [
+    "Bandit",
+    4,
+    ""
+   ],
+   [
+    "Bear",
+    6,
+    ""
+   ],
+   [
+    "Black demon",
+    7,
+    ""
+   ],
+   [
+    "Black dragon",
+    4,
+    ""
+   ],
+   [
+    "Black Knight",
+    3,
+    ""
+   ],
+   [
+    "Bloodveld",
+    4,
+    "Slayer 50"
+   ],
+   [
+    "Chaos druid",
+    5,
+    ""
+   ],
+   [
+    "Dark warrior",
+    4,
+    ""
+   ],
+   [
+    "Dust devil",
+    5,
+    "Slayer 65, partial completion of Desert Treasure I"
+   ],
+   [
+    "Earth warrior",
+    6,
+    ""
+   ],
+   [
+    "Ent",
+    5,
+    ""
+   ],
+   [
+    "Fire giant",
+    7,
+    ""
+   ],
+   [
+    "Greater demon",
+    8,
+    ""
+   ],
+   [
+    "Green dragon",
+    4,
+    ""
+   ],
+   [
+    "Hellhound",
+    7,
+    ""
+   ],
+   [
+    "Hill Giant",
+    3,
+    ""
+   ],
+   [
+    "Ice giant",
+    6,
+    ""
+   ],
+   [
+    "Ice warrior",
+    7,
+    ""
+   ],
+   [
+    "Jelly",
+    5,
+    "Slayer 52"
+   ],
+   [
+    "Lava dragon",
+    3,
+    ""
+   ],
+   [
+    "Lesser demon",
+    6,
+    ""
+   ],
+   [
+    "Magic axe",
+    7,
+    ""
+   ],
+   [
+    "Mammoth",
+    6,
+    ""
+   ],
+   [
+    "Moss giant",
+    4,
+    ""
+   ],
+   [
+    "Nechryael",
+    5,
+    "Slayer 80"
+   ],
+   [
+    "Pirate",
+    3,
+    ""
+   ],
+   [
+    "Revenant",
+    5,
+    ""
+   ],
+   [
+    "Rogue",
+    5,
+    ""
+   ],
+   [
+    "Scorpion",
+    6,
+    ""
+   ],
+   [
+    "Skeleton",
+    5,
+    ""
+   ],
+   [
+    "Spider",
+    6,
+    ""
+   ],
+   [
+    "Spiritual creature",
+    6,
+    "Slayer 63"
+   ],
+   [
+    "Zombie",
+    3,
+    ""
+   ],
+   [
+    "Wilderness boss",
+    8,
+    "Unlocked the Like a boss ability"
+   ]
+  ]
+ }
+}

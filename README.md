@@ -110,6 +110,26 @@ change your mind. Items you untag drop out of the layout on the next sort.
 - **Task summary in chat** – when you finish a slayer task, also put the summary in your chat box (off by default).
 - **Compact panel** – the slayer panel shows only the task, its progress, the route line and the places with their
   Go buttons; the monster details and drops are hidden (off by default).
+- **Training goal** – what you want out of your slayer tasks (default none). See *Training goal* below.
+- **Block slots** – how many tasks you can block (default 6: one per 50 quest points up to 300; 7 with the elite
+  Lumbridge & Draynor Diary). Mortimer only has 2.
+
+## Training goal
+
+Pick a goal, such as **Magic: Ice Barrage**, in the side panel's **Goal** tab or the settings. The tab then shows:
+
+- **Masters, best first** – for each master you can use, the share of tasks that suit the goal once you block the
+  worst ones, and the points left per task you do after paying for the skips (streak bonuses averaged in). The best
+  master needs the fewest Turael swaps to keep going.
+- **Plan for** a master (the best one, or pick another): the tasks to **do** (best first, with the wiki's Slayer XP an
+  hour), the tasks to **block** (the heaviest of the rest, as many as your block slots), what's left to **skip**,
+  reward unlocks to **leave locked**, and good tasks you **can't get yet** and why.
+- **Current task** – whether to do, skip or block it. The Slayer tab shows the same line under your task.
+
+Odds use each master's task weights from the wiki. Your Slayer, combat, Sailing, Defence, Magic and Firemaking levels
+decide which tasks you can get; tasks that need a reward unlock are left out (the plugin can't read your unlocks yet)
+and quests are assumed done. Konar's tasks only count for her places that suit the goal (each place is equally likely),
+and Mortimer's for the better of the two tasks he offers. Advice only: nothing is skipped or blocked for you.
 
 ## How items are classified
 

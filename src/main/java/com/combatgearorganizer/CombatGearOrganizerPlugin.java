@@ -2,6 +2,10 @@ package com.combatgearorganizer;
 
 import com.combatgearorganizer.slayer.SlayerHelper;
 import com.combatgearorganizer.slayer.SlayerMasters;
+import com.combatgearorganizer.slayer.SlayerPanel;
+import com.combatgearorganizer.slayer.goals.GoalAdvisor;
+import com.combatgearorganizer.slayer.goals.GoalPanel;
+import com.combatgearorganizer.slayer.goals.GoalWatch;
 import com.google.inject.Provides;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -115,6 +119,9 @@ public class CombatGearOrganizerPlugin extends Plugin
 	private SlayerHelper slayerHelper;
 
 	@Inject
+	private GoalWatch goalWatch;
+
+	@Inject
 	private PluginManager pluginManager;
 
 	@Inject
@@ -133,7 +140,10 @@ public class CombatGearOrganizerPlugin extends Plugin
 	private final SlayerSwitch slayer = new SlayerSwitch(() -> config.showSlayerPanel(), () -> slayerHelper.start(),
 		() -> slayerHelper.stop(), this::showSlayerPanel);
 
-	/** The one side panel: Slayer and Combat tab sections. Swing thread. */
+	/** What the training goal last said about the current task. Swing thread. */
+	private GoalAdvisor.Verdict lastVerdict;
+
+	/** The one side panel: Slayer, Goal and Combat tab sections. Swing thread. */
 	private OrganizerPanel organizerPanel;
 	private CombatTabPanel combatTabPanel;
 	private NavigationButton navButton;
@@ -173,7 +183,8 @@ public class CombatGearOrganizerPlugin extends Plugin
 			() -> clientThread.invokeLater(this::organizeFromPanel),
 			() -> clientThread.invokeLater(() -> undo(config.tagName())),
 			() -> clientThread.invokeLater(() -> addWornGear(config.tagName())));
-		organizerPanel = new OrganizerPanel(combatTabPanel);
+		final GoalPanel goalPanel = goalWatch.start(this::showGoalVerdict);
+		organizerPanel = new OrganizerPanel(combatTabPanel, goalPanel);
 		final BufferedImage icon = ImageUtil.loadImageResource(SlayerHelper.class, "slayer_icon.png");
 		navButton = NavigationButton.builder()
 			.tooltip("Combat Gear Organizer")
@@ -188,11 +199,13 @@ public class CombatGearOrganizerPlugin extends Plugin
 		shownGrouping = null;
 		combatTabDirty = true;
 		clientThread.invokeLater(this::refreshCombatTab);
+		clientThread.invokeLater(goalWatch::update);
 	}
 
 	@Override
 	protected void shutDown()
 	{
+		goalWatch.stop();
 		keyManager.unregisterKeyListener(hotkeyListener);
 		layoutManager.unregisterAutoLayout(AUTO_LAYOUT_NAME);
 		undoLayouts.clear();
@@ -209,6 +222,17 @@ public class CombatGearOrganizerPlugin extends Plugin
 		slayer.update();
 	}
 
+	/** What the training goal says about the current task, for the Slayer tab. On the Swing thread. */
+	private void showGoalVerdict(GoalAdvisor.Verdict verdict)
+	{
+		lastVerdict = verdict;
+		final SlayerPanel panel = slayerHelper.getPanel();
+		if (panel != null)
+		{
+			panel.setGoalHint(verdict);
+		}
+	}
+
 	/** After the Slayer side started or stopped: show its panel, or none. On the Swing thread. */
 	private void showSlayerPanel()
 	{
@@ -216,6 +240,11 @@ public class CombatGearOrganizerPlugin extends Plugin
 		if (panel != null)
 		{
 			panel.setSlayerPanel(slayerHelper.getPanel());
+		}
+		final SlayerPanel slayerPanel = slayerHelper.getPanel();
+		if (slayerPanel != null)
+		{
+			slayerPanel.setGoalHint(lastVerdict);
 		}
 	}
 
@@ -231,6 +260,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 		{
 			slayerHelper.onGameTick();
 		}
+		goalWatch.onGameTick();
 	}
 
 	@Subscribe
@@ -321,6 +351,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 		}
 		// Bank tag or layout changed in the settings or the panel: show it in the panel
 		clientThread.invokeLater(this::refreshCombatTab);
+		clientThread.invokeLater(goalWatch::onConfigChanged);
 		updateSlayerPanel();
 		if (slayer.isStarted())
 		{

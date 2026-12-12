@@ -12,20 +12,28 @@ import net.runelite.client.ui.components.materialtabs.MaterialTab;
 import net.runelite.client.ui.components.materialtabs.MaterialTabGroup;
 
 /**
- * The plugin's one side panel: a Slayer / Combat tab switcher above the chosen section. Swing thread only.
+ * The plugin's one side panel: a Slayer / Goal / Combat tab switcher above the chosen section. Swing thread only.
  */
 public class OrganizerPanel extends PluginPanel
 {
 	static final String SLAYER = "Slayer";
 	static final String COMBAT_TAB = "Combat tab";
+	static final String GOAL = "Goal";
 	static final String SLAYER_OFF = "Turn on \"Slayer task panel\" in the plugin settings to see your task here.";
 
 	private final JPanel slayerHolder = new JPanel(new BorderLayout());
 	private final MaterialTab slayerTab;
 	private final MaterialTab combatTab;
+	private final MaterialTab goalTab;
 	private final MaterialTabGroup tabs;
 
 	public OrganizerPanel(CombatTabPanel combatTabPanel)
+	{
+		this(combatTabPanel, null);
+	}
+
+	/** {@code goalPanel}: the training goal section, or null for no Goal tab. */
+	public OrganizerPanel(CombatTabPanel combatTabPanel, JComponent goalPanel)
 	{
 		setLayout(new BorderLayout());
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
@@ -39,6 +47,15 @@ public class OrganizerPanel extends PluginPanel
 		slayerTab = new MaterialTab(SLAYER, tabs, slayerHolder);
 		combatTab = new MaterialTab(COMBAT_TAB, tabs, combatTabPanel);
 		tabs.addTab(slayerTab);
+		if (goalPanel != null)
+		{
+			goalTab = new MaterialTab(GOAL, tabs, goalPanel);
+			tabs.addTab(goalTab);
+		}
+		else
+		{
+			goalTab = null;
+		}
 		tabs.addTab(combatTab);
 
 		add(tabs, BorderLayout.NORTH);

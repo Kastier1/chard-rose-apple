@@ -12,6 +12,11 @@ from the wiki, RuneLite world map data and Shortest Path's transport tiles
 (https://github.com/Skretzo/shortest-path, BSD 2-Clause). The data file is
 shared under CC BY-NC-SA 3.0.
 
+slayer_goals.json (com/combatgearorganizer/slayer/) holds slayer master task
+weights, requirements, points, block and skip costs, and training goal task
+ratings, read from the Old School RuneScape Wiki (CC BY-NC-SA 3.0). It is
+shared under CC BY-NC-SA 3.0.
+
 Slayer Sensei's licence:
 
 BSD 2-Clause License
