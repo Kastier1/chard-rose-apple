@@ -183,7 +183,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 			.build();
 		clientToolbar.addNavigation(navButton);
 
-		updateSlayerPanel();
+		slayer.startUp();
 		shownStatus = null;
 		shownGrouping = null;
 		combatTabDirty = true;
