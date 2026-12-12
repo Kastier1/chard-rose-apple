@@ -2,7 +2,6 @@ package com.combatgearorganizer;
 
 import com.combatgearorganizer.slayer.SlayerHelper;
 import com.combatgearorganizer.slayer.SlayerMasters;
-import com.combatgearorganizer.slayer.SlayerPanel;
 import com.google.inject.Provides;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -130,7 +129,9 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Inject
 	private BankSearch bankSearch;
 
-	private boolean slayerStarted;
+	/** Starts and stops the Slayer side on the Swing thread, as its setting says. */
+	private final SlayerSwitch slayer = new SlayerSwitch(() -> config.showSlayerPanel(), () -> slayerHelper.start(),
+		() -> slayerHelper.stop(), this::showSlayerPanel);
 
 	/** The one side panel: Slayer and Combat tab sections. Swing thread. */
 	private OrganizerPanel organizerPanel;
@@ -195,50 +196,26 @@ public class CombatGearOrganizerPlugin extends Plugin
 		keyManager.unregisterKeyListener(hotkeyListener);
 		layoutManager.unregisterAutoLayout(AUTO_LAYOUT_NAME);
 		undoLayouts.clear();
-		if (slayerStarted)
-		{
-			slayerHelper.stop();
-			slayerStarted = false;
-		}
+		slayer.shutDown();
 		clientToolbar.removeNavigation(navButton);
 		navButton = null;
 		organizerPanel = null;
 		combatTabPanel = null;
 	}
 
+	/** Start or stop the Slayer side as its setting says. Any thread: the work happens on the Swing thread. */
 	private void updateSlayerPanel()
 	{
-		if (config.showSlayerPanel() && !slayerStarted)
-		{
-			slayerHelper.start();
-			slayerStarted = true;
-		}
-		else if (!config.showSlayerPanel() && slayerStarted)
-		{
-			slayerHelper.stop();
-			slayerStarted = false;
-		}
-		else
-		{
-			return;
-		}
-		final OrganizerPanel panel = organizerPanel;
-		final SlayerPanel slayer = slayerHelper.getPanel();
-		if (panel != null)
-		{
-			onSwing(() -> panel.setSlayerPanel(slayer));
-		}
+		slayer.update();
 	}
 
-	private static void onSwing(Runnable r)
+	/** After the Slayer side started or stopped: show its panel, or none. On the Swing thread. */
+	private void showSlayerPanel()
 	{
-		if (SwingUtilities.isEventDispatchThread())
+		final OrganizerPanel panel = organizerPanel;
+		if (panel != null)
 		{
-			r.run();
-		}
-		else
-		{
-			SwingUtilities.invokeLater(r);
+			panel.setSlayerPanel(slayerHelper.getPanel());
 		}
 	}
 
@@ -250,7 +227,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 		{
 			refreshCombatTab();
 		}
-		if (slayerStarted)
+		if (slayer.isStarted())
 		{
 			slayerHelper.onGameTick();
 		}
@@ -259,7 +236,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Subscribe
 	public void onScriptPreFired(ScriptPreFired event)
 	{
-		if (slayerStarted)
+		if (slayer.isStarted())
 		{
 			slayerHelper.onScriptPreFired(event);
 		}
@@ -268,7 +245,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Subscribe
 	public void onChatMessage(ChatMessage event)
 	{
-		if (slayerStarted)
+		if (slayer.isStarted())
 		{
 			slayerHelper.onChatMessage(event);
 		}
@@ -277,7 +254,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Subscribe
 	public void onItemContainerChanged(ItemContainerChanged event)
 	{
-		if (slayerStarted)
+		if (slayer.isStarted())
 		{
 			slayerHelper.onItemContainerChanged(event);
 		}
@@ -286,7 +263,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Subscribe
 	public void onWidgetLoaded(WidgetLoaded event)
 	{
-		if (slayerStarted)
+		if (slayer.isStarted())
 		{
 			slayerHelper.onWidgetLoaded(event);
 		}
@@ -296,7 +273,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 	public void onGameStateChanged(GameStateChanged event)
 	{
 		refreshCombatTab();
-		if (slayerStarted)
+		if (slayer.isStarted())
 		{
 			slayerHelper.onGameStateChanged(event);
 		}
@@ -305,7 +282,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Subscribe
 	public void onStatChanged(StatChanged event)
 	{
-		if (slayerStarted)
+		if (slayer.isStarted())
 		{
 			slayerHelper.onStatChanged(event);
 		}
@@ -314,7 +291,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Subscribe
 	public void onNpcLootReceived(NpcLootReceived event)
 	{
-		if (slayerStarted)
+		if (slayer.isStarted())
 		{
 			slayerHelper.onNpcLootReceived(event);
 		}
@@ -323,7 +300,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Subscribe
 	public void onPluginMessage(PluginMessage event)
 	{
-		if (slayerStarted)
+		if (slayer.isStarted())
 		{
 			slayerHelper.onPluginMessage(event);
 		}
@@ -345,7 +322,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 		// Bank tag or layout changed in the settings or the panel: show it in the panel
 		clientThread.invokeLater(this::refreshCombatTab);
 		updateSlayerPanel();
-		if (slayerStarted)
+		if (slayer.isStarted())
 		{
 			slayerHelper.onConfigChanged();
 		}
@@ -357,7 +334,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 		// Bank Tags turned on or off: update the checklist
 		markCombatTabDirty();
 		// e.g. Shortest Path turned on or off: update the panel's directions text
-		if (slayerStarted && event.getPlugin() != this)
+		if (slayer.isStarted() && event.getPlugin() != this)
 		{
 			slayerHelper.onConfigChanged();
 		}
@@ -399,7 +376,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 	 */
 	private void previewSlayerTask(String[] args)
 	{
-		if (!slayerStarted)
+		if (!slayer.isStarted())
 		{
 			sendMessage("Turn on the slayer task panel in the plugin settings first.");
 			return;

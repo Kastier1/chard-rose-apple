@@ -134,6 +134,8 @@ public class SlayerHelper
 	private BankGear bankGear;
 
 	private SlayerLocationData data;
+	/** The bundled data as parsed the first time the Slayer side started; it never changes. */
+	private SlayerLocationData loadedData;
 	private volatile SlayerPanel panel;
 	private BufferedImage markerImage;
 	private SlayerTaskState lastState = SlayerTaskState.NONE;
@@ -178,9 +180,17 @@ public class SlayerHelper
 	/** Item id to what the DPS maths needs about it; empty optional for items that can't be worn. Client thread. */
 	private final Map<Integer, Optional<GearPiece>> pieces = new HashMap<>();
 
+	/**
+	 * Starts the Slayer side and builds its panel. On the Swing thread: the plugin starts it from there (SlayerSwitch).
+	 */
 	public void start()
 	{
-		data = loadData();
+		// Parsed once: turning the panel off and on again doesn't read the 0.5 MB file again on the Swing thread
+		if (loadedData == null)
+		{
+			loadedData = loadData();
+		}
+		data = loadedData;
 		boostWatch = new BoostWatch(BoostWatch.boostableSkills(data));
 		List<String> dropNames = new ArrayList<>();
 		List<String> itemNamesWanted = new ArrayList<>();
