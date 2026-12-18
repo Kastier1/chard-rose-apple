@@ -260,6 +260,93 @@ public class GoalAdvisorTest
 	}
 
 	@Test
+	public void mazchnaBoostingBlocksWikiSlowTasksAndRanksCleanly()
+	{
+		GoalAdvisor.MasterPlan p7 = advisor.plan(TrainingGoal.SLAYER_POINTS, SlayerMasters.MAZCHNA, MAXED, 7);
+		assertEquals(7, p7.getBlocks().size());
+		Set<String> blocked = p7.getBlocks().stream().map(GoalAdvisor.TaskOdds::getTask).collect(Collectors.toSet());
+		assertTrue(blocked.contains("Shades"));
+		assertTrue(blocked.contains("Mogres"));
+		assertTrue(blocked.contains("Wall beasts"));
+		assertTrue(blocked.contains("Killerwatts"));
+		assertTrue(blocked.contains("Rockslugs"));
+		assertTrue(blocked.contains("Cockatrice"));
+		assertTrue(blocked.contains("Cave slimes"));
+		assertEquals(1.0, p7.getDoChance(), EPS);
+		assertEquals(0.0, p7.getSkipsPerTask(), EPS);
+		assertTrue(p7.getNetPoints() > 10.0);
+		assertNotNull(p7.getNote());
+		assertTrue(p7.getNote().contains("660 pts/50"));
+
+		// With 6 slots, only Killerwatts (lowest weight among the 7) remains as a skip
+		GoalAdvisor.MasterPlan p6 = advisor.plan(TrainingGoal.SLAYER_POINTS, SlayerMasters.MAZCHNA, MAXED, 6);
+		assertEquals(1, p6.getSkips().size());
+		assertEquals("Killerwatts", p6.getSkips().get(0).getTask());
+		assertTrue(p6.getNetPoints() > 9.0);
+	}
+
+	@Test
+	public void boostingCalloutTracksStreakMilestonesAndDiaries()
+	{
+		// Logged out: overview
+		GoalAdvisor.BoostingCallout loggedOut = advisor.boostingCallout(PlayerLevels.UNKNOWN, 0);
+		assertFalse(loggedOut.isMilestone());
+		assertFalse(loggedOut.isWarning());
+		assertTrue(loggedOut.getText().contains("49 Mazchna"));
+
+		// Tasks 1-4 give 0 points
+		PlayerLevels streak2 = PlayerLevels.of(99, 126, 99, 99, 99, 99, false, 0, 100, 7, 2, 0, false,
+			Collections.emptySet(), Collections.emptySet());
+		GoalAdvisor.BoostingCallout early = advisor.boostingCallout(streak2, 0);
+		assertTrue(early.isWarning());
+		assertTrue(early.getText().contains("tasks 1-4 give 0 pts"));
+
+		// 10th task offers Konar (90 pts) or Mazchna (30 pts) for 49+1
+		PlayerLevels streak9 = PlayerLevels.of(99, 126, 99, 99, 99, 99, false, 0, 100, 7, 9, 0, false,
+			Collections.emptySet(), Collections.emptySet());
+		GoalAdvisor.BoostingCallout tenth = advisor.boostingCallout(streak9, 0);
+		assertTrue(tenth.isMilestone());
+		assertFalse(tenth.isWarning());
+		assertTrue(tenth.getText(), tenth.getText().contains("#10 (5x)"));
+		assertTrue(tenth.getText(), tenth.getText().contains("Konar (90 pts)"));
+		assertTrue(tenth.getText(), tenth.getText().contains("Mazchna (30 pts)"));
+
+		// 50th task with Elite Kourend Diary -> 300 pts at Konar
+		PlayerLevels streak49Elite = PlayerLevels.of(99, 126, 99, 99, 99, 99, true, 0, 500, 7, 49, 12, false,
+			Collections.emptySet(), Collections.emptySet());
+		GoalAdvisor.BoostingCallout fiftieth = advisor.boostingCallout(streak49Elite, 0);
+		assertTrue(fiftieth.isMilestone());
+		assertFalse(fiftieth.isWarning());
+		assertTrue(fiftieth.getText(), fiftieth.getText().contains("#50 (15x): go to Konar for 300 pts!"));
+		assertTrue(fiftieth.getTooltip(), fiftieth.getTooltip().contains("690 pts/50"));
+		assertTrue(fiftieth.getTooltip(), fiftieth.getTooltip().contains("Wilderness streak: 12"));
+
+		// Active Turael task on #50 warns about 0 pts; active Konar task confirms +300 pts
+		GoalAdvisor.BoostingCallout turael50 = advisor.boostingCallout(streak49Elite, SlayerMasters.TURAEL);
+		assertTrue(turael50.isMilestone());
+		assertTrue(turael50.isWarning());
+		assertTrue(turael50.getText(), turael50.getText().contains("0 pts"));
+		GoalAdvisor.BoostingCallout konar50 = advisor.boostingCallout(streak49Elite, SlayerMasters.KONAR);
+		assertTrue(konar50.isMilestone());
+		assertFalse(konar50.isWarning());
+		assertTrue(konar50.getText(), konar50.getText().contains("+300 pts"));
+
+		// Filler task shows counts to #10 and #50
+		PlayerLevels streak44 = PlayerLevels.of(99, 126, 99, 99, 99, 99, false, 0, 500, 7, 44, 0, false,
+			Collections.emptySet(), Collections.emptySet());
+		GoalAdvisor.BoostingCallout filler = advisor.boostingCallout(streak44, 0);
+		assertFalse(filler.isMilestone());
+		assertTrue(filler.getText(), filler.getText().contains("5 to #10, 5 to #50"));
+		assertTrue(filler.getText(), filler.getText().contains("Mazchna"));
+
+		// Low combat player (60 combat, can't use Konar/Chaeldar) falls back to Vannaka (8 * 15 = 120 pts)
+		PlayerLevels lowCombat49 = PlayerLevels.of(40, 60, 1, 40, 67, 50, false, 0, 100, 3, 49, 0, true,
+			Collections.singleton("PRIEST_IN_PERIL"), Collections.emptySet());
+		GoalAdvisor.BoostingCallout low50 = advisor.boostingCallout(lowCombat49, 0);
+		assertTrue(low50.getText(), low50.getText().contains("Vannaka for 120 pts!"));
+	}
+
+	@Test
 	public void percentFormatting()
 	{
 		assertEquals("31%", GoalAdvisor.percent(0.314));

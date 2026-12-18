@@ -189,6 +189,8 @@ public class GoalWatch
 		boolean lumbridgeElite = client.getVarbitValue(VarbitID.LUMBRIDGE_DIARY_ELITE_COMPLETE) == 1;
 		boolean kourendElite = client.getVarbitValue(VarbitID.KOUREND_DIARY_ELITE_COMPLETE) == 1;
 		int slayerPoints = client.getVarbitValue(VarbitID.SLAYER_POINTS);
+		int slayerStreak = client.getVarbitValue(VarbitID.SLAYER_TASKS_COMPLETED);
+		int wildernessStreak = client.getVarbitValue(VarbitID.SLAYER_WILDERNESS_TASKS_COMPLETED);
 		int mortimerTasks = client.getVarpValue(VarPlayerID.SLAYER_MORTIMER_TASKS_COMPLETED);
 		int autoSlots = PlayerLevels.blockSlotsFor(qp, lumbridgeElite);
 
@@ -203,6 +205,8 @@ public class GoalWatch
 			mortimerTasks,
 			slayerPoints,
 			autoSlots,
+			slayerStreak,
+			wildernessStreak,
 			questsKnown,
 			finishedQuests,
 			startedQuests);

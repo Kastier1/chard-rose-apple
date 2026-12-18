@@ -223,10 +223,28 @@ public class GoalPanel extends JPanel
 		content.add(Box.createVerticalStrut(4));
 	}
 
-	/** Warns when the player lacks Desert Treasure I or 70/94 Magic for Burst / Barrage. */
+	/** Warns when the player lacks Desert Treasure I / Magic levels, or shows live streak boosting advice. */
 	private void drawGoalWarnings()
 	{
 		PlayerLevels l = state.getLevels();
+		if (state.getGoal() == TrainingGoal.SLAYER_POINTS)
+		{
+			GoalAdvisor.BoostingCallout callout = advisor.boostingCallout(l, state.getMasterId());
+			if (callout != null)
+			{
+				content.add(section("Point boosting"));
+				Color color = callout.isWarning() ? SKIP_COLOR
+					: (callout.isMilestone() ? DO_COLOR : ColorScheme.LIGHT_GRAY_COLOR);
+				JLabel label = wrapped(callout.getText(), color);
+				if (callout.getTooltip() != null)
+				{
+					label.setToolTipText(tip(callout.getTooltip()));
+				}
+				content.add(label);
+				content.add(Box.createVerticalStrut(6));
+			}
+			return;
+		}
 		if (state.getGoal() != TrainingGoal.ICE_BARRAGE || !l.isKnown())
 		{
 			return;
@@ -334,7 +352,9 @@ public class GoalPanel extends JPanel
 			String earn = p.getBasePoints() > 0
 				? "+" + Math.round(p.getBasePoints() * advisor.getData().getPointsStreakFactor())
 					+ " a task with streak bonuses"
-				: "no base points (only his task modifiers)";
+				: (m.getId() == SlayerMasters.MORTIMER
+					? "no base points (only his task modifiers)"
+					: "0 base points (earn points on 10th/50th milestone tasks)");
 			content.add(wrapped("Points: " + earn + ", " + m.getSkipCost() + " a skip, so " + signed(p.getNetPoints())
 				+ " for each task you do.", p.getNetPoints() < 0 ? SKIP_COLOR : ColorScheme.LIGHT_GRAY_COLOR));
 			if (p.getNetPoints() < 0 && m.getId() != SlayerMasters.MORTIMER)

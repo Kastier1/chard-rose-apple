@@ -15,8 +15,8 @@ import lombok.Getter;
 @EqualsAndHashCode
 public final class PlayerLevels
 {
-	public static final PlayerLevels UNKNOWN = new PlayerLevels(Collections.emptyMap(), false, 0, -1, -1, false,
-		Collections.emptySet(), Collections.emptySet());
+	public static final PlayerLevels UNKNOWN = new PlayerLevels(Collections.emptyMap(), false, 0, -1, -1, -1, -1,
+		false, Collections.emptySet(), Collections.emptySet());
 
 	private final Map<String, Integer> levels;
 	@Getter
@@ -29,19 +29,28 @@ public final class PlayerLevels
 	/** Auto-detected block slots (min(6, QP / 50) + Elite Lumbridge), or -1 when unknown. */
 	@Getter
 	private final int autoBlockSlots;
+	/** Completed normal Slayer task streak (SLAYER_TASKS_COMPLETED), or -1 when unknown. */
+	@Getter
+	private final int slayerStreak;
+	/** Completed Wilderness Slayer task streak (SLAYER_WILDERNESS_TASKS_COMPLETED), or -1 when unknown. */
+	@Getter
+	private final int wildernessStreak;
 	@Getter
 	private final boolean questsKnown;
 	private final Set<String> finishedQuests;
 	private final Set<String> startedQuests;
 
 	private PlayerLevels(Map<String, Integer> levels, boolean kourendElite, int mortimerTasks, int slayerPoints,
-		int autoBlockSlots, boolean questsKnown, Set<String> finishedQuests, Set<String> startedQuests)
+		int autoBlockSlots, int slayerStreak, int wildernessStreak, boolean questsKnown, Set<String> finishedQuests,
+		Set<String> startedQuests)
 	{
 		this.levels = levels;
 		this.kourendElite = kourendElite;
 		this.mortimerTasks = mortimerTasks;
 		this.slayerPoints = slayerPoints;
 		this.autoBlockSlots = autoBlockSlots;
+		this.slayerStreak = slayerStreak;
+		this.wildernessStreak = wildernessStreak;
 		this.questsKnown = questsKnown;
 		this.finishedQuests = finishedQuests;
 		this.startedQuests = startedQuests;
@@ -49,13 +58,21 @@ public final class PlayerLevels
 
 	public static PlayerLevels of(int slayer, int combat, int sailing, int defence, int magic, int firemaking)
 	{
-		return of(slayer, combat, sailing, defence, magic, firemaking, false, 0, -1, -1, false,
+		return of(slayer, combat, sailing, defence, magic, firemaking, false, 0, -1, -1, -1, -1, false,
 			Collections.emptySet(), Collections.emptySet());
 	}
 
 	public static PlayerLevels of(int slayer, int combat, int sailing, int defence, int magic, int firemaking,
 		boolean kourendElite, int mortimerTasks, int slayerPoints, int autoBlockSlots, boolean questsKnown,
 		Set<String> finishedQuests, Set<String> startedQuests)
+	{
+		return of(slayer, combat, sailing, defence, magic, firemaking, kourendElite, mortimerTasks, slayerPoints,
+			autoBlockSlots, -1, -1, questsKnown, finishedQuests, startedQuests);
+	}
+
+	public static PlayerLevels of(int slayer, int combat, int sailing, int defence, int magic, int firemaking,
+		boolean kourendElite, int mortimerTasks, int slayerPoints, int autoBlockSlots, int slayerStreak,
+		int wildernessStreak, boolean questsKnown, Set<String> finishedQuests, Set<String> startedQuests)
 	{
 		Map<String, Integer> m = new HashMap<>();
 		m.put("slayer", slayer);
@@ -70,6 +87,8 @@ public final class PlayerLevels
 			Math.max(0, mortimerTasks),
 			slayerPoints,
 			autoBlockSlots,
+			slayerStreak,
+			wildernessStreak,
 			questsKnown,
 			Collections.unmodifiableSet(new HashSet<>(finishedQuests)),
 			Collections.unmodifiableSet(new HashSet<>(startedQuests)));

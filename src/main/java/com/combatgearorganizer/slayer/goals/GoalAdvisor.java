@@ -140,6 +140,16 @@ public final class GoalAdvisor
 		String tooltip;
 	}
 
+	/** Live streak-aware point boosting advice (wiki "Slayer reward point#Point boosting" & "#Mazchna boosting"). */
+	@Value
+	public static class BoostingCallout
+	{
+		String text;
+		String tooltip;
+		boolean milestone;
+		boolean warning;
+	}
+
 	private final GoalData data;
 
 	public GoalAdvisor(GoalData data)
@@ -648,6 +658,158 @@ public final class GoalAdvisor
 			sb.append(Character.toUpperCase(w.charAt(0))).append(w.substring(1).toLowerCase(Locale.ROOT));
 		}
 		return sb.toString();
+	}
+
+	/**
+	 * Live streak-aware point boosting callout: tells the player when their next task is a 10th/50th/100th/250th/1000th
+	 * milestone (and how many points their best milestone master awards), warns during tasks 1-4 (0 pts), and summarizes
+	 * Mazchna 49+1 vs Turael 9+1 boosting loops.
+	 */
+	public BoostingCallout boostingCallout(PlayerLevels levels, int currentMasterId)
+	{
+		int konarPts = levels.isKourendElite() ? KONAR_ELITE_POINTS : 18;
+		int mazchna49Plus1 = 45 * 6 + 4 * 30 + konarPts * 15;
+		String loopsTip = "Mazchna 49+1: 49 Mazchna tasks + 50th at Konar = " + mazchna49Plus1
+			+ " pts/50 tasks (50-pt blocks). Turael + Mazchna: 9 Turael + 10th Mazchna + 50th Konar (+120 pts/50 vs "
+			+ "pure Turael). Classic Turael 9+1: 9 Turael + 10th/50th Konar. Use Expeditious bracelets, a cannon and "
+			+ "Lunar NPC Contact (67 Magic).";
+		if (levels.getWildernessStreak() > 0)
+		{
+			loopsTip += " Wilderness streak: " + levels.getWildernessStreak() + " (tracked separately by Krystilia).";
+		}
+
+		if (!levels.isKnown() || levels.getSlayerStreak() < 0)
+		{
+			return new BoostingCallout(
+				"Boosting: 49 Mazchna + 50th Konar (" + mazchna49Plus1 + " pts/50), or 9 Turael + 10th Konar.",
+				loopsTip, false, false);
+		}
+
+		int streak = levels.getSlayerStreak();
+		int next = streak + 1;
+		if (next <= 4)
+		{
+			int needed = 4 - streak;
+			return new BoostingCallout(
+				"Streak " + streak + ": tasks 1-4 give 0 pts. Rush " + needed + " quick "
+					+ (needed == 1 ? "task" : "tasks") + " at Turael/Aya first.",
+				loopsTip, false, true);
+		}
+
+		GoalData.Master best = bestMilestoneMaster(levels);
+		int bestBase = best == null ? 0 : effectiveBasePoints(best, levels);
+		String bestName = best == null ? "Konar" : best.getMaster();
+		boolean mazchnaUsable = isMasterUsable(data.master(SlayerMasters.MAZCHNA), levels);
+		int mult = milestoneMultiplier(next);
+		boolean onNormalTask = currentMasterId > 0 && currentMasterId != SlayerMasters.KRYSTILIA;
+
+		if (mult >= 5)
+		{
+			int bestPts = bestBase * mult;
+			if (onNormalTask)
+			{
+				GoalData.Master cur = data.master(currentMasterId);
+				int curBase = cur == null ? 0 : effectiveBasePoints(cur, levels);
+				String curName = cur == null ? "current master" : cur.getMaster();
+				if (curBase == 0)
+				{
+					return new BoostingCallout(
+						"Task #" + next + " (" + mult + "x) is at " + curName + " (0 pts) - " + bestName
+							+ " gives " + bestPts + " pts.",
+						loopsTip, true, true);
+				}
+				return new BoostingCallout(
+					"Task #" + next + " (" + mult + "x) at " + curName + ": +" + (curBase * mult) + " pts on completion.",
+					loopsTip, true, false);
+			}
+			if (mult == 5 && mazchnaUsable && best != null && best.getId() != SlayerMasters.MAZCHNA)
+			{
+				return new BoostingCallout(
+					"Next task is #" + next + " (5x): " + bestName + " (" + bestPts + " pts), or Mazchna (30 pts) for 49+1.",
+					loopsTip, true, false);
+			}
+			return new BoostingCallout(
+				"Next task is #" + next + " (" + mult + "x): go to " + bestName + " for " + bestPts + " pts!",
+				loopsTip, true, false);
+		}
+
+		int fillersToTen = 9 - (streak % 10);
+		int fillersToFifty = 49 - (streak % 50);
+		String fillerTarget = mazchnaUsable ? "Mazchna (6 pts) or Turael/Aya" : "Turael/Aya";
+		return new BoostingCallout(
+			"Streak " + streak + " (" + fillersToTen + " to #10, " + fillersToFifty + " to #50): boost at "
+				+ fillerTarget + ".",
+			loopsTip, false, false);
+	}
+
+	static int milestoneMultiplier(int taskNumber)
+	{
+		if (taskNumber < 5)
+		{
+			return 0;
+		}
+		if (taskNumber % 1000 == 0)
+		{
+			return 50;
+		}
+		if (taskNumber % 250 == 0)
+		{
+			return 35;
+		}
+		if (taskNumber % 100 == 0)
+		{
+			return 25;
+		}
+		if (taskNumber % 50 == 0)
+		{
+			return 15;
+		}
+		if (taskNumber % 10 == 0)
+		{
+			return 5;
+		}
+		return 1;
+	}
+
+	private int effectiveBasePoints(GoalData.Master m, PlayerLevels levels)
+	{
+		return m.getId() == SlayerMasters.KONAR && levels.isKourendElite() ? KONAR_ELITE_POINTS : m.getPoints();
+	}
+
+	private boolean isMasterUsable(GoalData.Master m, PlayerLevels levels)
+	{
+		if (m == null)
+		{
+			return false;
+		}
+		boolean ninetyNineSlayer = levels.isKnown() && levels.get("slayer") >= 99;
+		int reqCombat = ninetyNineSlayer ? 0 : m.getRequires().getOrDefault("combat", 0);
+		int reqSlayer = m.getRequires().getOrDefault("slayer", 0);
+		return missingMaster(levels, reqCombat, reqSlayer, m.getQuestsFinished(), m.getQuestsStarted()) == null;
+	}
+
+	private GoalData.Master bestMilestoneMaster(PlayerLevels levels)
+	{
+		GoalData.Master best = null;
+		int bestPts = -1;
+		for (GoalData.Master m : data.getMasters())
+		{
+			if (m.getId() == SlayerMasters.KRYSTILIA || m.getId() == SlayerMasters.MORTIMER)
+			{
+				continue;
+			}
+			if (!isMasterUsable(m, levels))
+			{
+				continue;
+			}
+			int pts = effectiveBasePoints(m, levels);
+			if (pts > bestPts)
+			{
+				bestPts = pts;
+				best = m;
+			}
+		}
+		return best;
 	}
 
 	/** "12%" or "0.5%". */

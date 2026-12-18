@@ -6,6 +6,9 @@ package com.combatgearorganizer.slayer;
 public final class SlayerMasters
 {
 	public static final int TURAEL = 1;
+	public static final int MAZCHNA = 2;
+	public static final int VANNAKA = 3;
+	public static final int CHAELDAR = 4;
 	public static final int DURADEL = 5;
 	public static final int NIEVE = 6;
 	public static final int KRYSTILIA = 7;

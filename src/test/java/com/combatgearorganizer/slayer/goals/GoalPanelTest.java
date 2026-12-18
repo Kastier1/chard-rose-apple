@@ -62,6 +62,22 @@ public class GoalPanelTest
 	}
 
 	@Test
+	public void showsLiveMilestoneCalloutForSlayerPoints() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			GoalPanel p = new GoalPanel(advisor, g -> { });
+			PlayerLevels streak49 = PlayerLevels.of(99, 126, 99, 99, 99, 99, true, 0, 500, 7, 49, 0, false,
+				Collections.emptySet(), Collections.emptySet());
+			p.update(new GoalPanel.State(TrainingGoal.SLAYER_POINTS, streak49, 0, 0, 0, null, null));
+			String all = text(p);
+			assertTrue(all, all.contains("Point boosting"));
+			assertTrue(all, all.contains("Next task is #50 (15x): go to Konar for 300 pts!"));
+			assertTrue(all, all.contains("Mazchna"));
+		});
+	}
+
+	@Test
 	public void warnsWhenMagicIsBelow94ForBarrage() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->

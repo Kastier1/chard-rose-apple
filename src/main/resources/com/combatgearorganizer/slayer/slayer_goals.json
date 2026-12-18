@@ -3119,11 +3119,12 @@
 			],
 			"masterNotes": {
 				"Konar": "Konar picks the place, each equally likely. Barrage tasks only count in multicombat places like Catacombs of Kourend; chances allow for that.",
-				"Krystilia": "All tasks are in the Wilderness. Toggle \"I Wildy More Slayer\" ON for free to get abyssal demons, dust devils, jellies and nechryael. In Wilderness Slayer Cave Blood Barrage helps sustain.",
+				"Krystilia": "All tasks are in the Wilderness. Toggle \"I Wildy More Slayer\" ON for free for abyssal demons, dust devils, jellies and nechryael. Use Blighted ancient ice sacks, Accursed sceptre (+50% dmg) and Blood Barrage to sustain.",
 				"Mortimer": "Offers 2 tasks to choose from (3 after 50 Mortimer tasks). Skips cost 100 points and Turael cannot swap his tasks."
 			},
 			"sources": [
 				"https://oldschool.runescape.wiki/w/Slayer_training#Task_summary",
+				"https://oldschool.runescape.wiki/w/Pay-to-play_Magic_training#Slayer",
 				"https://oldschool.runescape.wiki/w/Mortimer/Strategies",
 				"https://oldschool.runescape.wiki/w/Krystilia/Strategies",
 				"Slayer task/<task> pages"
@@ -3365,7 +3366,7 @@
 				{
 					"task": "Birds",
 					"rating": "best",
-					"note": "Turael boosting: chickens in seconds.",
+					"note": "Turael boosting: Lumbridge / Kebos / Morytania chickens with cannon.",
 					"masters": [
 						"Turael",
 						"Spria"
@@ -3374,7 +3375,7 @@
 				{
 					"task": "Cows",
 					"rating": "best",
-					"note": "Turael boosting: Lumbridge cows in seconds.",
+					"note": "Turael boosting: Lumbridge cow field with cannon (Cowbell amulet).",
 					"masters": [
 						"Turael",
 						"Spria"
@@ -3383,7 +3384,7 @@
 				{
 					"task": "Goblins",
 					"rating": "best",
-					"note": "Turael boosting: Lumbridge goblins in seconds.",
+					"note": "Turael boosting: Lumbridge goblins with cannon (Cowbell amulet).",
 					"masters": [
 						"Turael",
 						"Spria"
@@ -3392,7 +3393,7 @@
 				{
 					"task": "Rats",
 					"rating": "best",
-					"note": "Turael boosting: Varrock / Lumbridge rats in seconds.",
+					"note": "Turael boosting: Lumbridge / Varrock Sewers rats with cannon.",
 					"masters": [
 						"Turael",
 						"Spria"
@@ -3401,7 +3402,7 @@
 				{
 					"task": "Spiders",
 					"rating": "best",
-					"note": "Turael boosting: Lumbridge spiders in seconds.",
+					"note": "Turael boosting: Lumbridge giant spiders with cannon.",
 					"masters": [
 						"Turael",
 						"Spria"
@@ -3410,70 +3411,7 @@
 				{
 					"task": "Monkeys",
 					"rating": "best",
-					"note": "Turael boosting: Karamja monkeys in seconds.",
-					"masters": [
-						"Turael",
-						"Spria"
-					]
-				},
-				{
-					"task": "Bats",
-					"rating": "best",
-					"note": "Turael boosting: Silvarea / Taverley bats.",
-					"masters": [
-						"Turael",
-						"Spria"
-					]
-				},
-				{
-					"task": "Ghosts",
-					"rating": "best",
-					"note": "Turael boosting: Catacombs / Stronghold ghosts.",
-					"masters": [
-						"Turael",
-						"Spria"
-					]
-				},
-				{
-					"task": "Skeletons",
-					"rating": "best",
-					"note": "Turael boosting: Edgeville / Catacombs skeletons.",
-					"masters": [
-						"Turael",
-						"Spria"
-					]
-				},
-				{
-					"task": "Zombies",
-					"rating": "best",
-					"note": "Turael boosting: Edgeville / Draynor zombies.",
-					"masters": [
-						"Turael",
-						"Spria"
-					]
-				},
-				{
-					"task": "Bears",
-					"rating": "good",
-					"note": "Turael boosting: south of Legends Guild.",
-					"masters": [
-						"Turael",
-						"Spria"
-					]
-				},
-				{
-					"task": "Dwarves",
-					"rating": "good",
-					"note": "Turael boosting: Ice Mountain / Falador.",
-					"masters": [
-						"Turael",
-						"Spria"
-					]
-				},
-				{
-					"task": "Dogs",
-					"rating": "good",
-					"note": "Turael boosting: McGrubors Wood / Nardah jackals.",
+					"note": "Turael boosting: Karamja (CKR) or Ardougne Zoo with cannon.",
 					"masters": [
 						"Turael",
 						"Spria"
@@ -3481,62 +3419,78 @@
 				},
 				{
 					"task": "Scorpions",
-					"rating": "good",
-					"note": "Turael boosting: Al Kharid mine.",
+					"rating": "best",
+					"note": "Avium Savannah (AJP / Quetzal) multi-combat cannon, or Al Kharid mine.",
 					"masters": [
 						"Turael",
-						"Spria"
+						"Spria",
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Zombies",
+					"rating": "best",
+					"note": "Undead cows & chickens west of Ectofuntus (Ectophial / ALQ), cannonable.",
+					"masters": [
+						"Turael",
+						"Spria",
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Skeletons",
+					"rating": "best",
+					"note": "Edgeville Dungeon (DKR / Paddewwa) or Digsite Zarosian Temple, cannonable.",
+					"masters": [
+						"Turael",
+						"Spria",
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Bats",
+					"rating": "best",
+					"note": "Near Limestone Mine (Digsite pendant / Earth Altar), cannonable.",
+					"masters": [
+						"Turael",
+						"Spria",
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Bears",
+					"rating": "best",
+					"note": "Ardougne Mine (BLR / Quest cape), cannonable.",
+					"masters": [
+						"Turael",
+						"Spria",
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Dogs",
+					"rating": "best",
+					"note": "Kharidian Desert jackals (Nardah / DLQ), cannonable.",
+					"masters": [
+						"Turael",
+						"Spria",
+						"Mazchna"
 					]
 				},
 				{
 					"task": "Wolves",
-					"rating": "good",
-					"note": "Turael boosting: White Wolf Mountain.",
+					"rating": "best",
+					"note": "Stronghold of Security (Skull sceptre) or White Wolf Mountain, cannonable.",
 					"masters": [
 						"Turael",
-						"Spria"
+						"Spria",
+						"Mazchna"
 					]
 				},
 				{
-					"task": "Crawling hands",
+					"task": "Dwarves",
 					"rating": "good",
-					"note": "Turael boosting: Slayer Tower ground floor.",
-					"masters": [
-						"Turael",
-						"Spria"
-					]
-				},
-				{
-					"task": "Banshees",
-					"rating": "good",
-					"note": "Turael boosting: Slayer Tower / Catacombs.",
-					"masters": [
-						"Turael",
-						"Spria"
-					]
-				},
-				{
-					"task": "Cave bugs",
-					"rating": "good",
-					"note": "Turael boosting: Lumbridge Swamp Caves.",
-					"masters": [
-						"Turael",
-						"Spria"
-					]
-				},
-				{
-					"task": "Cave crawlers",
-					"rating": "good",
-					"note": "Turael boosting: Fremennik Slayer Dungeon.",
-					"masters": [
-						"Turael",
-						"Spria"
-					]
-				},
-				{
-					"task": "Cave slimes",
-					"rating": "good",
-					"note": "Turael boosting: Lumbridge Swamp Caves.",
+					"note": "White Wolf Tunnel (Taverley teleport), cannonable.",
 					"masters": [
 						"Turael",
 						"Spria"
@@ -3545,7 +3499,7 @@
 				{
 					"task": "Minotaurs",
 					"rating": "good",
-					"note": "Turael boosting: Stronghold of Security.",
+					"note": "Stronghold of Security (Skull sceptre), cannonable.",
 					"masters": [
 						"Turael",
 						"Spria"
@@ -3554,7 +3508,146 @@
 				{
 					"task": "Sourhogs",
 					"rating": "good",
-					"note": "Turael boosting: Draynor sourhog cave.",
+					"note": "Draynor sourhog cave (reinforced goggles).",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Catablepon",
+					"rating": "good",
+					"note": "Stronghold of Security (Skull sceptre): cannonable; Magic works well.",
+					"masters": [
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Fleshcrawlers",
+					"rating": "good",
+					"note": "Stronghold of Security (Skull sceptre): cannonable; low Magic defence.",
+					"masters": [
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Hill giants",
+					"rating": "good",
+					"note": "Giant Pit (DJR): safespot walls so cannon hits multiple giants.",
+					"masters": [
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Hobgoblins",
+					"rating": "good",
+					"note": "Hobgoblin Peninsula (AIQ / Crafting Guild), cannonable.",
+					"masters": [
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Ice warriors",
+					"rating": "good",
+					"note": "Asgarnian Ice Dungeon (Giantsoul amulet / AIQ), cannonable.",
+					"masters": [
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Lizards",
+					"rating": "good",
+					"note": "Sulphur lizards in Karuulm (Rada's 3 / CIR): cannonable, no ice coolers.",
+					"masters": [
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Pyrefiends",
+					"rating": "good",
+					"note": "Isle of Souls (BJP), cannonable.",
+					"masters": [
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Vampyres",
+					"rating": "good",
+					"note": "West of Burgh de Rott (Morytania legs 3), cannonable.",
+					"masters": [
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Ghosts",
+					"rating": "good",
+					"note": "Catacombs of Kourend (Xeric's Heart): multi-combat.",
+					"masters": [
+						"Turael",
+						"Spria",
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Ghouls",
+					"rating": "good",
+					"note": "Salve Graveyard (Salve Graveyard teleport / CKS): quick low-HP kills.",
+					"masters": [
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Banshees",
+					"rating": "good",
+					"note": "Slayer Tower (Slayer ring / CKS): earmuffs or Slayer helmet.",
+					"masters": [
+						"Turael",
+						"Spria",
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Crawling hands",
+					"rating": "good",
+					"note": "Slayer Tower ground floor (Slayer ring / CKS): fast one-shots.",
+					"masters": [
+						"Turael",
+						"Spria",
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Crabs",
+					"rating": "ok",
+					"note": "Avium Savannah sand crabs (AJP): multi-combat, not cannonable.",
+					"masters": [
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Cave bugs",
+					"rating": "ok",
+					"note": "Dorgesh-Kaan South Dungeon (AJQ, 15 spawns, faster than Lumbridge); light source.",
+					"masters": [
+						"Turael",
+						"Spria",
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Cave crawlers",
+					"rating": "ok",
+					"note": "Fremennik Slayer Dungeon (Slayer ring / AJR) or Dorgesh-Kaan (AJQ); poisonous.",
+					"masters": [
+						"Turael",
+						"Spria",
+						"Mazchna"
+					]
+				},
+				{
+					"task": "Cave slimes",
+					"rating": "ok",
+					"note": "Dorgesh-Kaan South Dungeon (AJQ) or Lumbridge Swamp; poisonous + light source.",
 					"masters": [
 						"Turael",
 						"Spria"
@@ -3562,12 +3655,14 @@
 				}
 			],
 			"masterNotes": {
-				"Turael": "Turael boosting: do 9 fast tasks at Turael/Aya, then every 10th/50th/100th task at Konar or Duradel for streak bonuses.",
+				"Mazchna": "Mazchna boosting (6 pts/task, 50-pt blocks): do 49 Mazchna tasks + 50th at Konar for 660 pts/50 tasks (690 with Elite Kourend), or take Mazchna on every 10th task while Turael boosting (+120 pts/50). Bring Expeditious bracelets, a cannon and Lunar NPC Contact (67 Magic).",
+				"Turael": "Turael boosting: do 9 fast tasks at Turael/Aya with Expeditious bracelets, a cannon and Lunar NPC Contact, then every 10th/50th/100th at Konar (or Mazchna on 10ths and Konar on 50ths).",
 				"Krystilia": "Highest base points (25/task, separate Wilderness streak) \u2014 great for farming points without risking your normal streak.",
 				"Konar": "18 pts/task (20 with Elite Kourend Diary) plus Brimstone keys; top choice for 10th/50th/100th milestone tasks."
 			},
 			"sources": [
-				"https://oldschool.runescape.wiki/w/Slayer_reward_point"
+				"https://oldschool.runescape.wiki/w/Slayer_reward_point#Point_boosting",
+				"https://oldschool.runescape.wiki/w/Slayer_reward_point#Mazchna_boosting"
 			]
 		},
 		{
