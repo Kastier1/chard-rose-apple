@@ -1,16 +1,21 @@
 package com.combatgearorganizer;
 
 import com.combatgearorganizer.slayer.SlayerHelper;
+import com.combatgearorganizer.slayer.SlayerMasters;
 import com.google.inject.Provides;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
+import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
@@ -20,9 +25,15 @@ import net.runelite.api.ItemComposition;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.CommandExecuted;
+import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.events.ScriptPreFired;
+import net.runelite.api.events.StatChanged;
+import net.runelite.api.events.WidgetLoaded;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.widgets.Widget;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.chat.ChatMessageBuilder;
 import net.runelite.client.chat.ChatMessageManager;
@@ -30,30 +41,38 @@ import net.runelite.client.chat.QueuedMessage;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
+import net.runelite.client.events.NpcLootReceived;
+import net.runelite.client.events.PluginChanged;
+import net.runelite.client.events.PluginMessage;
 import net.runelite.client.game.ItemEquipmentStats;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.ItemStats;
 import net.runelite.client.game.ItemVariationMapping;
-import net.runelite.client.events.PluginChanged;
+import net.runelite.client.game.chatbox.ChatboxPanelManager;
 import net.runelite.client.input.KeyManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDependency;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.PluginManager;
+import net.runelite.client.plugins.bank.BankSearch;
 import net.runelite.client.plugins.banktags.BankTagsPlugin;
 import net.runelite.client.plugins.banktags.BankTagsService;
 import net.runelite.client.plugins.banktags.TagManager;
 import net.runelite.client.plugins.banktags.tabs.Layout;
 import net.runelite.client.plugins.banktags.tabs.LayoutManager;
 import net.runelite.client.plugins.slayer.SlayerPlugin;
+import net.runelite.client.ui.ClientToolbar;
+import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.util.HotkeyListener;
+import net.runelite.client.util.ImageUtil;
 import net.runelite.client.util.Text;
 
 @Slf4j
 @PluginDescriptor(
 	name = "Combat Gear Organizer",
 	description = "Lays out your combat gear bank tag, and shows where to do your slayer task",
-	tags = {"bank", "tag", "layout", "gear", "combat", "organize", "sort", "slayer", "task", "shortest path"}
+	tags = {"bank", "tag", "layout", "gear", "combat", "organize", "sort", "slayer", "task", "shortest path", "drops",
+		"collection log", "dps"}
 )
 @PluginDependency(BankTagsPlugin.class)
 @PluginDependency(SlayerPlugin.class)
@@ -61,6 +80,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 {
 	static final String ORGANIZE_COMMAND = "gearsort";
 	static final String ADD_WORN_COMMAND = "gearadd";
+	static final String SLAYER_TASK_COMMAND = "slayertask";
 	static final String UNDO_ARGUMENT = "undo";
 	/** Shows as "Auto layout: Combat gear" on a laid-out tag tab's menu, with a preview and Keep / Undo. */
 	static final String AUTO_LAYOUT_NAME = "Combat gear";
@@ -98,10 +118,37 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Inject
 	private PluginManager pluginManager;
 
-	private boolean slayerStarted;
+	@Inject
+	private ConfigManager configManager;
 
-	/** Layout of each tag before this plugin last overwrote it, for ::gearsort undo. Cleared on shutdown. */
+	@Inject
+	private ClientToolbar clientToolbar;
+
+	@Inject
+	private ChatboxPanelManager chatboxPanelManager;
+
+	@Inject
+	private BankSearch bankSearch;
+
+	/** Starts and stops the Slayer side on the Swing thread, as its setting says. */
+	private final SlayerSwitch slayer = new SlayerSwitch(() -> config.showSlayerPanel(), () -> slayerHelper.start(),
+		() -> slayerHelper.stop(), this::showSlayerPanel);
+
+	/** The one side panel: Slayer and Combat tab sections. Swing thread. */
+	private OrganizerPanel organizerPanel;
+	private volatile CombatTabPanel combatTabPanel;
+	private NavigationButton navButton;
+	/** Read the Combat tab state again on the next tick, e.g. after a Bank Tags setting changed. */
+	private volatile boolean combatTabDirty = true;
+	/** What the Combat tab section last showed. Client thread. */
+	private CombatTabStatus shownStatus;
+	private Grouping shownGrouping;
+	private boolean lastBankOpen;
+
+	/** Layout of each tag before this plugin last overwrote it, for ::gearsort undo. Client thread only. */
 	private final Map<String, int[]> undoLayouts = new HashMap<>();
+	/** Numbers Keep/Undo previews so an earlier prompt's onClose can't clobber a newer one. Client thread only. */
+	private int previewGeneration;
 
 	private final HotkeyListener hotkeyListener = new HotkeyListener(() -> config.hotkey())
 	{
@@ -124,7 +171,33 @@ public class CombatGearOrganizerPlugin extends Plugin
 		keyManager.registerKeyListener(hotkeyListener);
 		layoutManager.registerAutoLayout(this, AUTO_LAYOUT_NAME,
 			previous -> new Layout(previous.getTag(), buildArrangement(previous.getTag(), previous)));
-		updateSlayerPanel();
+
+		combatTabPanel = new CombatTabPanel(this::chooseTag, this::chooseGrouping,
+			() -> clientThread.invokeLater(this::organizeFromPanel),
+			() -> clientThread.invokeLater(() -> undo(config.tagName())),
+			() -> clientThread.invokeLater(() -> addWornGear(config.tagName())));
+		organizerPanel = new OrganizerPanel(combatTabPanel);
+		final BufferedImage icon = ImageUtil.loadImageResource(SlayerHelper.class, "slayer_icon.png");
+		navButton = NavigationButton.builder()
+			.tooltip("Combat Gear Organizer")
+			.icon(ImageUtil.resizeImage(icon, 18, 16))
+			.priority(7)
+			.panel(organizerPanel)
+			.build();
+		clientToolbar.addNavigation(navButton);
+
+		slayer.startUp();
+		if (!config.showSlayerPanel())
+		{
+			organizerPanel.showCombatTab();
+		}
+		combatTabDirty = true;
+		clientThread.invokeLater(() ->
+		{
+			shownStatus = null;
+			shownGrouping = null;
+			refreshCombatTab();
+		});
 	}
 
 	@Override
@@ -132,32 +205,44 @@ public class CombatGearOrganizerPlugin extends Plugin
 	{
 		keyManager.unregisterKeyListener(hotkeyListener);
 		layoutManager.unregisterAutoLayout(AUTO_LAYOUT_NAME);
-		undoLayouts.clear();
-		if (slayerStarted)
+		slayer.shutDown();
+		clientToolbar.removeNavigation(navButton);
+		navButton = null;
+		organizerPanel = null;
+		combatTabPanel = null;
+		clientThread.invokeLater(() ->
 		{
-			slayerHelper.stop();
-			slayerStarted = false;
-		}
+			undoLayouts.clear();
+			shownStatus = null;
+			shownGrouping = null;
+		});
 	}
 
+	/** Start or stop the Slayer side as its setting says. Any thread: the work happens on the Swing thread. */
 	private void updateSlayerPanel()
 	{
-		if (config.showSlayerPanel() && !slayerStarted)
+		slayer.update();
+	}
+
+	/** After the Slayer side started or stopped: show its panel, or none. On the Swing thread. */
+	private void showSlayerPanel()
+	{
+		final OrganizerPanel panel = organizerPanel;
+		if (panel != null)
 		{
-			slayerHelper.start();
-			slayerStarted = true;
-		}
-		else if (!config.showSlayerPanel() && slayerStarted)
-		{
-			slayerHelper.stop();
-			slayerStarted = false;
+			panel.setSlayerPanel(slayerHelper.getPanel());
 		}
 	}
 
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
-		if (slayerStarted)
+		final boolean bankOpen = isBankOpen();
+		if (combatTabDirty || bankOpen != lastBankOpen)
+		{
+			refreshCombatTab();
+		}
+		if (slayer.isStarted())
 		{
 			slayerHelper.onGameTick();
 		}
@@ -166,7 +251,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Subscribe
 	public void onScriptPreFired(ScriptPreFired event)
 	{
-		if (slayerStarted)
+		if (slayer.isStarted())
 		{
 			slayerHelper.onScriptPreFired(event);
 		}
@@ -175,21 +260,90 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Subscribe
 	public void onChatMessage(ChatMessage event)
 	{
-		if (slayerStarted)
+		if (slayer.isStarted())
 		{
 			slayerHelper.onChatMessage(event);
 		}
 	}
 
 	@Subscribe
+	public void onItemContainerChanged(ItemContainerChanged event)
+	{
+		if (slayer.isStarted())
+		{
+			slayerHelper.onItemContainerChanged(event);
+		}
+	}
+
+	@Subscribe
+	public void onWidgetLoaded(WidgetLoaded event)
+	{
+		if (slayer.isStarted())
+		{
+			slayerHelper.onWidgetLoaded(event);
+		}
+	}
+
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged event)
+	{
+		refreshCombatTab();
+		if (slayer.isStarted())
+		{
+			slayerHelper.onGameStateChanged(event);
+		}
+	}
+
+	@Subscribe
+	public void onStatChanged(StatChanged event)
+	{
+		if (slayer.isStarted())
+		{
+			slayerHelper.onStatChanged(event);
+		}
+	}
+
+	@Subscribe
+	public void onNpcLootReceived(NpcLootReceived event)
+	{
+		if (slayer.isStarted())
+		{
+			slayerHelper.onNpcLootReceived(event);
+		}
+	}
+
+	@Subscribe
+	public void onPluginMessage(PluginMessage event)
+	{
+		if (slayer.isStarted())
+		{
+			slayerHelper.onPluginMessage(event);
+		}
+	}
+
+	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
+		if (BankTagsPlugin.CONFIG_GROUP.equals(event.getGroup()))
+		{
+			// Tag tabs, tagged items and layouts all live here; tagging can change many keys at once
+			markCombatTabDirty();
+			return;
+		}
 		if (!CombatGearOrganizerConfig.GROUP.equals(event.getGroup()))
 		{
 			return;
 		}
+		// Per-account internal state (collection log, task progress, panel memory, bank cache) lives in the same
+		// config group under RSProfile keys so Hub users don't get extra config groups; ignore those saves here.
+		if (event.getProfile() != null)
+		{
+			return;
+		}
+		// Bank tag or layout changed in the settings or the panel: show it in the panel
+		clientThread.invokeLater(this::refreshCombatTab);
 		updateSlayerPanel();
-		if (slayerStarted)
+		if (slayer.isStarted())
 		{
 			slayerHelper.onConfigChanged();
 		}
@@ -198,8 +352,10 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Subscribe
 	public void onPluginChanged(PluginChanged event)
 	{
+		// Bank Tags turned on or off: update the checklist
+		markCombatTabDirty();
 		// e.g. Shortest Path turned on or off: update the panel's directions text
-		if (slayerStarted && event.getPlugin() != this)
+		if (slayer.isStarted() && event.getPlugin() != this)
 		{
 			slayerHelper.onConfigChanged();
 		}
@@ -208,13 +364,19 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Subscribe
 	public void onCommandExecuted(CommandExecuted event)
 	{
-		final String command = event.getCommand().toLowerCase();
+		final String command = event.getCommand().toLowerCase(Locale.ROOT);
 		final String[] args = event.getArguments();
 
 		if (ORGANIZE_COMMAND.equals(command) && args.length > 0 && UNDO_ARGUMENT.equalsIgnoreCase(args[0]))
 		{
 			final String tag = args.length > 1 ? joinFrom(args, 1) : config.tagName();
 			clientThread.invokeLater(() -> undo(tag));
+			return;
+		}
+
+		if (SLAYER_TASK_COMMAND.equals(command))
+		{
+			clientThread.invokeLater(() -> previewSlayerTask(args));
 			return;
 		}
 
@@ -227,6 +389,41 @@ public class CombatGearOrganizerPlugin extends Plugin
 		{
 			clientThread.invokeLater(() -> addWornGear(tag));
 		}
+	}
+
+	/**
+	 * ::slayertask &lt;task&gt; [master] shows that task in the slayer panel as if you had it (to look it up, or try the panel
+	 * out); ::slayertask off goes back to your real task. Nothing in the game changes. Client thread.
+	 */
+	private void previewSlayerTask(String[] args)
+	{
+		if (!slayer.isStarted())
+		{
+			sendMessage("Turn on the slayer task panel in the plugin settings first.");
+			return;
+		}
+		if (args.length == 0)
+		{
+			sendMessage("Type ::" + SLAYER_TASK_COMMAND + " followed by a task, e.g. ::" + SLAYER_TASK_COMMAND
+				+ " abyssal demons, or add a master: ::" + SLAYER_TASK_COMMAND + " lava dragons krystilia."
+				+ " ::" + SLAYER_TASK_COMMAND + " off goes back to your task.");
+			return;
+		}
+		if (args.length == 1 && (args[0].equalsIgnoreCase("off") || args[0].equalsIgnoreCase("stop")))
+		{
+			slayerHelper.stopPreview();
+			sendMessage(slayerHelper.isPreviewing() ? "Back to your current task." : "No preview was showing.");
+			return;
+		}
+		// A master's name at the end picks who "gave" the task (Konar, Krystilia...)
+		String master = null;
+		int end = args.length;
+		if (args.length > 1 && SlayerMasters.idForName(args[args.length - 1]) != 0)
+		{
+			master = args[args.length - 1];
+			end--;
+		}
+		sendMessage(slayerHelper.previewTask(String.join(" ", java.util.Arrays.copyOf(args, end)), master));
 	}
 
 	/**
@@ -260,7 +457,10 @@ public class CombatGearOrganizerPlugin extends Plugin
 			added++;
 		}
 
-		sendMessage("Tagged " + added + " worn item" + (added == 1 ? "" : "s") + " with '" + tag + "'.");
+		final String tagged = "Tagged " + added + " worn item" + (added == 1 ? "" : "s") + " with '" + tag + "'.";
+		sendMessage(tagged);
+		panelNote(tagged, null);
+		markCombatTabDirty();
 
 		if (config.organizeOnAdd())
 		{
@@ -291,6 +491,13 @@ public class CombatGearOrganizerPlugin extends Plugin
 			return;
 		}
 
+		if (client.getItemContainer(InventoryID.BANK) == null)
+		{
+			sendMessage("Open your bank once first so the plugin can see which versions of your gear you own.");
+			panelNote("Open your bank once first.", null);
+			return;
+		}
+
 		final Layout existing = layoutManager.loadLayout(tag);
 		final List<GearItem> items = gearItems(tag, existing);
 		if (items.isEmpty())
@@ -303,9 +510,189 @@ public class CombatGearOrganizerPlugin extends Plugin
 		undoLayouts.put(tag, existing != null ? existing.getLayout().clone() : null);
 		layoutManager.saveLayout(new Layout(tag, arrangement));
 		redrawIfOpen(tag);
+		panelNote("Organized '" + tag + "'. Click Undo to put it back.", OrganizeSummary.of(items));
+		markCombatTabDirty();
 
 		sendMessage("Organized " + items.size() + " items in '" + tag + "': " + summarize(items)
 			+ ". Type ::" + ORGANIZE_COMMAND + " " + UNDO_ARGUMENT + " to put it back.");
+	}
+
+	/**
+	 * Organize now in the side panel: the same auto layout as the tab menu's "Auto layout: Combat gear", shown as a
+	 * preview with Keep and Undo in the chat box. Client thread.
+	 */
+	private void organizeFromPanel()
+	{
+		final CombatTabStatus status = readCombatTabStatus();
+		final String blocker = SetupChecklist.organizeBlocker(status);
+		if (blocker != null)
+		{
+			panelNote(blocker, null);
+			refreshCombatTab();
+			return;
+		}
+
+		final String tag = status.getTag();
+		if (!(bankTagsService instanceof BankTagsPlugin))
+		{
+			// No way to show the preview: organize with the panel's Undo button and ::gearsort undo
+			organize(tag);
+			return;
+		}
+
+		final BankTagsPlugin bankTags = (BankTagsPlugin) bankTagsService;
+		final Layout saved = layoutManager.loadLayout(tag);
+		final List<GearItem> items = gearItems(tag, saved);
+		if (items.isEmpty())
+		{
+			panelNote("Put some gear in the tab first.", null);
+			return;
+		}
+
+		final Layout preview = new Layout(tag, LayoutBuilder.build(items, config.grouping(), config.blankRow()));
+		final String summary = OrganizeSummary.of(items);
+		final int generation = ++previewGeneration;
+		// What the menu entry does: show the new layout without saving it, then ask
+		bankTags.openTag(tag, preview);
+		// Picking an option closes the menu too, and the close can run before or after the option (the close is
+		// queued on the client thread; a click runs the option at once, a key press queues it after the close)
+		final boolean[] answered = {false};
+		chatboxPanelManager.openTextMenuInput("Tab laid out using the '" + AUTO_LAYOUT_NAME + "' layout.")
+			.option("1. Keep", () -> clientThread.invoke(() ->
+			{
+				answered[0] = true;
+				if (generation != previewGeneration)
+				{
+					return;
+				}
+				layoutManager.saveLayout(preview);
+				// The plugin's own undo is for an older layout now
+				undoLayouts.remove(tag);
+				panelNote("Kept the new layout of '" + tag + "'.", summary);
+				markCombatTabDirty();
+			}))
+			.option("2. Undo", () -> clientThread.invoke(() ->
+			{
+				answered[0] = true;
+				if (generation != previewGeneration)
+				{
+					return;
+				}
+				bankTags.openTag(tag, saved);
+				panelNote("Put back the old layout of '" + tag + "'.", null);
+			}))
+			.onClose(() ->
+			{
+				// Runs after a queued option, so only a menu closed without an answer (e.g. Escape) restores saved
+				clientThread.invokeLater(() ->
+				{
+					if (answered[0] || generation != previewGeneration)
+					{
+						return;
+					}
+					if (isBankOpen() && tag.equals(Text.standardize(Objects.toString(bankTagsService.getActiveTag(), ""))))
+					{
+						// Re-open the saved layout so the discarded preview can't stay active and get saved on a drag
+						bankTags.openTag(tag, saved);
+						panelNote("Not kept. Put back the old layout of '" + tag + "'.", null);
+					}
+					else
+					{
+						bankSearch.layoutBank();
+						panelNote("Not kept.", null);
+					}
+				});
+			})
+			.build();
+		panelNote("Pick Keep or Undo in the chat box.", summary);
+	}
+
+	/** The player picked or typed a tag in the panel. Swing thread. */
+	private void chooseTag(String raw)
+	{
+		final String tag = Text.standardize(raw);
+		if (!tag.isEmpty() && !tag.equals(Text.standardize(config.tagName())))
+		{
+			configManager.setConfiguration(CombatGearOrganizerConfig.GROUP, CombatGearOrganizerConfig.TAG_NAME_KEY, tag);
+		}
+	}
+
+	/** The player picked By style, By slot or By set in the panel. Swing thread. */
+	private void chooseGrouping(Grouping grouping)
+	{
+		if (grouping != config.grouping())
+		{
+			configManager.setConfiguration(CombatGearOrganizerConfig.GROUP, CombatGearOrganizerConfig.GROUPING_KEY, grouping);
+		}
+	}
+
+	private void markCombatTabDirty()
+	{
+		combatTabDirty = true;
+		if (client.getGameState() != GameState.LOGGED_IN)
+		{
+			// No game ticks while logged out
+			clientThread.invokeLater(this::refreshCombatTab);
+		}
+	}
+
+	/** Reads the Combat tab state and hands it to the panel if it changed. Client thread. */
+	private void refreshCombatTab()
+	{
+		combatTabDirty = false;
+		final CombatTabPanel panel = combatTabPanel;
+		if (panel == null)
+		{
+			return;
+		}
+		final CombatTabStatus status = readCombatTabStatus();
+		final Grouping grouping = config.grouping();
+		lastBankOpen = status.isBankOpen();
+		if (status.equals(shownStatus) && grouping == shownGrouping)
+		{
+			return;
+		}
+		shownStatus = status;
+		shownGrouping = grouping;
+		SwingUtilities.invokeLater(() -> panel.update(status, grouping));
+	}
+
+	/** Client thread. */
+	private CombatTabStatus readCombatTabStatus()
+	{
+		final boolean loggedIn = client.getGameState() == GameState.LOGGED_IN;
+		final String tag = Text.standardize(Objects.toString(config.tagName(), ""));
+		final List<String> tabs = new ArrayList<>();
+		for (String t : Text.fromCSV(Objects.toString(
+			configManager.getConfiguration(BankTagsPlugin.CONFIG_GROUP, BankTagsPlugin.TAG_TABS_CONFIG), "")))
+		{
+			final String name = Text.standardize(t);
+			if (!name.isEmpty() && !tabs.contains(name))
+			{
+				tabs.add(name);
+			}
+		}
+		final int tagged = tag.isEmpty() ? 0 : tagManager.getItemsForTag(tag).size();
+		final boolean layout = !tag.isEmpty() && layoutManager.loadLayout(tag) != null;
+		return new CombatTabStatus(loggedIn, isBankTagsActive(), loggedIn && isBankOpen(), tag, tabs, tagged, layout,
+			undoLayouts.containsKey(tag));
+	}
+
+	/** Client thread. */
+	private boolean isBankOpen()
+	{
+		final Widget items = client.getWidget(InterfaceID.Bankmain.ITEMS);
+		return items != null && !items.isHidden();
+	}
+
+	/** A line in the Combat tab section about what just happened. Any thread. */
+	private void panelNote(String text, String summary)
+	{
+		final CombatTabPanel panel = combatTabPanel;
+		if (panel != null)
+		{
+			SwingUtilities.invokeLater(() -> panel.showNote(text, summary));
+		}
 	}
 
 	/** @PluginDependency loads Bank Tags but doesn't turn it on, and without it no layout is drawn. */
@@ -329,6 +716,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 		if (!undoLayouts.containsKey(tag))
 		{
 			sendMessage("Nothing to undo for '" + tag + "' since the plugin started.");
+			panelNote("Nothing to undo for '" + tag + "'.", null);
 			return;
 		}
 		final int[] previous = undoLayouts.remove(tag);
@@ -342,15 +730,21 @@ public class CombatGearOrganizerPlugin extends Plugin
 		}
 		redrawIfOpen(tag);
 		sendMessage("Put back the previous layout of '" + tag + "'.");
+		panelNote("Put back the previous layout of '" + tag + "'.", null);
+		markCombatTabDirty();
 	}
 
 	/** Builds the layout for the auto layout menu entry, which shows a preview with Keep / Undo. */
 	private int[] buildArrangement(String tag, Layout previous)
 	{
-		final List<GearItem> items = gearItems(Text.standardize(tag), previous);
-		return items.isEmpty()
-			? previous.getLayout()
-			: LayoutBuilder.build(items, config.grouping(), config.blankRow());
+		final String standardized = Text.standardize(tag);
+		undoLayouts.remove(standardized);
+		final List<GearItem> items = gearItems(standardized, previous);
+		if (items.isEmpty())
+		{
+			return previous != null ? previous.getLayout() : new int[0];
+		}
+		return LayoutBuilder.build(items, config.grouping(), config.blankRow());
 	}
 
 	private void redrawIfOpen(String tag)
@@ -406,13 +800,30 @@ public class CombatGearOrganizerPlugin extends Plugin
 			}
 			for (Item item : container.getItems())
 			{
-				if (item.getId() > 0)
+				// A bank placeholder (quantity 0) is an item the player used to have, not one they own. Counting it
+				// laid out the old version next to the one they have (found testing: a placeholder of Iban's staff
+				// next to the worn Iban's staff (u)). Tagged items kept only as placeholders still get a slot when
+				// no other version is owned.
+				if (item.getId() > 0 && item.getQuantity() > 0)
 				{
 					ids.add(item.getId());
 				}
 			}
 		}
 		return ids;
+	}
+
+	/**
+	 * The set of the item (armour, or a set's own weapon or shield), from its name or else the name of its variation
+	 * group base (its uncharged or undamaged version). Client thread.
+	 */
+	private String setOf(int itemId, String name)
+	{
+		return GearSets.setOf(name, () ->
+		{
+			final int base = ItemVariationMapping.map(itemId);
+			return base == itemId ? null : itemManager.getItemComposition(base).getName();
+		});
 	}
 
 	/** For a tagged variation group the player has none of: the version with the best stats. */
@@ -423,6 +834,10 @@ public class CombatGearOrganizerPlugin extends Plugin
 		for (int id : ItemVariationMapping.getVariations(baseId))
 		{
 			final GearItem item = toGearItem(itemManager.canonicalize(id));
+			if (isMinigameVariation(item.getName()))
+			{
+				continue;
+			}
 			if (item.getStyle() != GearStyle.SUPPLIES && item.getPower() > bestPower)
 			{
 				best = item.getItemId();
@@ -432,38 +847,35 @@ public class CombatGearOrganizerPlugin extends Plugin
 		return best;
 	}
 
+	/** Gauntlet crystal armour shares variation groups with real crystal armour and would outscore it as melee. */
+	private static boolean isMinigameVariation(String name)
+	{
+		if (name == null)
+		{
+			return false;
+		}
+		final String n = name.toLowerCase(Locale.ROOT);
+		return n.contains("(basic)") || n.contains("(attuned)") || n.contains("(perfected)");
+	}
+
 	private GearItem toGearItem(int itemId)
 	{
 		final ItemComposition comp = itemManager.getItemComposition(itemId);
-		final String name = comp.getName();
+		final String name = Objects.toString(comp.getName(), "");
 		final ItemStats stats = itemManager.getItemStats(itemId);
 
 		if (stats == null || !stats.isEquipable() || stats.getEquipment() == null)
 		{
-			return new GearItem(itemId, name, GearSlot.NONE, GearStyle.SUPPLIES, 0);
+			return new GearItem(itemId, name, GearSlot.NONE, GearStyle.SUPPLIES, 0, null);
 		}
 
 		final ItemEquipmentStats e = stats.getEquipment();
-		final Bonuses bonuses = Bonuses.builder()
-			.stab(e.getAstab())
-			.slash(e.getAslash())
-			.crush(e.getAcrush())
-			.magic(e.getAmagic())
-			.range(e.getArange())
-			.defStab(e.getDstab())
-			.defSlash(e.getDslash())
-			.defCrush(e.getDcrush())
-			.defMagic(e.getDmagic())
-			.defRange(e.getDrange())
-			.strength(e.getStr())
-			.rangedStrength(e.getRstr())
-			.magicDamage(e.getMdmg())
-			.prayer(e.getPrayer())
-			.build();
+		final Bonuses bonuses = EquipmentBonuses.of(e);
 
 		final GearSlot slot = GearSlot.fromEquipmentIndex(e.getSlot());
 		final GearStyle style = GearClassifier.classify(name, slot, bonuses);
-		return new GearItem(itemId, name, slot, style, GearClassifier.power(style, name, slot, bonuses));
+		return new GearItem(itemId, name, slot, style, GearClassifier.power(style, name, slot, bonuses),
+			LayoutBuilder.isSetSlot(slot) ? setOf(itemId, name) : null);
 	}
 
 	private static String joinFrom(String[] args, int from)
@@ -477,7 +889,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 		items.forEach(i -> counts.merge(i.getStyle(), 1, Integer::sum));
 
 		final List<String> parts = new ArrayList<>();
-		counts.forEach((style, count) -> parts.add(count + " " + style.getDisplayName().toLowerCase()));
+		counts.forEach((style, count) -> parts.add(count + " " + style.getDisplayName().toLowerCase(Locale.ROOT)));
 		return String.join(", ", parts);
 	}
 
