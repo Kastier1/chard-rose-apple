@@ -50,6 +50,10 @@ public class PanelMemory
 	/** Opens a closed drawer or closes an open one. */
 	public void toggle(String drawer)
 	{
+		if (drawer == null)
+		{
+			return;
+		}
 		if (!openDrawers.remove(drawer))
 		{
 			openDrawers.add(drawer);

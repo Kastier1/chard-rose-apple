@@ -30,10 +30,12 @@ public final class LayoutBuilder
 	/** Slots whose items can be in a set's column; only armour in no set goes in the grid too. */
 	private static final Set<GearSlot> SET_SLOTS = Collections.unmodifiableSet(EnumSet.copyOf(SET_ROWS));
 
+	private static final Comparator<String> NAME_ORDER = Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER);
+
 	/** Melee, ranged, magic..., then strongest first: the order within a By slot section or a By set row. */
 	private static final Comparator<GearItem> STYLE_THEN_POWER = Comparator.comparing(GearItem::getStyle)
 		.thenComparing(Comparator.comparingInt(GearItem::getPower).reversed())
-		.thenComparing(GearItem::getName, String.CASE_INSENSITIVE_ORDER)
+		.thenComparing(GearItem::getName, NAME_ORDER)
 		.thenComparingInt(GearItem::getItemId);
 
 	/** Strongest first, whatever the style: picks a set's piece for each slot. */
@@ -164,7 +166,8 @@ public final class LayoutBuilder
 		}
 		sets.sort(Comparator.comparing((GearSet s) -> s.style)
 			.thenComparing(Comparator.comparingInt((GearSet s) -> s.strength).reversed())
-			.thenComparing(s -> s.name, String.CASE_INSENSITIVE_ORDER)
+			.thenComparing(Comparator.comparingInt((GearSet s) -> s.avgStrength).reversed())
+			.thenComparing(s -> s.name, NAME_ORDER)
 			.thenComparing(s -> s.name));
 
 		final List<GearItem[]> setColumns = new ArrayList<>();
@@ -267,8 +270,9 @@ public final class LayoutBuilder
 		 * weapon and shield don't count, so getting the set's weapon doesn't move the set.
 		 */
 		final GearStyle style;
-		/** Sum of the column's armour's power. */
+		/** Strongest armour piece's power, with average power breaking ties (keeps 3-piece endgame sets above 5-piece midgame sets). */
 		final int strength;
+		final int avgStrength;
 
 		GearSet(String name, List<GearItem> pieces)
 		{
@@ -281,13 +285,17 @@ public final class LayoutBuilder
 			}
 
 			final Map<GearStyle, Integer> counts = new EnumMap<>(GearStyle.class);
-			int sum = 0;
+			long sum = 0;
+			int maxPower = Integer.MIN_VALUE;
+			int armourCount = 0;
 			for (GearItem piece : column)
 			{
 				if (piece != null && isArmourSlot(piece.getSlot()))
 				{
 					counts.merge(piece.getStyle(), 1, Integer::sum);
 					sum += piece.getPower();
+					maxPower = Math.max(maxPower, piece.getPower());
+					armourCount++;
 				}
 			}
 			GearStyle majority = null;
@@ -299,7 +307,8 @@ public final class LayoutBuilder
 				}
 			}
 			this.style = majority;
-			this.strength = sum;
+			this.strength = armourCount > 0 ? maxPower : 0;
+			this.avgStrength = armourCount > 0 ? (int) Math.round((double) sum / armourCount) : 0;
 		}
 	}
 
@@ -311,7 +320,7 @@ public final class LayoutBuilder
 
 		Comparator<GearItem> order = Comparator.comparing(GearItem::getSlot)
 			.thenComparing(Comparator.comparingInt(GearItem::getPower).reversed())
-			.thenComparing(GearItem::getName, String.CASE_INSENSITIVE_ORDER)
+			.thenComparing(GearItem::getName, NAME_ORDER)
 			.thenComparingInt(GearItem::getItemId);
 
 		List<List<GearItem>> sections = new ArrayList<>();
@@ -346,7 +355,7 @@ public final class LayoutBuilder
 			section.sort(STYLE_THEN_POWER);
 			sections.add(section);
 		}
-		supplies.sort(Comparator.comparing(GearItem::getName, String.CASE_INSENSITIVE_ORDER).thenComparingInt(GearItem::getItemId));
+		supplies.sort(Comparator.comparing(GearItem::getName, NAME_ORDER).thenComparingInt(GearItem::getItemId));
 		sections.add(supplies);
 		return sections;
 	}

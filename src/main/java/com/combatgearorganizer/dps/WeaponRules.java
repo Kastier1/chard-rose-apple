@@ -1,6 +1,10 @@
 package com.combatgearorganizer.dps;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * What a weapon does beyond its bonuses, by item name (lower case). Each value is from the item's OSRS Wiki page;
@@ -45,14 +49,19 @@ final class WeaponRules
 	private static final Bane DH_CROSSBOW = new Bane(30, 25, true, "dragonbane");
 	private static final Bane DH_WAND = new Bane(75, 40, false, "dragonbane");
 	// "Vampyre (attribute)": the weapons that harm tier 3 vampyres, with their bonuses against every vampyre
-	private static final String[][] VAMPYREBANE = {
-		{"blisterwood sickle", "5", "15"},
-		{"ivandis flail", "0", "20"},
-		{"blisterwood flail", "5", "25"},
-		{"hallowed flail", "25", "25"},
-		{"sunspear", "25", "50"},
-		{"blisterwood stake", "25", "25"},
+	private static final Object[][] VAMPYREBANE = {
+		{"blisterwood sickle", new Bane(5, 15, false, "vampyrebane")},
+		{"ivandis flail", new Bane(0, 20, false, "vampyrebane")},
+		{"blisterwood flail", new Bane(5, 25, false, "vampyrebane")},
+		{"hallowed flail", new Bane(25, 25, false, "vampyrebane")},
+		{"sunspear", new Bane(25, 50, false, "vampyrebane")},
+		{"blisterwood stake", new Bane(25, 25, false, "vampyrebane")},
 	};
+	private static final Set<String> SLASH_ONLY = immutableSet("slash");
+	private static final Set<String> CRUSH_ONLY = immutableSet("crush");
+	private static final Set<String> STAB_SLASH = immutableSet("stab", "slash");
+	private static final Set<String> STAB_CRUSH = immutableSet("stab", "crush");
+	private static final Set<String> SLASH_CRUSH = immutableSet("slash", "crush");
 	/** "Silver weaponry": weapons that harm tier 2 vampyres (and do 10% more to tier 1), but not tier 3. */
 	private static final String[] SILVER = {
 		"blessed axe", "rod of ivandis", "silver sickle", "emerald sickle", "enchanted emerald sickle", "ruby sickle",
@@ -108,11 +117,11 @@ final class WeaponRules
 	static Bane vampyrebane(String name)
 	{
 		String n = lower(name);
-		for (String[] w : VAMPYREBANE)
+		for (Object[] w : VAMPYREBANE)
 		{
-			if (n.startsWith(w[0]))
+			if (n.startsWith((String) w[0]))
 			{
-				return new Bane(Integer.parseInt(w[1]), Integer.parseInt(w[2]), false, "vampyrebane");
+				return (Bane) w[1];
 			}
 		}
 		return null;
@@ -123,10 +132,16 @@ final class WeaponRules
 		return startsWithAny(lower(name), SILVER);
 	}
 
-	/** "Keris": +33% damage against kalphites and scabarites, and 1 in 51 hits deal triple. */
+	/** "Keris": +33.33% (4/3) damage against kalphites and scabarites, and 1 in 51 hits deal triple. */
 	static boolean isKeris(String name)
 	{
 		return lower(name).startsWith("keris");
+	}
+
+	/** "Keris partisan of breaching": also +33.33% (4/3) accuracy against kalphites and scabarites. */
+	static boolean isKerisBreaching(String name)
+	{
+		return lower(name).startsWith("keris partisan of breaching");
 	}
 
 	/** "Leaf-bladed weapons": the only melee weapons that harm turoth and kurask. */
@@ -147,10 +162,14 @@ final class WeaponRules
 		return lower(name).startsWith("osmumten's fang");
 	}
 
-	/** "Scythe of Vitur": hits a 2x2 monster twice and a 3x3 or bigger one three times, each hit half the last. */
+	/** "Scythe of Vitur": charged scythes hit 2x2 twice and 3x3+ three times; uncharged only hits once. */
 	static boolean isScythe(String name)
 	{
 		String n = lower(name);
+		if (n.contains("(uncharged)"))
+		{
+			return false;
+		}
 		return n.startsWith("scythe of vitur") || n.startsWith("holy scythe of vitur")
 			|| n.startsWith("sanguine scythe of vitur");
 	}
@@ -176,6 +195,90 @@ final class WeaponRules
 	static boolean isTwistedBow(String name)
 	{
 		return lower(name).startsWith("twisted bow");
+	}
+
+	static boolean isDarkBow(String name)
+	{
+		return lower(name).startsWith("dark bow");
+	}
+
+	static boolean isBowfa(String name)
+	{
+		return lower(name).startsWith("bow of faerdhinen");
+	}
+
+	/** "Crystal armour": per-piece bonus for Bow of faerdhinen (helm +5%/+2.5%, body +15%/+7.5%, legs +10%/+5%). */
+	static boolean isCrystalHelm(String name)
+	{
+		return lower(name).startsWith("crystal helm") && !lower(name).contains("(inactive)");
+	}
+
+	static boolean isCrystalBody(String name)
+	{
+		return lower(name).startsWith("crystal body") && !lower(name).contains("(inactive)");
+	}
+
+	static boolean isCrystalLegs(String name)
+	{
+		return lower(name).startsWith("crystal legs") && !lower(name).contains("(inactive)");
+	}
+
+	/** Matching element for Tome of fire/water/earth (+10% damage to that element's standard spells), or null. */
+	static String tomeElement(String name)
+	{
+		String n = lower(name);
+		if (n.contains("(empty)"))
+		{
+			return null;
+		}
+		if (n.startsWith("tome of fire"))
+		{
+			return "fire";
+		}
+		if (n.startsWith("tome of water"))
+		{
+			return "water";
+		}
+		if (n.startsWith("tome of earth"))
+		{
+			return "earth";
+		}
+		return null;
+	}
+
+	static boolean isMirrorShield(String name)
+	{
+		String n = lower(name);
+		return n.startsWith("mirror shield") || n.startsWith("v's shield");
+	}
+
+	static boolean isWyvernShield(String name)
+	{
+		String n = lower(name);
+		return n.startsWith("elemental shield") || n.startsWith("mind shield")
+			|| n.startsWith("dragonfire shield") || n.startsWith("dragonfire ward")
+			|| n.startsWith("ancient wyvern shield");
+	}
+
+	static boolean isWitchwoodIcon(String name)
+	{
+		return lower(name).startsWith("witchwood icon");
+	}
+
+	/** Whether this weapon is a powered staff (casts only its built-in spell, never Standard spellbook). */
+	static boolean isPoweredStaff(String name)
+	{
+		String n = lower(name);
+		if (n.endsWith("(a)") || n.endsWith("(au)"))
+		{
+			return false;
+		}
+		return n.startsWith("tumeken's shadow")
+			|| n.startsWith("sanguinesti staff") || n.startsWith("holy sanguinesti staff")
+			|| n.startsWith("trident of the swamp") || n.startsWith("uncharged toxic trident")
+			|| n.startsWith("trident of the seas") || n.startsWith("uncharged trident")
+			|| n.startsWith("accursed sceptre") || n.startsWith("eye of ayak")
+			|| n.startsWith("thammaron's sceptre") || n.startsWith("warped sceptre");
 	}
 
 	static boolean isTumekensShadow(String name)
@@ -250,36 +353,69 @@ final class WeaponRules
 	 * categories where a bonus shows in a type the weapon can't attack with: scythes and 2h swords have no stab, axes no
 	 * stab, flails and hammers only crush, whips only slash, halberds no crush, pickaxes no slash. Null when any type with a bonus will do.
 	 */
-	static java.util.Set<String> meleeTypes(String name)
+	static Set<String> meleeTypes(String name)
 	{
 		String n = lower(name);
 		if (n.contains("whip") || n.contains("abyssal tentacle"))
 		{
-			return set("slash");
+			return SLASH_ONLY;
+		}
+		if (n.startsWith("verac's flail"))
+		{
+			return STAB_CRUSH;
 		}
 		if (n.contains("flail") || n.contains("hammer") || n.contains("maul") || n.contains("bludgeon"))
 		{
-			return set("crush");
+			return CRUSH_ONLY;
 		}
 		if (n.contains("halberd"))
 		{
-			return set("stab", "slash");
+			return STAB_SLASH;
 		}
 		if (n.contains("pickaxe"))
 		{
-			return set("stab", "crush");
+			return STAB_CRUSH;
 		}
 		if (n.contains("scythe") || n.contains("godsword") || n.contains("2h sword") || n.startsWith("colossal blade")
 			|| n.startsWith("saradomin sword") || n.contains("axe"))
 		{
-			return set("slash", "crush");
+			return SLASH_CRUSH;
 		}
 		return null;
 	}
 
-	private static java.util.Set<String> set(String... types)
+	/**
+	 * Whether this weapon has an Aggressive (+3 str) stance on {@code type}. Whips, spears/hastas, and stab on
+	 * Dragon hunter lance / Dual macuahuitl only offer Accurate (+3 atk) or Controlled (+1/+1).
+	 */
+	static boolean hasAggressive(String name, String type)
 	{
-		return new java.util.HashSet<>(java.util.Arrays.asList(types));
+		String n = lower(name);
+		if (n.contains("whip") || n.contains("abyssal tentacle") || n.contains("spear") || n.contains("hasta"))
+		{
+			return false;
+		}
+		if ("stab".equals(type) && (n.startsWith("dragon hunter lance") || n.startsWith("dual macuahuitl")))
+		{
+			return false;
+		}
+		return true;
+	}
+
+	/** Whether this weapon has a Controlled (+1 atk / +1 str) stance on {@code type}. */
+	static boolean hasControlled(String name, String type)
+	{
+		String n = lower(name);
+		if (n.contains("whip") || n.contains("abyssal tentacle") || n.contains("spear") || n.contains("hasta"))
+		{
+			return true;
+		}
+		return "stab".equals(type) && n.startsWith("dual macuahuitl");
+	}
+
+	private static Set<String> immutableSet(String... types)
+	{
+		return Collections.unmodifiableSet(new HashSet<>(Arrays.asList(types)));
 	}
 
 	static boolean isSlayerHelm(String name)

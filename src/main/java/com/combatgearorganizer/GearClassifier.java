@@ -17,6 +17,9 @@ public final class GearClassifier
 	private static final int AMMO_FIRED_MAX_STRENGTH = 20;
 	private static final int ARROW_STRENGTH = 60;
 	private static final int BOLT_STRENGTH = 100;
+	private static final int KARILS_BOLT_STRENGTH = 55;
+	private static final int SUNLIGHT_BOLT_STRENGTH = 60;
+	private static final int HUNTERS_BOLT_STRENGTH = 55;
 	private static final int JAVELIN_STRENGTH = 150;
 	/** Melee strength from typical worn gear (Eclipse moon set and the like), for the Eclipse atlatl. */
 	private static final int ATLATL_GEAR_STRENGTH = 60;
@@ -55,9 +58,9 @@ public final class GearClassifier
 	private static final String[] SPEC_WEAPONS = {
 		"armadyl godsword", "bandos godsword", "saradomin godsword", "zamorak godsword", "ancient godsword",
 		"elder maul", "granite maul", "dragon warhammer", "dragon claws", "burning claws", "voidwaker",
-		"dragon dagger", "abyssal dagger", "crystal halberd", "dragon halberd", "heavy ballista", "light ballista",
-		"dark bow", "dragon thrownaxe", "dorgeshuun crossbow", "saradomin sword", "eldritch nightmare staff",
-		"volatile nightmare staff",
+		"dragon dagger", "crystal halberd", "dragon halberd", "heavy ballista", "light ballista",
+		"dark bow", "dragon thrownaxe", "dorgeshuun crossbow", "tonalztics of ralos",
+		"eldritch nightmare staff", "volatile nightmare staff",
 	};
 	/** Puts spec weapons below every main weapon. */
 	private static final int SPEC_WEAPON_PENALTY = 5000;
@@ -66,7 +69,13 @@ public final class GearClassifier
 	 * Score bonus for weapons whose power comes from an effect the bonuses don't show (Twisted bow's scaling,
 	 * Tumeken's shadow multiplying magic gear, Scythe hitting three times). Keeps them first in their row.
 	 */
-	private static final String[] EFFECT_WEAPONS = {"twisted bow", "tumeken's shadow", "scythe of vitur"};
+	private static final String[] EFFECT_WEAPONS = {
+		"twisted bow", "tumeken's shadow", "scythe of vitur", "holy scythe of vitur", "sanguine scythe of vitur"
+	};
+	/** Dedicated prayer armour whose negative magic/ranged attack would otherwise look like melee tank gear. */
+	private static final String[] PRAYER_ARMOUR = {
+		"proselyte", "sunfire fanatic", "initiate", "devout boots"
+	};
 	private static final int EFFECT_WEAPON_BONUS = 400;
 
 	/** Defence only breaks ties between items with the same offensive score. */
@@ -111,10 +120,16 @@ public final class GearClassifier
 		}
 
 		// No offensive bonuses at all: fall back to what the item gives up
-		if (slot == GearSlot.AMMO && b.getPrayer() <= 0 && defenceScore(b) == 0)
+		if (slot == GearSlot.AMMO && b.getPrayer() <= 0 && defenceScore(b) == 0 && !lower(name).contains("penny"))
 		{
 			// Ammo with no bonuses of its own, such as atlatl darts, whose damage comes from the weapon
 			return GearStyle.RANGED;
+		}
+		if (b.getPrayer() > 0 && startsWithAny(name, PRAYER_ARMOUR))
+		{
+			// Dedicated prayer armour (Proselyte, Sunfire fanatic, Initiate, Devout boots) has negative magic/ranged
+			// bonuses like metal armour, but is worn for prayer rather than melee tanking.
+			return GearStyle.PRAYER;
 		}
 		if (b.getMagic() < 0 && b.getRange() < 0)
 		{
@@ -174,7 +189,8 @@ public final class GearClassifier
 					}
 					else
 					{
-						offence = perTick(offence + AUTOCAST_MAX_HIT * MAX_HIT_WEIGHT, AUTOCAST_SPEED);
+						int castSpeed = lower(name).startsWith("harmonised nightmare staff") ? BASE_SPEED : AUTOCAST_SPEED;
+						offence = perTick(offence + AUTOCAST_MAX_HIT * MAX_HIT_WEIGHT, castSpeed);
 					}
 				}
 				break;
@@ -212,6 +228,18 @@ public final class GearClassifier
 		if (n.contains("ballista"))
 		{
 			return JAVELIN_STRENGTH;
+		}
+		if (n.startsWith("karil's crossbow"))
+		{
+			return KARILS_BOLT_STRENGTH;
+		}
+		if (n.startsWith("hunters' sunlight crossbow"))
+		{
+			return SUNLIGHT_BOLT_STRENGTH;
+		}
+		if (n.startsWith("hunters' crossbow"))
+		{
+			return HUNTERS_BOLT_STRENGTH;
 		}
 		if (n.contains("crossbow"))
 		{

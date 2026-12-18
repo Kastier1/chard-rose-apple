@@ -27,10 +27,17 @@ public class GearSetsTest
 		assertEquals("Bandos", GearSets.setOf("Bandos boots"));
 		assertEquals("Armadyl", GearSets.setOf("Armadyl chainskirt"));
 		assertEquals("Torva", GearSets.setOf("Torva full helm (damaged)"));
+		assertEquals("Torva", GearSets.setOf("Sanguine torva platebody"));
+		assertEquals("Oathplate", GearSets.setOf("Radiant oathplate chest"));
+		assertEquals("Virtus", GearSets.setOf("Echo virtus robe top"));
+		assertEquals("Ahrim's", GearSets.setOf("Echo ahrim's robetop"));
 		assertEquals("Masori", GearSets.setOf("Masori body (f)"));
 		assertEquals("Ancestral", GearSets.setOf("Twisted ancestral hat"));
 		assertEquals("Inquisitor's", GearSets.setOf("Inquisitor's great helm"));
 		assertEquals("Crystal", GearSets.setOf("Crystal helm (perfected)"));
+		assertEquals("Crystal", GearSets.setOf("Bow of faerdhinen (c)"));
+		assertEquals("Mixed hide", GearSets.setOf("Mixed hide top"));
+		assertEquals("Shayzien", GearSets.setOf("Shayzien greaves (5)"));
 		assertEquals("Void knight", GearSets.setOf("Elite void top"));
 		assertEquals("Void knight", GearSets.setOf("Void ranger helm (or)"));
 		assertEquals("Eclipse moon", GearSets.setOf("Eclipse moon helm"));

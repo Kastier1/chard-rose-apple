@@ -28,9 +28,9 @@ import net.runelite.client.game.ItemStats;
 @Singleton
 public class BankGear
 {
-	/** Saved apart from the plugin's settings, like {@link CollectionLog#GROUP}. */
-	static final String GROUP = CombatGearOrganizerConfig.GROUP + "bank";
-	static final String ITEMS_KEY = "items";
+	/** Stored under the plugin's own config group as an RSProfile key (ignored by onConfigChanged). */
+	static final String GROUP = CombatGearOrganizerConfig.GROUP;
+	static final String ITEMS_KEY = "bankItems";
 	private static final String SEPARATOR = ",";
 
 	/** Where the bank list is saved. One account (RuneScape profile) at a time; tests use an in-memory one. */
@@ -135,6 +135,12 @@ public class BankGear
 	/** The inventory or worn items changed; pass both. */
 	public void onCarried(List<Item[]> containers)
 	{
+		onCarried(containers, -1);
+	}
+
+	/** The inventory, worn items, or Dizana's quiver ammo changed; pass {@code quiverAmmoId <= 0} if none. */
+	public void onCarried(List<Item[]> containers, int quiverAmmoId)
+	{
 		Set<Integer> now = new TreeSet<>();
 		for (Item[] items : containers)
 		{
@@ -142,6 +148,10 @@ public class BankGear
 			{
 				now.addAll(wearableIds(items));
 			}
+		}
+		if (quiverAmmoId > 0 && wearable.test(quiverAmmoId))
+		{
+			now.add(quiverAmmoId);
 		}
 		if (!now.equals(carried))
 		{

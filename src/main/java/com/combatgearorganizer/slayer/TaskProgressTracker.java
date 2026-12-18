@@ -73,9 +73,18 @@ public class TaskProgressTracker
 
 	/**
 	 * The task's count this tick. {@code remaining} is 0 with no task. {@code taskName} is null when it isn't known
-	 * for sure (a placeholder name).
+	 * for sure (a placeholder name). Assumes a drop to 0 within {@link #MAX_KILLS_PER_TICK} was a kill.
 	 */
 	public Change onCount(int taskId, String taskName, int remaining, int initial, long now)
+	{
+		return onCount(taskId, taskName, remaining, initial, now, true);
+	}
+
+	/**
+	 * As above; {@code confirmedKill} must be true (e.g. Slayer XP gained or task-complete chat seen) for a drop to 0
+	 * to count as {@link Change#FINISHED} rather than {@link Change#CLEARED} (cancel, Turael skip, or task storage).
+	 */
+	public Change onCount(int taskId, String taskName, int remaining, int initial, long now, boolean confirmedKill)
 	{
 		if (remaining <= 0)
 		{
@@ -83,7 +92,7 @@ public class TaskProgressTracker
 			{
 				return Change.NONE;
 			}
-			if (progress.getLastRemaining() <= MAX_KILLS_PER_TICK)
+			if (confirmedKill && progress.getLastRemaining() <= MAX_KILLS_PER_TICK)
 			{
 				progress.finish(now);
 				lootTicksLeft = LOOT_WINDOW_TICKS;

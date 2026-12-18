@@ -9,9 +9,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Ranks the player's own weapons against one monster, per combat style, by expected damage per second.
@@ -34,9 +36,13 @@ public final class WeaponRanker
 	static final String VAMPYRE_3 = "Only blisterwood and Ivandis weapons hurt it.";
 	static final String NO_MAGIC_VAMPYRE = "Spells don't hurt it.";
 	static final String NO_AMMO = "No ammo that fits your bows and crossbows.";
+	static final String NO_MELEE_REACH = "Melee can't reach it.";
+	static final String NEEDS_MIRROR_SHIELD = "Needs a mirror shield or V's shield (no 2H weapons).";
+	static final String NEEDS_WYVERN_SHIELD = "Needs an elemental, mind, dragonfire or wyvern shield (no 2H weapons).";
 
-	private static final GearSlot[] OTHER_SLOTS = {GearSlot.SHIELD, GearSlot.HEAD, GearSlot.BODY, GearSlot.LEGS,
-		GearSlot.HANDS, GearSlot.FEET, GearSlot.CAPE, GearSlot.NECK, GearSlot.RING};
+	private static final Set<GearSlot> OTHER_SLOTS = Collections.unmodifiableSet(EnumSet.of(
+		GearSlot.SHIELD, GearSlot.HEAD, GearSlot.BODY, GearSlot.LEGS,
+		GearSlot.HANDS, GearSlot.FEET, GearSlot.CAPE, GearSlot.NECK, GearSlot.RING));
 
 	/** The equipment screen's order, for listing the gear a score assumes. */
 	private static final GearSlot[] SHOWN_ORDER = {GearSlot.HEAD, GearSlot.CAPE, GearSlot.NECK, GearSlot.BODY,
@@ -45,14 +51,21 @@ public final class WeaponRanker
 	// Prayers ("Maximum melee hit", "Damage per second/Ranged", "Damage per second/Magic")
 	private static final int PIETY_ATTACK_NUM = 120;
 	private static final int PIETY_STRENGTH_NUM = 123;
+	private static final int CHIVALRY_ATTACK_NUM = 115;
+	private static final int CHIVALRY_STRENGTH_NUM = 118;
+	private static final int ULTIMATE_STRENGTH_NUM = 115;
 	private static final int RIGOUR_ATTACK_NUM = 120;
 	private static final int RIGOUR_STRENGTH_NUM = 123;
+	private static final int EAGLE_EYE_NUM = 115;
 	private static final int AUGURY_ACCURACY_NUM = 125;
 	/** Augury adds 4% magic damage ("Maximum magic hit", prayer bonus). */
 	private static final int AUGURY_DAMAGE_PCT = 4;
+	private static final int MYSTIC_MIGHT_ACCURACY_NUM = 115;
+	private static final int MYSTIC_MIGHT_DAMAGE_PCT = 2;
 	private static final int PERCENT = 100;
-	/** Attack styles: accurate or aggressive add 3 to the effective level. */
+	/** Attack styles: accurate or aggressive add 3 to the effective level; controlled adds 1 to both. */
 	private static final int STANCE = 3;
+	private static final int CONTROLLED_STANCE = 1;
 	/** "Damage per second/Magic": accurate on a powered staff adds 2. */
 	private static final int POWERED_STAFF_ACCURATE = 2;
 	/** Spellbook spells take 5 ticks, whatever the staff ("Damage per second/Magic": 3 seconds). */
@@ -60,8 +73,9 @@ public final class WeaponRanker
 	private static final int HARMONISED_SPELL_SPEED = 4;
 	/** Weapons with no speed in the item data are treated as 4-tick weapons. */
 	private static final int DEFAULT_SPEED = 4;
-	/** Dragon darts, assumed loaded in a blowpipe when the player has no darts ("Ammunition": +35). */
+	/** Dragon darts, assumed loaded in a blowpipe when the player has no darts ("Ammunition": +35 str, +25 atk). */
 	private static final int ASSUMED_DART_STRENGTH = 35;
+	private static final int ASSUMED_DART_ATTACK = 25;
 	/** "Keris": 1 in 51 hits on a kalphite deal triple damage. */
 	private static final double KERIS_TRIPLE_CHANCE = 1.0 / 51;
 	/** "Tumeken's shadow": triples worn magic attack and magic damage, damage capped at 100%. */
@@ -75,18 +89,35 @@ public final class WeaponRanker
 	{
 		Map<GearStyle, List<WeaponScore>> byStyle = new EnumMap<>(GearStyle.class);
 		Map<GearStyle, String> cannotHarm = new EnumMap<>(GearStyle.class);
+		List<GearPiece> pieces = owned.getPieces();
+		List<GearPiece> helms = dedupBoostItems(pieces, GearSlot.HEAD, true);
+		List<GearPiece> salves = target.is("undead") ? dedupBoostItems(pieces, GearSlot.NECK, false) : Collections.emptyList();
+		boolean mirrorNeeded = needsMirrorShield(target);
+		boolean wyvernNeeded = needsWyvernShield(target);
+		boolean witchwoodNeeded = needsWitchwoodIcon(target);
+		GearPiece mandatoryShield = mirrorNeeded ? bestMatching(pieces, GearSlot.SHIELD, WeaponRules::isMirrorShield)
+			: wyvernNeeded ? bestMatching(pieces, GearSlot.SHIELD, WeaponRules::isWyvernShield) : null;
+		GearPiece mandatoryNeck = witchwoodNeeded ? bestMatching(pieces, GearSlot.NECK, WeaponRules::isWitchwoodIcon) : null;
+		boolean meleeBlocked = target.is("flying") || isKraken(target);
+		// Hoist spell list and blowpipe dart lookup once per rank() call instead of per (weapon, helm, salve)
+		int magicBoosted = CombatMath.magicPotion(owned.getLevels().getMagic());
+		List<StandardSpells.Spell> castableSpells = StandardSpells.castable(magicBoosted);
+		GearPiece bestDart = bestDart(pieces);
+
 		for (GearStyle style : STYLES)
 		{
-			Map<GearSlot, GearPiece> others = bestOthers(owned.getPieces(), style);
-			List<GearPiece> helms = owned.getPieces().stream().filter(p -> p.getSlot() == GearSlot.HEAD
-				&& WeaponRules.isSlayerHelm(p.getName())).collect(java.util.stream.Collectors.toList());
-			List<GearPiece> salves = target.is("undead") ? owned.getPieces().stream().filter(p -> p.getSlot() == GearSlot.NECK
-				&& WeaponRules.isSalve(p.getName())).collect(java.util.stream.Collectors.toList()) : Collections.emptyList();
+			Map<GearSlot, GearPiece> others = bestOthers(pieces, style);
+			Map<GearSlot, GearPiece> atlatlOthers = style == GearStyle.RANGED ? bestAtlatlOthers(pieces) : null;
+			applyMandatorySlots(others, mandatoryShield, mandatoryNeck);
+			if (atlatlOthers != null)
+			{
+				applyMandatorySlots(atlatlOthers, mandatoryShield, mandatoryNeck);
+			}
 
 			Map<String, WeaponScore> best = new LinkedHashMap<>();
 			String reason = null;
 			boolean anyWeapon = false;
-			for (GearPiece weapon : owned.getPieces())
+			for (GearPiece weapon : pieces)
 			{
 				if (weapon.getSlot() != GearSlot.WEAPON
 					|| GearClassifier.classify(weapon.getName(), GearSlot.WEAPON, weapon.getBonuses()) != style)
@@ -94,17 +125,44 @@ public final class WeaponRanker
 					continue;
 				}
 				anyWeapon = true;
+				if (style == GearStyle.MELEE && meleeBlocked)
+				{
+					reason = reason != null ? reason : NO_MELEE_REACH;
+					continue;
+				}
+				if ((mirrorNeeded || wyvernNeeded) && weapon.isTwoHanded())
+				{
+					reason = reason != null ? reason : (mirrorNeeded ? NEEDS_MIRROR_SHIELD : NEEDS_WYVERN_SHIELD);
+					continue;
+				}
+				Map<GearSlot, GearPiece> weaponOthers = style == GearStyle.RANGED && WeaponRules.isAtlatl(weapon.getName())
+					? atlatlOthers : others;
+				// Hoist per-weapon ammo lookup outside the (helm, salve) loop
+				GearPiece weaponAmmo = null;
+				if (style == GearStyle.RANGED)
+				{
+					RangedAmmo.Kind k = RangedAmmo.kind(weapon.getName());
+					if (k.needsAmmo())
+					{
+						weaponAmmo = bestAmmo(pieces, k, weapon.getName(), target);
+					}
+				}
 				String[] why = new String[1];
 				WeaponScore top = null;
-				for (GearPiece head : withNull(helms))
+				// Test (none, none), each helm alone, and each salve alone (salve and helm never stack)
+				top = betterScore(top, score(style, weapon, weaponOthers, null, null, owned, target, weaponAmmo,
+					bestDart, castableSpells, why));
+				for (GearPiece head : helms)
 				{
-					for (GearPiece neck : withNull(salves))
+					top = betterScore(top, score(style, weapon, weaponOthers, head, null, owned, target, weaponAmmo,
+						bestDart, castableSpells, why));
+				}
+				if (mandatoryNeck == null)
+				{
+					for (GearPiece neck : salves)
 					{
-						WeaponScore s = score(style, weapon, others, head, neck, owned, target, why);
-						if (s != null && (top == null || s.getDps() > top.getDps()))
-						{
-							top = s;
-						}
+						top = betterScore(top, score(style, weapon, weaponOthers, null, neck, owned, target, weaponAmmo,
+							bestDart, castableSpells, why));
 					}
 				}
 				if (top == null)
@@ -129,23 +187,107 @@ public final class WeaponRanker
 		return new GearRanking(Collections.unmodifiableMap(byStyle), Collections.unmodifiableMap(cannotHarm));
 	}
 
-	private static List<GearPiece> withNull(List<GearPiece> items)
+	private static WeaponScore betterScore(WeaponScore a, WeaponScore b)
 	{
-		List<GearPiece> out = new ArrayList<>();
-		out.add(null);
-		out.addAll(items);
-		return out;
+		if (b == null)
+		{
+			return a;
+		}
+		return a == null || b.getDps() > a.getDps() ? b : a;
 	}
 
-	/** The player's strongest piece of this style in every slot but the weapon and ammo. */
+	private static void applyMandatorySlots(Map<GearSlot, GearPiece> worn, GearPiece shield, GearPiece neck)
+	{
+		if (shield != null)
+		{
+			worn.put(GearSlot.SHIELD, shield);
+		}
+		if (neck != null)
+		{
+			worn.put(GearSlot.NECK, neck);
+		}
+	}
+
+	private static GearPiece bestMatching(List<GearPiece> pieces, GearSlot slot, java.util.function.Predicate<String> match)
+	{
+		GearPiece best = null;
+		int bestPower = Integer.MIN_VALUE;
+		for (GearPiece p : pieces)
+		{
+			if (p.getSlot() == slot && match.test(p.getName()))
+			{
+				int power = GearClassifier.power(GearStyle.MELEE, p.getName(), slot, p.getBonuses());
+				if (best == null || power > bestPower || (power == bestPower && p.getItemId() < best.getItemId()))
+				{
+					best = p;
+					bestPower = power;
+				}
+			}
+		}
+		return best;
+	}
+
+	/** Deduplicates recolored Slayer helmets or identical Salve amulets by effective tier + bonuses. */
+	private static List<GearPiece> dedupBoostItems(List<GearPiece> pieces, GearSlot slot, boolean helm)
+	{
+		Map<String, GearPiece> unique = new LinkedHashMap<>();
+		for (GearPiece p : pieces)
+		{
+			if (p.getSlot() != slot)
+			{
+				continue;
+			}
+			boolean match = helm ? WeaponRules.isSlayerHelm(p.getName()) : WeaponRules.isSalve(p.getName());
+			if (!match)
+			{
+				continue;
+			}
+			String sig = WeaponRules.isImbued(p.getName()) + "|" + WeaponRules.isEnchantedSalve(p.getName())
+				+ "|" + p.getBonuses();
+			unique.putIfAbsent(sig, p);
+		}
+		return new ArrayList<>(unique.values());
+	}
+
+	private static boolean isKraken(Target t)
+	{
+		String n = WeaponRules.lower(t.getName());
+		return "kraken".equals(n) || "cave kraken".equals(n);
+	}
+
+	private static boolean needsMirrorShield(Target t)
+	{
+		String n = WeaponRules.lower(t.getName());
+		return n.contains("basilisk") || n.contains("cockatrice");
+	}
+
+	private static boolean needsWyvernShield(Target t)
+	{
+		return WeaponRules.lower(t.getName()).contains("wyvern");
+	}
+
+	private static boolean needsWitchwoodIcon(Target t)
+	{
+		return WeaponRules.lower(t.getName()).contains("cave horror");
+	}
+
+	/**
+	 * The player's strongest piece for this style in every slot but weapon and ammo. Considers hybrid gear
+	 * (Barrows gloves, Fury, Brimstone ring, etc.) for every style it contributes offence to, rather than requiring
+	 * {@link GearClassifier#classify} to match the style.
+	 */
 	static Map<GearSlot, GearPiece> bestOthers(List<GearPiece> pieces, GearStyle style)
 	{
 		Map<GearSlot, GearPiece> best = new EnumMap<>(GearSlot.class);
 		Map<GearSlot, Integer> power = new EnumMap<>(GearSlot.class);
 		for (GearPiece p : pieces)
 		{
-			if (!Arrays.asList(OTHER_SLOTS).contains(p.getSlot())
-				|| GearClassifier.classify(p.getName(), p.getSlot(), p.getBonuses()) != style)
+			if (!OTHER_SLOTS.contains(p.getSlot())
+				|| WeaponRules.isSlayerHelm(p.getName()) || WeaponRules.isSalve(p.getName()))
+			{
+				continue;
+			}
+			if (!helpsStyle(p, style))
 			{
 				continue;
 			}
@@ -155,6 +297,52 @@ public final class WeaponRanker
 			{
 				best.put(p.getSlot(), p);
 				power.put(p.getSlot(), score);
+			}
+		}
+		return best;
+	}
+
+	/** Whether a non-weapon piece contributes offensive stats (or belongs to) {@code style}. */
+	private static boolean helpsStyle(GearPiece p, GearStyle style)
+	{
+		Bonuses b = p.getBonuses();
+		switch (style)
+		{
+			case MELEE:
+				return b.getStrength() > 0 || Math.max(b.getStab(), Math.max(b.getSlash(), b.getCrush())) > 0
+					|| GearClassifier.classify(p.getName(), p.getSlot(), b) == GearStyle.MELEE;
+			case RANGED:
+				return b.getRangedStrength() > 0 || b.getRange() > 0;
+			case MAGIC:
+				return b.getMagicDamage() > 0 || b.getMagic() > 0 || WeaponRules.tomeElement(p.getName()) != null;
+			default:
+				return false;
+		}
+	}
+
+	/** Best other slots for the Eclipse atlatl: maximizes melee strength bonus + ranged accuracy. */
+	private static Map<GearSlot, GearPiece> bestAtlatlOthers(List<GearPiece> pieces)
+	{
+		Map<GearSlot, GearPiece> best = new EnumMap<>(GearSlot.class);
+		Map<GearSlot, Integer> bestScore = new EnumMap<>(GearSlot.class);
+		for (GearPiece p : pieces)
+		{
+			if (!OTHER_SLOTS.contains(p.getSlot())
+				|| WeaponRules.isSlayerHelm(p.getName()) || WeaponRules.isSalve(p.getName()))
+			{
+				continue;
+			}
+			Bonuses b = p.getBonuses();
+			int score = b.getStrength() * 3 + b.getRange();
+			if (score <= 0)
+			{
+				continue;
+			}
+			Integer old = bestScore.get(p.getSlot());
+			if (old == null || score > old || (score == old && p.getItemId() < best.get(p.getSlot()).getItemId()))
+			{
+				best.put(p.getSlot(), p);
+				bestScore.put(p.getSlot(), score);
 			}
 		}
 		return best;
@@ -236,7 +424,8 @@ public final class WeaponRanker
 
 	/** The weapon's score with this head and neck in place of the usual ones (null: keep those); null if it can't hurt it. */
 	private static WeaponScore score(GearStyle style, GearPiece weapon, Map<GearSlot, GearPiece> others, GearPiece head,
-		GearPiece neck, OwnedGear owned, Target target, String[] why)
+		GearPiece neck, OwnedGear owned, Target target, GearPiece weaponAmmo, GearPiece bestDart,
+		List<StandardSpells.Spell> castableSpells, String[] why)
 	{
 		Map<GearSlot, GearPiece> worn = new EnumMap<>(others);
 		if (head != null)
@@ -271,10 +460,10 @@ public final class WeaponRanker
 				score = melee(weapon, worn, boost, owned.getLevels(), target, effects, why);
 				break;
 			case RANGED:
-				score = ranged(weapon, worn, boost, owned, target, effects, why);
+				score = ranged(weapon, worn, boost, owned, target, weaponAmmo, bestDart, effects, why);
 				break;
 			default:
-				score = magic(weapon, worn, boost, owned.getLevels(), target, effects, why);
+				score = magic(weapon, worn, boost, owned.getLevels(), target, castableSpells, effects, why);
 				break;
 		}
 		if (score == null)
@@ -334,6 +523,7 @@ public final class WeaponRanker
 			banes.add(new WeaponRules.Bane(0, WeaponRules.SILVER_TIER1_DAMAGE, false, "silver"));
 		}
 		boolean keris = t.is("kalphite") && WeaponRules.isKeris(name);
+		boolean kerisBreaching = keris && WeaponRules.isKerisBreaching(name);
 		boolean leafAxe = t.is("leafy") && WeaponRules.isLeafBladedBattleaxe(name);
 		banes.forEach(b -> addOnce(effects, b.label));
 		if (keris)
@@ -348,16 +538,29 @@ public final class WeaponRanker
 		int speed = speed(weapon);
 		int attack = CombatMath.superCombat(levels.getAttack());
 		int strength = CombatMath.superCombat(levels.getStrength());
+		int prayAtk = meleePrayerAttack(levels.getPrayer());
+		int prayStr = meleePrayerStrength(levels.getPrayer());
 		WeaponScore best = null;
 		for (String type : attackTypes(name, weapon.getBonuses()))
 		{
 			int bonus = "stab".equals(type) ? total.getStab() : "slash".equals(type) ? total.getSlash() : total.getCrush();
 			int defBonus = "stab".equals(type) ? t.getDefStab() : "slash".equals(type) ? t.getDefSlash() : t.getDefCrush();
 			long defence = CombatMath.defenceRoll(t.getDefenceLevel(), defBonus);
-			for (int stance = 0; stance < 2; stance++)
+			// Try available stances for this weapon and attack type: Accurate (+3/0), Aggressive (0/+3), Controlled (+1/+1)
+			List<int[]> stances = new ArrayList<>(3);
+			stances.add(new int[]{STANCE, 0});
+			if (WeaponRules.hasAggressive(name, type))
 			{
-				int effAttack = CombatMath.effectiveLevel(attack, PIETY_ATTACK_NUM, PERCENT, stance == 0 ? STANCE : 0);
-				int effStrength = CombatMath.effectiveLevel(strength, PIETY_STRENGTH_NUM, PERCENT, stance == 1 ? STANCE : 0);
+				stances.add(new int[]{0, STANCE});
+			}
+			if (WeaponRules.hasControlled(name, type))
+			{
+				stances.add(new int[]{CONTROLLED_STANCE, CONTROLLED_STANCE});
+			}
+			for (int[] stance : stances)
+			{
+				int effAttack = CombatMath.effectiveLevel(attack, prayAtk, PERCENT, stance[0]);
+				int effStrength = CombatMath.effectiveLevel(strength, prayStr, PERCENT, stance[1]);
 				long roll = CombatMath.times(CombatMath.attackRoll(effAttack, bonus), boost.accuracyNum, boost.accuracyDen);
 				int max = CombatMath.times(CombatMath.baseMaxHit(effStrength, total.getStrength()), boost.damageNum, boost.damageDen);
 				for (WeaponRules.Bane b : banes)
@@ -365,9 +568,13 @@ public final class WeaponRanker
 					roll = CombatMath.times(roll, PERCENT + b.accuracy, PERCENT);
 					max = CombatMath.times(max, PERCENT + b.damage, PERCENT);
 				}
+				if (kerisBreaching)
+				{
+					roll = CombatMath.times(roll, 4, 3);
+				}
 				if (keris)
 				{
-					max = CombatMath.times(max, 133, 100);
+					max = CombatMath.times(max, 4, 3);
 				}
 				if (leafAxe)
 				{
@@ -419,31 +626,37 @@ public final class WeaponRanker
 		}
 		if (WeaponRules.isFang(name))
 		{
-			// Hits between 15% and 85% of the max, so the average is unchanged and never 0 on a hit
+			// Hits uniformly on [low, max - low] where low = floor(max * 0.15)
 			int low = max * 15 / 100;
-			int high = max * 85 / 100;
+			int high = max - low;
+			if (low == 0)
+			{
+				return CombatMath.averageHit(hit, high);
+			}
 			return hit * (low + high) / 2.0;
 		}
 		return CombatMath.averageHit(hit, max);
 	}
 
 	private static WeaponScore ranged(GearPiece weapon, Map<GearSlot, GearPiece> worn, SlayerBoost boost, OwnedGear owned,
-		Target t, List<String> effects, String[] why)
+		Target t, GearPiece precomputedAmmo, GearPiece precomputedDart, List<String> effects, String[] why)
 	{
 		String name = weapon.getName();
 		RangedAmmo.Kind kind = RangedAmmo.kind(name);
+		WeaponRules.Bane vampyrebane = WeaponRules.vampyrebane(name);
 		int tier = t.vampyreTier();
-		if (tier == 3)
+		if (tier == 3 && vampyrebane == null)
 		{
 			why[0] = VAMPYRE_3;
 			return null;
 		}
 		GearPiece ammo = null;
 		int extraStrength = 0;
+		int extraAttack = 0;
 		String using;
 		if (kind.needsAmmo())
 		{
-			ammo = bestAmmo(owned.getPieces(), kind, name, t);
+			ammo = precomputedAmmo;
 			if (ammo == null)
 			{
 				why[0] = t.is("leafy") ? LEAFY : tier == 2 ? VAMPYRE_2 : NO_AMMO;
@@ -453,8 +666,9 @@ public final class WeaponRanker
 		}
 		else if (kind == RangedAmmo.Kind.BLOWPIPE)
 		{
-			GearPiece dart = bestDart(owned.getPieces());
+			GearPiece dart = precomputedDart;
 			extraStrength = dart != null ? dart.getBonuses().getRangedStrength() : ASSUMED_DART_STRENGTH;
+			extraAttack = dart != null ? dart.getBonuses().getRange() : ASSUMED_DART_ATTACK;
 			using = dart != null ? dart.getName() : "Dragon darts (assumed)";
 		}
 		else
@@ -466,7 +680,7 @@ public final class WeaponRanker
 			why[0] = LEAFY;
 			return null;
 		}
-		if (tier == 2 && (ammo == null || !RangedAmmo.isSilver(ammo.getName())))
+		if (tier == 2 && vampyrebane == null && (ammo == null || !RangedAmmo.isSilver(ammo.getName())))
 		{
 			why[0] = VAMPYRE_2;
 			return null;
@@ -474,20 +688,23 @@ public final class WeaponRanker
 
 		Bonuses total = sum(worn.values(), weapon, ammo);
 		int ranged = CombatMath.rangingPotion(owned.getLevels().getRanged());
+		int prayer = owned.getLevels().getPrayer();
+		int prayAtk = rangedPrayerAttack(prayer);
+		int prayStr = rangedPrayerStrength(prayer);
 		// Rapid: no stance bonus, one tick faster
-		int effAttack = CombatMath.effectiveLevel(ranged, RIGOUR_ATTACK_NUM, PERCENT, 0);
-		long roll = CombatMath.attackRoll(effAttack, total.getRange());
+		int effAttack = CombatMath.effectiveLevel(ranged, prayAtk, PERCENT, 0);
+		long roll = CombatMath.attackRoll(effAttack, total.getRange() + extraAttack);
 		int max;
 		if (WeaponRules.isAtlatl(name))
 		{
 			// "Eclipse atlatl": the boosted Strength level (a super combat potion) with Rigour's damage multiplier and
 			// the melee strength bonus; the slayer helmet's or salve's melee bonus is picked in score()
 			int strength = CombatMath.superCombat(owned.getLevels().getStrength());
-			max = CombatMath.baseMaxHit(CombatMath.effectiveLevel(strength, RIGOUR_STRENGTH_NUM, PERCENT, 0), total.getStrength());
+			max = CombatMath.baseMaxHit(CombatMath.effectiveLevel(strength, prayStr, PERCENT, 0), total.getStrength());
 		}
 		else
 		{
-			int effStrength = CombatMath.effectiveLevel(ranged, RIGOUR_STRENGTH_NUM, PERCENT, 0);
+			int effStrength = CombatMath.effectiveLevel(ranged, prayStr, PERCENT, 0);
 			max = CombatMath.baseMaxHit(effStrength, total.getRangedStrength() + extraStrength);
 		}
 
@@ -499,6 +716,10 @@ public final class WeaponRanker
 		else if (t.is("dragon") && WeaponRules.dragonbane(name) != null)
 		{
 			bane = WeaponRules.dragonbane(name);
+		}
+		else if (tier > 0 && vampyrebane != null)
+		{
+			bane = vampyrebane;
 		}
 		if (bane != null && bane.addsToSlayerHelm && boost.isHelm())
 		{
@@ -520,6 +741,35 @@ public final class WeaponRanker
 		{
 			effects.add(bane.label);
 		}
+		if (WeaponRules.isBowfa(name))
+		{
+			int crystalAcc = 0;
+			int crystalDmgTenths = 0;
+			GearPiece h = worn.get(GearSlot.HEAD);
+			GearPiece b = worn.get(GearSlot.BODY);
+			GearPiece l = worn.get(GearSlot.LEGS);
+			if (h != null && WeaponRules.isCrystalHelm(h.getName()))
+			{
+				crystalAcc += 5;
+				crystalDmgTenths += 25;
+			}
+			if (b != null && WeaponRules.isCrystalBody(b.getName()))
+			{
+				crystalAcc += 15;
+				crystalDmgTenths += 75;
+			}
+			if (l != null && WeaponRules.isCrystalLegs(l.getName()))
+			{
+				crystalAcc += 10;
+				crystalDmgTenths += 50;
+			}
+			if (crystalAcc > 0)
+			{
+				roll = CombatMath.times(roll, PERCENT + crystalAcc, PERCENT);
+				max = CombatMath.times(max, 1000 + crystalDmgTenths, 1000);
+				effects.add("crystal armour");
+			}
+		}
 		if (WeaponRules.isTwistedBow(name))
 		{
 			int magic = Math.max(t.getMagicLevel(), t.getMagicAttack());
@@ -538,8 +788,15 @@ public final class WeaponRanker
 
 		long defence = CombatMath.defenceRoll(t.getDefenceLevel(), rangedDefence(t, kind.defence));
 		double hit = CombatMath.hitChance(roll, defence);
+		double average = WeaponRules.isDarkBow(name) ? 2 * CombatMath.averageHit(hit, max) : CombatMath.averageHit(hit, max);
+		if ("kraken".equals(WeaponRules.lower(t.getName())))
+		{
+			// Kraken reduces ranged damage by 7/8
+			average /= 8.0;
+			effects.add("1/8 dmg");
+		}
 		int speed = Math.max(1, speed(weapon) - 1);
-		double dps = CombatMath.dps(CombatMath.averageHit(hit, max), speed);
+		double dps = CombatMath.dps(average, speed);
 		return new WeaponScore(GearStyle.RANGED, weapon.getItemId(), name, dps, max, hit, speed, using,
 			Collections.unmodifiableList(effects), boost.item, Collections.emptyList());
 	}
@@ -612,7 +869,7 @@ public final class WeaponRanker
 	}
 
 	private static WeaponScore magic(GearPiece weapon, Map<GearSlot, GearPiece> worn, SlayerBoost boost, Levels levels,
-		Target t, List<String> effects, String[] why)
+		Target t, List<StandardSpells.Spell> castableSpells, List<String> effects, String[] why)
 	{
 		String name = weapon.getName();
 		int tier = t.vampyreTier();
@@ -622,21 +879,28 @@ public final class WeaponRanker
 			return null;
 		}
 		int magic = CombatMath.magicPotion(levels.getMagic());
-		int powered = WeaponRules.poweredStaffBase(name, magic);
-		boolean shadow = powered > 0 && WeaponRules.isTumekensShadow(name);
+		boolean isPowered = WeaponRules.isPoweredStaff(name);
+		int powered = isPowered ? WeaponRules.poweredStaffBase(name, magic) : 0;
+		boolean shadow = isPowered && WeaponRules.isTumekensShadow(name);
 		Bonuses total = sum(worn.values(), weapon, null);
 		int magicAttack = total.getMagic() * (shadow ? SHADOW_MULTIPLIER : 1);
 		double magicDamage = Math.min(100, total.getMagicDamage() * (shadow ? SHADOW_MULTIPLIER : 1));
+		GearPiece shield = worn.get(GearSlot.SHIELD);
+		String tomeElement = shield != null ? WeaponRules.tomeElement(shield.getName()) : null;
 		// Of the dragonbane weapons only the wand is a magic weapon
 		WeaponRules.Bane dragonbane = t.is("dragon") ? WeaponRules.dragonbane(name) : null;
 		long defence = CombatMath.defenceRoll(t.getMagicLevel(), t.getDefMagic());
 
 		List<Cast> casts = new ArrayList<>();
-		if (powered > 0)
+		if (isPowered)
 		{
 			if (t.is("leafy"))
 			{
 				why[0] = LEAFY;
+				return null;
+			}
+			if (powered <= 0)
+			{
 				return null;
 			}
 			casts.add(new Cast("built-in spell", powered, null, speed(weapon), POWERED_STAFF_ACCURATE));
@@ -646,7 +910,7 @@ public final class WeaponRanker
 			int spellSpeed = WeaponRules.isHarmonisedStaff(name) ? HARMONISED_SPELL_SPEED : SPELL_SPEED;
 			if (!t.is("leafy"))
 			{
-				for (StandardSpells.Spell s : StandardSpells.castable(magic))
+				for (StandardSpells.Spell s : castableSpells)
 				{
 					casts.add(new Cast(s.getName(), s.getMaxHit(), s.getElement(), spellSpeed, 0));
 				}
@@ -666,6 +930,11 @@ public final class WeaponRanker
 			}
 		}
 
+		int prayer = levels.getPrayer();
+		int prayAcc = magicPrayerAccuracy(prayer);
+		int prayDmgPct = magicPrayerDamagePct(prayer);
+		int dragonbaneDmgPct = dragonbane != null ? dragonbane.damage : 0;
+
 		WeaponScore best = null;
 		for (Cast cast : casts)
 		{
@@ -675,8 +944,9 @@ public final class WeaponRanker
 			int speed = cast.speed;
 			int stance = cast.stance;
 			int weakness = element != null && element.equals(t.getWeakElement()) ? t.getWeakPercent() : 0;
+			boolean tomeBonus = element != null && element.equals(tomeElement);
 
-			int eff = CombatMath.effectiveMagicLevel(magic, AUGURY_ACCURACY_NUM, PERCENT, stance);
+			int eff = CombatMath.effectiveMagicLevel(magic, prayAcc, PERCENT, stance);
 			long roll = CombatMath.times(CombatMath.attackRoll(eff, magicAttack), boost.accuracyNum, boost.accuracyDen);
 			if (dragonbane != null)
 			{
@@ -687,15 +957,16 @@ public final class WeaponRanker
 				// "Elemental weakness": 1% more accuracy and damage per point
 				roll = CombatMath.times(roll, PERCENT + weakness, PERCENT);
 			}
-			// "Maximum magic hit" steps two and three
-			int max = (int) Math.floor(base * (PERCENT + magicDamage + boost.magicDamagePct + AUGURY_DAMAGE_PCT) / PERCENT + 1e-9);
+			// "Maximum magic hit": Dragon hunter wand (+40%) is additive with gear/prayer magic damage before Slayer helm
+			int max = (int) Math.floor(base * (PERCENT + magicDamage + boost.magicDamagePct + prayDmgPct + dragonbaneDmgPct)
+				/ PERCENT + 1e-9);
 			if (boost.isHelm())
 			{
 				max = CombatMath.times(max, boost.damageNum, boost.damageDen);
 			}
-			if (dragonbane != null)
+			if (tomeBonus)
 			{
-				max = CombatMath.times(max, PERCENT + dragonbane.damage, PERCENT);
+				max = CombatMath.times(max, 110, PERCENT);
 			}
 			max += base * weakness / PERCENT;
 
@@ -717,6 +988,36 @@ public final class WeaponRanker
 			}
 		}
 		return best;
+	}
+
+	private static int meleePrayerAttack(int prayer)
+	{
+		return prayer >= 70 ? PIETY_ATTACK_NUM : prayer >= 60 ? CHIVALRY_ATTACK_NUM : prayer >= 34 ? ULTIMATE_STRENGTH_NUM : PERCENT;
+	}
+
+	private static int meleePrayerStrength(int prayer)
+	{
+		return prayer >= 70 ? PIETY_STRENGTH_NUM : prayer >= 60 ? CHIVALRY_STRENGTH_NUM : prayer >= 31 ? ULTIMATE_STRENGTH_NUM : PERCENT;
+	}
+
+	private static int rangedPrayerAttack(int prayer)
+	{
+		return prayer >= 74 ? RIGOUR_ATTACK_NUM : prayer >= 44 ? EAGLE_EYE_NUM : PERCENT;
+	}
+
+	private static int rangedPrayerStrength(int prayer)
+	{
+		return prayer >= 74 ? RIGOUR_STRENGTH_NUM : prayer >= 44 ? EAGLE_EYE_NUM : PERCENT;
+	}
+
+	private static int magicPrayerAccuracy(int prayer)
+	{
+		return prayer >= 77 ? AUGURY_ACCURACY_NUM : prayer >= 45 ? MYSTIC_MIGHT_ACCURACY_NUM : PERCENT;
+	}
+
+	private static int magicPrayerDamagePct(int prayer)
+	{
+		return prayer >= 77 ? AUGURY_DAMAGE_PCT : prayer >= 45 ? MYSTIC_MIGHT_DAMAGE_PCT : 0;
 	}
 
 	/** One way a magic weapon can attack: its built-in spell, a standard spell or Magic Dart. */

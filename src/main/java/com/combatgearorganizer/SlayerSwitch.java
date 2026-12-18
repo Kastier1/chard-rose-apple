@@ -21,6 +21,11 @@ final class SlayerSwitch
 	private final Runnable stop;
 	private final Runnable changed;
 	private volatile boolean started;
+	/**
+	 * Whether the plugin is running. An update queued on the EDT by a setting change can run after the plugin shut
+	 * down; it must not start the Slayer side then, or the next start-up would find it "started" and never show it.
+	 */
+	private boolean active;
 
 	/**
 	 * @param wanted  whether the setting asks for the Slayer side
@@ -55,9 +60,17 @@ final class SlayerSwitch
 		}
 	}
 
+	/** The plugin started: start the Slayer side if its setting says so. On the EDT, where RuneLite starts plugins. */
+	void startUp()
+	{
+		active = true;
+		update();
+	}
+
 	/** The plugin is shutting down: stop if running. On the EDT, where RuneLite stops plugins. */
 	void shutDown()
 	{
+		active = false;
 		if (started)
 		{
 			stop.run();
@@ -67,7 +80,7 @@ final class SlayerSwitch
 
 	private void apply()
 	{
-		boolean want = wanted.getAsBoolean();
+		boolean want = active && wanted.getAsBoolean();
 		if (want && !started)
 		{
 			start.run();

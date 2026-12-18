@@ -6,17 +6,24 @@ import lombok.Value;
 @Value
 public class Levels
 {
-	public static final Levels MAXED = new Levels(99, 99, 99, 99);
+	public static final Levels MAXED = new Levels(99, 99, 99, 99, 99);
 
 	int attack;
 	int strength;
 	int ranged;
 	int magic;
+	int prayer;
 
-	/** Real levels, with 99 for any the client couldn't read (0 or less). */
+	/** Real levels, with 99 for any the client couldn't read (0 or less). Assumes 99 Prayer. */
 	public static Levels of(int attack, int strength, int ranged, int magic)
 	{
-		return new Levels(orMax(attack), orMax(strength), orMax(ranged), orMax(magic));
+		return of(attack, strength, ranged, magic, 99);
+	}
+
+	/** Real levels, with 99 for any the client couldn't read (0 or less). */
+	public static Levels of(int attack, int strength, int ranged, int magic, int prayer)
+	{
+		return new Levels(orMax(attack), orMax(strength), orMax(ranged), orMax(magic), orMax(prayer));
 	}
 
 	private static int orMax(int level)

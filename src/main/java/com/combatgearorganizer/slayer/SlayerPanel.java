@@ -64,6 +64,7 @@ public class SlayerPanel extends JPanel
 	 * CSS width, so this keeps "On route to Catacombs of Kourend" wrapping instead of being cut off.
 	 */
 	private static final int ROUTE_TEXT_WIDTH = 105;
+	private static final int PREVIEW_TEXT_WIDTH = 86;
 	private static final int INFO_TEXT_WIDTH = 140;
 	private static final int PREVIEW_LENGTH = 22;
 	/** Characters a drawer header fits on one line, its title and the note's preview together. */
@@ -74,7 +75,7 @@ public class SlayerPanel extends JPanel
 	 * the card's and the row's borders, and a pixel or two the layout keeps. BundledDataTest.noTextIsCutOffAtTheSidebarWidth
 	 * checks every cell fits.
 	 */
-	static final int TABLE_ROW_WIDTH = 200;
+	static final int TABLE_ROW_WIDTH = 198;
 	/** The monster table's number columns: at least this wide, wider when a level or XP range needs it. */
 	private static final int LEVEL_COLUMN = 34;
 	private static final int XP_COLUMN = 38;
@@ -303,8 +304,9 @@ public class SlayerPanel extends JPanel
 		row.setBackground(ColorScheme.DARKER_GRAY_COLOR);
 		row.setBorder(new EmptyBorder(4, 6, 4, 4));
 		row.add(wrapped("Preview, not your current task. Your real task and its route carry on; Stop to go back.", ColorScheme.BRAND_ORANGE,
-			FontManager.getRunescapeSmallFont(), ROUTE_TEXT_WIDTH), BorderLayout.CENTER);
+			FontManager.getRunescapeSmallFont(), PREVIEW_TEXT_WIDTH), BorderLayout.CENTER);
 		JButton stop = new JButton("Stop");
+		stop.setMargin(new java.awt.Insets(0, 4, 0, 4));
 		stop.setToolTipText("Go back to your current task");
 		stop.addActionListener(e ->
 		{
@@ -900,7 +902,7 @@ public class SlayerPanel extends JPanel
 		heading.setBorder(new EmptyBorder(4, 0, 1, 0));
 		heading.setToolTipText(wrappedTooltip(GearUp.ASSUMPTIONS));
 		card.add(heading);
-		if (!gear.isBankSeen())
+		if (!gear.isBankSeen() && gear.getPieces().isEmpty())
 		{
 			card.add(factRow("", textChip(escape(GearUp.OPEN_BANK), ColorScheme.MEDIUM_GRAY_COLOR)));
 			return;
@@ -908,7 +910,8 @@ public class SlayerPanel extends JPanel
 		List<GearUp.Row> rows = gearRows.computeIfAbsent(selected, v -> GearUp.rows(gear, v));
 		if (rows.isEmpty())
 		{
-			card.add(factRow("", textChip(escape(GearUp.NO_WEAPONS), ColorScheme.MEDIUM_GRAY_COLOR)));
+			card.add(factRow("", textChip(escape(gear.isBankSeen() ? GearUp.NO_WEAPONS : GearUp.OPEN_BANK),
+				ColorScheme.MEDIUM_GRAY_COLOR)));
 			return;
 		}
 		for (GearUp.Row row : rows)
@@ -922,6 +925,10 @@ public class SlayerPanel extends JPanel
 			JLabel text = textChip(html, row.isUsable() ? Color.WHITE : ColorScheme.MEDIUM_GRAY_COLOR);
 			text.setToolTipText(wrappedTooltip(row.getTooltip()));
 			card.add(factRow(row.getStyle().getDisplayName(), text));
+		}
+		if (!gear.isBankSeen())
+		{
+			card.add(factRow("", textChip(escape(GearUp.OPEN_BANK), ColorScheme.MEDIUM_GRAY_COLOR)));
 		}
 	}
 

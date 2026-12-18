@@ -28,13 +28,32 @@ final class BoostWatch
 		Set<String> out = new TreeSet<>();
 		for (SlayerLocationData.TaskEntry t : data.getTasks())
 		{
-			for (SlayerLocationData.LocationEntry l : t.getLocations())
+			out.addAll(boostableSkills(t));
+		}
+		return out;
+	}
+
+	/** Every skill that any place or variant of this task lists as boostable. */
+	static Set<String> boostableSkills(SlayerLocationData.TaskEntry task)
+	{
+		if (task == null)
+		{
+			return Collections.emptySet();
+		}
+		Set<String> out = new TreeSet<>();
+		for (SlayerLocationData.LocationEntry l : task.getLocations())
+		{
+			add(out, l);
+		}
+		for (SlayerLocationData.LocationEntry l : task.getWildernessLocations())
+		{
+			add(out, l);
+		}
+		for (SlayerLocationData.Variant v : task.getVariants())
+		{
+			if (v.getRequirements() != null)
 			{
-				add(out, l);
-			}
-			for (SlayerLocationData.LocationEntry l : t.getWildernessLocations())
-			{
-				add(out, l);
+				out.addAll(v.getRequirements().getBoostable());
 			}
 		}
 		return out;

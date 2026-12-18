@@ -45,6 +45,15 @@ public class SlayerSwitchTest
 		SwingUtilities.invokeAndWait(() -> { });
 	}
 
+	/** The plugin starts (on the EDT, as RuneLite does) with the Slayer setting off; then the setting turns on. */
+	@org.junit.Before
+	public void pluginRunning() throws Exception
+	{
+		wanted.set(false);
+		SwingUtilities.invokeAndWait(slayer::startUp);
+		wanted.set(true);
+	}
+
 	@Test
 	public void aChangeOffTheSwingThreadStartsOnIt() throws Exception
 	{
@@ -111,12 +120,52 @@ public class SlayerSwitchTest
 		assertEquals(1, stops.get());
 		assertEquals(Collections.emptyList(), offSwing);
 
-		// On, then the plugin shuts down: one stop
+		// The plugin starts again with the setting on: it starts; then the plugin shuts down: one stop
 		wanted.set(true);
-		slayer.update();
-		drainSwing();
+		SwingUtilities.invokeAndWait(slayer::startUp);
+		assertEquals(2, starts.get());
 		SwingUtilities.invokeAndWait(slayer::shutDown);
 		assertEquals(2, stops.get());
 		assertFalse(slayer.isStarted());
+	}
+
+	/**
+	 * Review: a setting change off the EDT queues an update; if the plugin shuts down before it runs, it must not start
+	 * the Slayer side on a stopped plugin, and the next start-up must start it and show its panel.
+	 */
+	@Test
+	public void anUpdateQueuedBeforeShutDownDoesNothingAfterIt() throws Exception
+	{
+		CountDownLatch holding = new CountDownLatch(1);
+		CountDownLatch release = new CountDownLatch(1);
+		// Hold the EDT, as a long task would, so what comes next queues up in a known order
+		SwingUtilities.invokeLater(() ->
+		{
+			holding.countDown();
+			try
+			{
+				release.await();
+			}
+			catch (InterruptedException e)
+			{
+				Thread.currentThread().interrupt();
+			}
+		});
+		holding.await();
+		SwingUtilities.invokeLater(slayer::shutDown); // RuneLite stops the plugin...
+		Thread change = new Thread(slayer::update); // ...and a profile switch's setting change arrives just after
+		change.start();
+		change.join();
+		release.countDown();
+		drainSwing();
+		assertFalse(slayer.isStarted());
+		assertEquals(0, starts.get());
+
+		// Starting the plugin again starts the Slayer side and shows its panel
+		SwingUtilities.invokeAndWait(slayer::startUp);
+		assertTrue(slayer.isStarted());
+		assertEquals(1, starts.get());
+		assertEquals(java.util.Arrays.asList("start", "changed"), calls);
+		assertEquals(Collections.emptyList(), offSwing);
 	}
 }

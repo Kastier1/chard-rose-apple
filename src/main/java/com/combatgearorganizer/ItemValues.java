@@ -43,6 +43,10 @@ public class ItemValues
 	/** What one of the item is worth with the given setting; 0 when it has no value. Client thread only. */
 	public long value(ItemValueMode mode, int itemId)
 	{
+		if (itemId <= 0)
+		{
+			return 0;
+		}
 		int id = itemManager.canonicalize(itemId);
 		long money = moneyValue(id);
 		if (money >= 0)

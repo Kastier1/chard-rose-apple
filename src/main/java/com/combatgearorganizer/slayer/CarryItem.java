@@ -24,7 +24,7 @@ public enum CarryItem
 	// it's left out.
 	DRAGONFIRE("dragonfire", "Dragonfire", "Bring an anti-dragon shield and/or an antifire potion.\nSuper antifire on its"
 		+ " own, or a shield with any antifire, blocks a normal dragon's fire fully.\nVorkath needs a shield and super"
-		+ " antifire together",
+		+ " antifire together.\nKing Black Dragon needs a shield (super antifire alone won't block its special breaths)",
 		ItemID.ANTIDRAGONBREATHSHIELD, with(Shields.BOTH_BREATHS,
 		ItemID.ANTIDRAGONBREATHSHIELD, ItemID.NZONE_ANTIDRAGONSHIELD,
 		// Antifire, antifire mix, extended antifire (and mix), super antifire (and mix), extended super (and mix)
@@ -37,8 +37,9 @@ public enum CarryItem
 		ItemID._4DOSE4ANTIDRAGON, ItemID._3DOSE4ANTIDRAGON, ItemID._2DOSE4ANTIDRAGON, ItemID._1DOSE4ANTIDRAGON,
 		ItemID.BRUTAL_2DOSE4ANTIDRAGON, ItemID.BRUTAL_1DOSE4ANTIDRAGON)),
 	// Wyverns' icy breath: only these shields cut it to 10; an anti-dragon shield and antifire potions do nothing
-	WYVERN_SHIELD("wyvernShield", "Icy breath", "Wear an elemental, mind, dragonfire or ancient wyvern shield.\nAn"
-		+ " anti-dragon shield or antifire potion doesn't help.\nOnly the ancient wyvern shield stops the freeze",
+	WYVERN_SHIELD("wyvernShield", "Icy breath", "Wear an elemental, mind, dragonfire shield, dragonfire ward or ancient"
+		+ " wyvern shield.\nAn anti-dragon shield or antifire potion doesn't help.\nOnly the ancient wyvern shield stops"
+		+ " the freeze",
 		ItemID.WYVERN_SHIELD, with(Shields.BOTH_BREATHS, ItemID.ELEMENTAL_SHIELD, ItemID.ELEMENTAL_MIND_SHIELD)),
 	BONECRUSHER("bonecrusher", "Bonecrusher", "Crushes the bones they always drop, for Prayer XP",
 		ItemID.BONECRUSHER, ItemID.BONECRUSHER, ItemID.BONECRUSHER_NECKLACE),
@@ -150,6 +151,10 @@ public enum CarryItem
 				{
 					out.add(new Suggestion(item, item.displayName + ": " + item.reason));
 				}
+				continue;
+			}
+			if (carry == null || item.key == null)
+			{
 				continue;
 			}
 			for (SlayerLocationData.Carry c : carry)

@@ -252,4 +252,36 @@ public class GearClassifierTest
 		assertEquals(GearStyle.RANGED, style("Eclipse atlatl", GearSlot.WEAPON, atlatl));
 		assertTrue(power("Eclipse atlatl", GearSlot.WEAPON, atlatl) > power("Magic shortbow (i)", GearSlot.WEAPON, msb));
 	}
+
+	@Test
+	public void dedicatedPrayerArmourIsPrayerNotMelee()
+	{
+		Bonuses proselyteHauberk = Bonuses.builder().magic(-30).range(-10).defStab(42).defSlash(40).defCrush(37).defRange(40).prayer(8).build();
+		Bonuses sunfireCuirass = Bonuses.builder().magic(-30).range(-10).defStab(52).defSlash(50).defCrush(47).defRange(50).prayer(11).build();
+		Bonuses devoutBoots = Bonuses.builder().magic(-3).range(-1).defStab(3).defSlash(4).defCrush(5).defRange(4).prayer(5).build();
+		assertEquals(GearStyle.PRAYER, style("Proselyte hauberk", GearSlot.BODY, proselyteHauberk));
+		assertEquals(GearStyle.PRAYER, style("Sunfire fanatic cuirass", GearSlot.BODY, sunfireCuirass));
+		assertEquals(GearStyle.PRAYER, style("Devout boots", GearSlot.FEET, devoutBoots));
+	}
+
+	@Test
+	public void scytheOrnamentsAndFastCrossbowsAndHarmAndPenny()
+	{
+		Bonuses scythe = Bonuses.builder().stab(70).slash(125).crush(30).strength(75).attackSpeed(5).build();
+		Bonuses whip = Bonuses.builder().slash(82).strength(82).attackSpeed(4).build();
+		assertTrue(power("Holy scythe of vitur", GearSlot.WEAPON, scythe) > power("Abyssal whip", GearSlot.WEAPON, whip));
+		assertTrue(power("Sanguine scythe of vitur", GearSlot.WEAPON, scythe) > power("Abyssal whip", GearSlot.WEAPON, whip));
+
+		Bonuses bowfa = Bonuses.builder().range(128).rangedStrength(106).attackSpeed(5).build();
+		Bonuses karils = Bonuses.builder().range(84).attackSpeed(4).build();
+		Bonuses sunlight = Bonuses.builder().range(68).attackSpeed(4).build();
+		assertTrue(power("Bow of faerdhinen (c)", GearSlot.WEAPON, bowfa) > power("Karil's crossbow", GearSlot.WEAPON, karils));
+		assertTrue(power("Bow of faerdhinen (c)", GearSlot.WEAPON, bowfa) > power("Hunters' sunlight crossbow", GearSlot.WEAPON, sunlight));
+
+		Bonuses harm = Bonuses.builder().magic(16).magicDamage(15).attackSpeed(5).build();
+		Bonuses kodai = Bonuses.builder().magic(28).magicDamage(15).attackSpeed(4).build();
+		assertTrue(power("Harmonised nightmare staff", GearSlot.WEAPON, harm) > power("Kodai wand", GearSlot.WEAPON, kodai));
+
+		assertEquals(GearStyle.UTILITY, style("Ghommal's lucky penny", GearSlot.AMMO, Bonuses.builder().build()));
+	}
 }
