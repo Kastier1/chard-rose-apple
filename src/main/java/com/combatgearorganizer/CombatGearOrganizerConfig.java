@@ -1,10 +1,12 @@
 package com.combatgearorganizer;
 
+import com.combatgearorganizer.slayer.goals.TrainingGoal;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
 import net.runelite.client.config.ConfigSection;
 import net.runelite.client.config.Keybind;
+import net.runelite.client.config.Range;
 
 @ConfigGroup(CombatGearOrganizerConfig.GROUP)
 public interface CombatGearOrganizerConfig extends Config
@@ -12,6 +14,7 @@ public interface CombatGearOrganizerConfig extends Config
 	String GROUP = "combatgearorganizer";
 	String TAG_NAME_KEY = "tagName";
 	String GROUPING_KEY = "grouping";
+	String TRAINING_GOAL_KEY = "trainingGoal";
 
 	@ConfigSection(
 		name = "Slayer",
@@ -133,6 +136,33 @@ public interface CombatGearOrganizerConfig extends Config
 	default boolean compactPanel()
 	{
 		return false;
+	}
+
+	@ConfigItem(
+		keyName = TRAINING_GOAL_KEY,
+		name = "Training goal",
+		description = "What you want out of your slayer tasks. The Goal tab then says which master to use and which tasks "
+			+ "to block, do and skip,<br>and your task in the Slayer tab says whether to do or skip it.",
+		section = slayerSection,
+		position = 15
+	)
+	default TrainingGoal trainingGoal()
+	{
+		return TrainingGoal.NONE;
+	}
+
+	@Range(min = 0, max = 7)
+	@ConfigItem(
+		keyName = "blockSlots",
+		name = "Block slots",
+		description = "0 = automatic from your Quest Points (1 per 50 up to 6) and Elite Lumbridge &amp; Draynor Diary (+1).<br>"
+			+ "Set 1-7 to override for planning. Mortimer is always capped at 2.",
+		section = slayerSection,
+		position = 16
+	)
+	default int blockSlots()
+	{
+		return 0;
 	}
 
 	@ConfigItem(

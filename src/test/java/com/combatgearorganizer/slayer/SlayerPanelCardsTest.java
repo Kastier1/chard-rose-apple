@@ -1118,4 +1118,29 @@ public class SlayerPanelCardsTest
 		}
 		throw new AssertionError("no card " + placeStart);
 	}
+
+	@Test
+	public void theTrainingGoalSaysWhetherToDoTheTask() throws Exception
+	{
+		inClient(() ->
+		{
+			Host host = new Host();
+			TaskEntry smoke = data.getTasks().stream().filter(t -> t.getName().equals("Smoke devils")).findFirst().get();
+			host.show(smoke, 5, 100, LocationPicker.pick(smoke, 5, 0, false));
+			assertTrue(all(host.root, JLabel.class, SlayerPanel.GOAL_HINT).isEmpty());
+
+			com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict verdict =
+				new com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict(
+					com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict.Kind.DO, "Ice Barrage: do it", "Why");
+			host.panel.setGoalHint(verdict);
+			host.draw();
+			List<JLabel> hint = all(host.root, JLabel.class, SlayerPanel.GOAL_HINT);
+			assertEquals(1, hint.size());
+			assertTrue(hint.get(0).getText(), hint.get(0).getText().contains("Ice Barrage: do it"));
+
+			host.panel.setGoalHint(null);
+			host.draw();
+			assertTrue(all(host.root, JLabel.class, SlayerPanel.GOAL_HINT).isEmpty());
+		});
+	}
 }

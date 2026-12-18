@@ -4,6 +4,8 @@ import com.combatgearorganizer.ItemValueMode;
 import com.combatgearorganizer.ItemValues;
 import com.combatgearorganizer.dps.OwnedGear;
 import com.combatgearorganizer.slayer.SlayerLocationData.Variant;
+import com.combatgearorganizer.slayer.goals.GoalAdvisor;
+import com.combatgearorganizer.slayer.goals.GoalPanel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
@@ -25,6 +27,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -105,6 +108,8 @@ public class SlayerPanel extends JPanel
 	static final String NEAREST_NO_POINT = "None of the places below has a map point it can use.";
 	/** {@link java.awt.Component#getName()} of the line under Go to nearest that says why it's greyed or gated. */
 	static final String NEAREST_REASON = "nearestReason";
+	/** {@link java.awt.Component#getName()} of the line saying what the training goal makes of the task. */
+	static final String GOAL_HINT = "goalHint";
 	/** {@link java.awt.Component#getName()} of a place card's "Needs ..." line (missing requirements). */
 	static final String CARD_NEEDS = "cardNeeds";
 	/** Under a boss's Found at, since Go to nearest (right under the card) never goes to its lair. */
@@ -167,6 +172,8 @@ public class SlayerPanel extends JPanel
 
 	/** The task shown, so a click or a kill can redraw it. */
 	private boolean showingTask;
+	/** What the training goal says about the real task, or null. Not shown on a preview. */
+	private GoalAdvisor.Verdict goalHint;
 	private SlayerTaskState shownTask;
 	private SlayerLocationData.TaskInfo shownInfo;
 	private List<LocationOption> shownLocations = Collections.emptyList();
@@ -253,6 +260,20 @@ public class SlayerPanel extends JPanel
 			gearRows.clear();
 		}
 		this.gear = next;
+	}
+
+	/** What the training goal says about the current task, or null for nothing. Redraws a shown task when it changes. */
+	public void setGoalHint(GoalAdvisor.Verdict hint)
+	{
+		if (Objects.equals(hint, goalHint))
+		{
+			return;
+		}
+		goalHint = hint;
+		if (showingTask && !previewing)
+		{
+			drawTask();
+		}
 	}
 
 	/** Takes effect on the next {@link #showTask}. */
@@ -457,6 +478,16 @@ public class SlayerPanel extends JPanel
 		else if (master != null)
 		{
 			content.add(line("From " + master, ColorScheme.LIGHT_GRAY_COLOR));
+		}
+		if (goalHint != null && !previewing)
+		{
+			JLabel hint = wrapped(goalHint.getText(), GoalPanel.colorOf(goalHint.getKind()));
+			hint.setName(GOAL_HINT);
+			if (goalHint.getTooltip() != null)
+			{
+				hint.setToolTipText(wrappedTooltip(goalHint.getTooltip()));
+			}
+			content.add(hint);
 		}
 		content.add(Box.createVerticalStrut(8));
 		fillRoute();
