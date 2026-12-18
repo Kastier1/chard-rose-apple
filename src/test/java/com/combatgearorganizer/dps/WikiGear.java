@@ -77,7 +77,7 @@ public final class WikiGear
 			piece("Amethyst broad bolts", GearSlot.AMMO, false, 0, 0, 0, 0, 0, 0, 115, 0f, 0),
 			piece("Silver bolts", GearSlot.AMMO, false, 0, 0, 0, 0, 0, 0, 36, 0f, 0),
 			piece("Rune arrow", GearSlot.AMMO, false, 0, 0, 0, 0, 0, 0, 49, 0f, 0),
-			piece("Dragon dart", GearSlot.WEAPON, false, 0, 0, 0, 0, 0, 0, 35, 0f, 3),
+			piece("Dragon dart", GearSlot.WEAPON, false, 0, 0, 0, 0, 25, 0, 35, 0f, 3),
 			piece("Slayer helmet (i)", GearSlot.HEAD, false, 0, 0, 0, 3, 3, 0, 0, 0f, 0),
 			piece("Salve amulet(ei)", GearSlot.NECK, false, 0, 0, 0, 0, 0, 0, 0, 0f, 0),
 			piece("Salve amulet", GearSlot.NECK, false, 0, 0, 0, 0, 0, 0, 0, 0f, 0),

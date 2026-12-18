@@ -257,6 +257,22 @@ public class TaskProgressTest
 		assertFalse(TaskMonsters.matches(null, "Bats", variants));
 	}
 
+	@Test
+	public void unconfirmedZeroClearsInsteadOfFinishingAndMasterAliasesWork()
+	{
+		TaskProgressTracker t = loggedIn(0);
+		assertEquals(TaskProgressTracker.Change.STARTED, t.onCount(42, "Abyssal demons", 10, 100, 0, false));
+		// Cancelling/storing with <= 15 left and no XP/chat confirmation clears instead of fabricating completion
+		assertEquals(TaskProgressTracker.Change.CLEARED, t.onCount(0, null, 0, 0, MIN, false));
+		assertNull(t.getProgress());
+
+		assertEquals(SlayerMasters.TURAEL, SlayerMasters.idForName("Aya"));
+		assertEquals(SlayerMasters.DURADEL, SlayerMasters.idForName("Kuradal"));
+		assertEquals(SlayerMasters.NIEVE, SlayerMasters.idForName("Steve"));
+		assertEquals(SlayerMasters.KONAR, SlayerMasters.idForName("Konar quo Maten"));
+		assertEquals(0, SlayerMasters.idForName(null));
+	}
+
 	private static TaskProgressTracker loggedIn(long now)
 	{
 		TaskProgressTracker t = new TaskProgressTracker();

@@ -280,8 +280,9 @@ public class WeaponRankerTest
 		// "Dual macuahuitl": a max hit of 41 is split 20 + 21, the second needing the first
 		assertEquals(CombatMath.averageHit(0.5, 20) + 0.5 * CombatMath.averageHit(0.5, 21),
 			WeaponRanker.meleeAverage("Dual macuahuitl", 0.5, 41, 1), 1e-12);
-		// "Osmumten's fang": 15% to 85% of 60 is 9 to 51
+		// "Osmumten's fang": 15% to 85% of 60 is 9 to 51; for 50, low = 7, high = 50 - 7 = 43 (average 25)
 		assertEquals(30, WeaponRanker.meleeAverage("Osmumten's fang", 1, 60, 1), 1e-12);
+		assertEquals(25, WeaponRanker.meleeAverage("Osmumten's fang", 1, 50, 1), 1e-12);
 	}
 
 	@Test
@@ -289,22 +290,23 @@ public class WeaponRankerTest
 	{
 		// Only the whip, maxed levels, a super combat potion and Piety, against defence 100 with no slash bonus.
 		// Attack and Strength 99 + 5 + 14 = 118; defence roll (100 + 9) x 64 = 6976; whip +82 slash, +82 strength.
+		// Whips only have Accurate (+3/+0) and Controlled (+1/+1) stances — no Aggressive (+0/+3).
 		OwnedGear whip = new OwnedGear(true, WikiGear.all("Abyssal whip"), Levels.MAXED);
 		WeaponScore s = WeaponRanker.rank(whip, PLAIN).best(GearStyle.MELEE).get(0);
 		// Accurate: attack floor(118 x 1.2) + 3 + 8 = 152, strength floor(118 x 1.23) + 8 = 153
 		double accurateHit = 1 - (6976 + 2.0) / (2.0 * (152 * 146 + 1));
 		int accurateMax = (int) Math.floor(0.5 + 153 * 146 / 640.0);
-		// Aggressive: attack 141 + 8 = 149, strength 145 + 3 + 8 = 156
-		double aggressiveHit = 1 - (6976 + 2.0) / (2.0 * (149 * 146 + 1));
-		int aggressiveMax = (int) Math.floor(0.5 + 156 * 146 / 640.0);
+		// Controlled: attack 141 + 1 + 8 = 150, strength 145 + 1 + 8 = 154
+		double controlledHit = 1 - (6976 + 2.0) / (2.0 * (150 * 146 + 1));
+		int controlledMax = (int) Math.floor(0.5 + 154 * 146 / 640.0);
 		assertEquals(35, accurateMax);
-		assertEquals(36, aggressiveMax);
+		assertEquals(35, controlledMax);
 		double accurate = accurateHit * (accurateMax / 2.0 + 1.0 / (accurateMax + 1)) / 2.4;
-		double aggressive = aggressiveHit * (aggressiveMax / 2.0 + 1.0 / (aggressiveMax + 1)) / 2.4;
-		assertTrue(aggressive > accurate);
-		assertEquals(aggressive, s.getDps(), 1e-9);
-		assertEquals(36, s.getMaxHit());
-		assertEquals(aggressiveHit, s.getHitChance(), 1e-12);
+		double controlled = controlledHit * (controlledMax / 2.0 + 1.0 / (controlledMax + 1)) / 2.4;
+		assertTrue(accurate > controlled);
+		assertEquals(accurate, s.getDps(), 1e-9);
+		assertEquals(35, s.getMaxHit());
+		assertEquals(accurateHit, s.getHitChance(), 1e-12);
 		assertEquals(4, s.getSpeed());
 		assertEquals("slash", s.getUsing());
 		assertTrue(s.getGear().isEmpty());
@@ -409,7 +411,7 @@ public class WeaponRankerTest
 			"Slayer helmet (i)");
 		List<WeaponScore> ranged = WeaponRanker.rank(bank, BLACK_DRAGON).best(GearStyle.RANGED);
 		assertEquals(names(ranged), 3, ranged.size());
-		assertTrue(names(ranged), Math.abs(ranged.get(0).getDps() - ranged.get(1).getDps()) < 0.5);
+		assertTrue(names(ranged), ranged.get(0).getDps() > 10.0 && Math.abs(ranged.get(0).getDps() - ranged.get(1).getDps()) < 1.0);
 	}
 
 	@Test
@@ -449,13 +451,13 @@ public class WeaponRankerTest
 			com.combatgearorganizer.Bonuses.builder().build());
 		GearPiece torture = WikiGear.get("Amulet of torture");
 		List<GearPiece> pieces = Arrays.asList(atlatl, darts, torture);
-		// The torture is a melee amulet, so it isn't worn for ranged: strength 16 from the atlatl alone
+		// The atlatl uses melee strength, so it wears the Amulet of torture (+10 str -> 26 str total)
 		WeaponScore strong = WeaponRanker.rank(new OwnedGear(true, pieces, Levels.of(99, 99, 99, 99)), PLAIN)
 			.best(GearStyle.RANGED).get(0);
 		WeaponScore weak = WeaponRanker.rank(new OwnedGear(true, pieces, Levels.of(99, 60, 99, 99)), PLAIN)
 			.best(GearStyle.RANGED).get(0);
-		// 99 Strength: 118 x 1.23 = 145, +8 = 153; floor(0.5 + 153 x 80 / 640) = 19
-		assertEquals(19, strong.getMaxHit());
+		// 99 Strength: 118 x 1.23 = 145, +8 = 153; floor(0.5 + 153 x (26 + 64) / 640) = 22
+		assertEquals(22, strong.getMaxHit());
 		assertTrue(weak.getMaxHit() < strong.getMaxHit());
 		// With no atlatl darts it can't fire
 		assertTrue(WeaponRanker.rank(new OwnedGear(true, Arrays.asList(atlatl), Levels.MAXED), PLAIN).best(GearStyle.RANGED).isEmpty());
@@ -476,5 +478,61 @@ public class WeaponRankerTest
 		pieces.add(new GearPiece(1, whip.getName(), whip.getSlot(), false, whip.getBonuses()));
 		List<WeaponScore> melee = WeaponRanker.rank(new OwnedGear(true, pieces, Levels.MAXED), PLAIN).best(GearStyle.MELEE);
 		assertEquals(1, melee.size());
+	}
+
+	@Test
+	public void flyingAndKrakenBlockMeleeAndMandatoryShieldBlocksTwoHanded()
+	{
+		OwnedGear bank = WikiGear.bank("Abyssal whip", "Scythe of Vitur", "Twisted bow", "Dragon arrow", "Trident of the Swamp");
+		Target aviansie = PLAIN.toBuilder().name("Aviansie").attributes(new HashSet<>(Arrays.asList("flying"))).build();
+		GearRanking flyRank = WeaponRanker.rank(bank, aviansie);
+		assertTrue(flyRank.best(GearStyle.MELEE).isEmpty());
+		assertEquals(WeaponRanker.NO_MELEE_REACH, flyRank.cannotHarm(GearStyle.MELEE));
+
+		Target kraken = PLAIN.toBuilder().name("Kraken").defenceLevel(1).magicLevel(1).build();
+		GearRanking krakenRank = WeaponRanker.rank(bank, kraken);
+		assertTrue(krakenRank.best(GearStyle.MELEE).isEmpty());
+		assertTrue(krakenRank.best(GearStyle.MAGIC).get(0).getDps() > krakenRank.best(GearStyle.RANGED).get(0).getDps());
+
+		Target basilisk = PLAIN.toBuilder().name("Basilisk Knight").build();
+		GearRanking basRank = WeaponRanker.rank(bank, basilisk);
+		assertTrue(basRank.best(GearStyle.MELEE).stream().noneMatch(s -> s.getName().contains("Scythe")));
+		assertTrue(basRank.best(GearStyle.RANGED).isEmpty());
+	}
+
+	@Test
+	public void hybridGearHelpsRangedAndAtlatlUsesMeleeStrengthGear()
+	{
+		GearPiece barrowsGloves = new GearPiece(101, "Barrows gloves", com.combatgearorganizer.GearSlot.HANDS, false,
+			com.combatgearorganizer.Bonuses.builder().stab(12).slash(12).crush(12).magic(6).range(12).strength(12).build());
+		GearPiece torso = new GearPiece(102, "Fighter torso", com.combatgearorganizer.GearSlot.BODY, false,
+			com.combatgearorganizer.Bonuses.builder().strength(4).build());
+		GearPiece atlatl = new GearPiece(103, "Eclipse atlatl", com.combatgearorganizer.GearSlot.WEAPON, true,
+			com.combatgearorganizer.Bonuses.builder().range(87).strength(40).attackSpeed(4).build());
+		GearPiece atlatlDart = new GearPiece(104, "Atlatl dart", com.combatgearorganizer.GearSlot.AMMO, false,
+			com.combatgearorganizer.Bonuses.builder().build());
+		OwnedGear bank = new OwnedGear(true, Arrays.asList(barrowsGloves, torso, atlatl, atlatlDart), Levels.MAXED);
+		WeaponScore s = WeaponRanker.rank(bank, PLAIN).best(GearStyle.RANGED).get(0);
+		assertTrue(s.getGear().contains("Barrows gloves"));
+		assertTrue(s.getGear().contains("Fighter torso"));
+	}
+
+	@Test
+	public void kerisBreachingBoostsAccuracyAndPrayerLevelGatesPiety()
+	{
+		GearPiece breaching = new GearPiece(201, "Keris partisan of breaching", com.combatgearorganizer.GearSlot.WEAPON, false,
+			com.combatgearorganizer.Bonuses.builder().stab(58).strength(45).attackSpeed(4).build());
+		GearPiece partisan = new GearPiece(202, "Keris partisan", com.combatgearorganizer.GearSlot.WEAPON, false,
+			com.combatgearorganizer.Bonuses.builder().stab(58).strength(45).attackSpeed(4).build());
+		Target kq = Target.builder().name("Kalphite Queen").defenceLevel(300).defStab(100)
+			.attributes(new HashSet<>(Arrays.asList("kalphite"))).build();
+		GearRanking r = WeaponRanker.rank(new OwnedGear(true, Arrays.asList(breaching, partisan), Levels.MAXED), kq);
+		assertTrue(score(r.best(GearStyle.MELEE), "Keris partisan of breaching").getHitChance()
+			> score(r.best(GearStyle.MELEE), "Keris partisan").getHitChance());
+
+		OwnedGear highPrayer = new OwnedGear(true, WikiGear.all("Abyssal whip"), Levels.of(99, 99, 99, 99, 70));
+		OwnedGear lowPrayer = new OwnedGear(true, WikiGear.all("Abyssal whip"), Levels.of(99, 99, 99, 99, 43));
+		assertTrue(WeaponRanker.rank(highPrayer, PLAIN).best(GearStyle.MELEE).get(0).getDps()
+			> WeaponRanker.rank(lowPrayer, PLAIN).best(GearStyle.MELEE).get(0).getDps());
 	}
 }

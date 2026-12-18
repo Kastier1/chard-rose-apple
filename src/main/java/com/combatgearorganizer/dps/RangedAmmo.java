@@ -25,6 +25,10 @@ final class RangedAmmo
 		ARROWS(Defence.STANDARD),
 		/** Crossbows. */
 		BOLTS(Defence.HEAVY),
+		/** Hunters' crossbow and Hunters' sunlight crossbow. */
+		HUNTER_BOLTS(Defence.HEAVY),
+		/** Dorgeshuun crossbow. */
+		BONE_BOLTS(Defence.HEAVY),
 		/** Karil's crossbow. */
 		BOLT_RACKS(Defence.HEAVY),
 		/** Ballistae. */
@@ -49,7 +53,8 @@ final class RangedAmmo
 
 		boolean needsAmmo()
 		{
-			return this == ARROWS || this == BOLTS || this == BOLT_RACKS || this == JAVELINS || this == ATLATL;
+			return this == ARROWS || this == BOLTS || this == HUNTER_BOLTS || this == BONE_BOLTS
+				|| this == BOLT_RACKS || this == JAVELINS || this == ATLATL;
 		}
 	}
 
@@ -70,6 +75,14 @@ final class RangedAmmo
 		{
 			return Kind.BOLT_RACKS;
 		}
+		if (n.startsWith("hunters' sunlight crossbow") || n.startsWith("hunters' crossbow"))
+		{
+			return Kind.HUNTER_BOLTS;
+		}
+		if (n.startsWith("dorgeshuun crossbow"))
+		{
+			return Kind.BONE_BOLTS;
+		}
 		if (n.contains("crossbow") || n.contains("c'bow"))
 		{
 			return Kind.BOLTS;
@@ -86,7 +99,7 @@ final class RangedAmmo
 		{
 			return Kind.NO_AMMO;
 		}
-		if (n.contains("bow"))
+		if (n.contains("bow") || n.startsWith("seercull"))
 		{
 			return Kind.ARROWS;
 		}
@@ -136,8 +149,25 @@ final class RangedAmmo
 				return tier(BOLT_TIERS, a) > 0 && tier(BOLT_TIERS, a) <= weaponTier(CROSSBOW_TIERS, weaponName, 2);
 			case BOLT_RACKS:
 				return a.startsWith("bolt rack");
+			case HUNTER_BOLTS:
+				if (WeaponRules.lower(weaponName).startsWith("hunters' sunlight crossbow"))
+				{
+					return a.contains("antler bolts") || a.contains("kebbit bolts");
+				}
+				return a.contains("kebbit bolts");
+			case BONE_BOLTS:
+				return a.startsWith("bone bolts");
 			case JAVELINS:
-				return a.contains("javelin");
+				if (!a.contains("javelin"))
+				{
+					return false;
+				}
+				// Light ballista fires up to rune javelins
+				if (WeaponRules.lower(weaponName).startsWith("light ballista"))
+				{
+					return !a.startsWith("amethyst javelin") && !a.startsWith("dragon javelin");
+				}
+				return true;
 			case ATLATL:
 				return a.startsWith("atlatl dart");
 			default:
@@ -145,11 +175,16 @@ final class RangedAmmo
 		}
 	}
 
-	/** Darts that can be loaded into a blowpipe (weapon-slot items). */
+	/** Unpoisoned darts that can be loaded into a blowpipe (weapon-slot items). */
 	static boolean isDart(String name)
 	{
 		String n = WeaponRules.lower(name);
-		return n.endsWith(" dart") || n.contains(" dart(") || n.contains(" dart (");
+		// Poisoned darts cannot be loaded into a Toxic blowpipe
+		if (n.contains("(p"))
+		{
+			return false;
+		}
+		return n.endsWith(" dart");
 	}
 
 	/** Broad arrows and bolts: the only ammo that harms turoth and kurask ("Leaf-bladed weapons"). */

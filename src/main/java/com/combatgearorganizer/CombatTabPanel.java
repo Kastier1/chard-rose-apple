@@ -88,6 +88,7 @@ public class CombatTabPanel extends JPanel
 		add(title("Bank tag"));
 		add(Box.createVerticalStrut(4));
 		tagBox.setEditable(true);
+		tagBox.setPrototypeDisplayValue("combat gear");
 		tagBox.setToolTipText("Pick one of your tag tabs, or type a name");
 		tagBox.setAlignmentX(LEFT_ALIGNMENT);
 		tagBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, tagBox.getPreferredSize().height));
@@ -134,6 +135,7 @@ public class CombatTabPanel extends JPanel
 		add(fullWidth(organizeButton));
 		organizeButton.addActionListener(e -> onOrganize.run());
 		add(reasonLine(organizeReason));
+		add(Box.createVerticalStrut(4));
 		add(fullWidth(undoButton));
 		undoButton.setToolTipText("Put back the layout from before the plugin last organized this tab");
 		undoButton.addActionListener(e -> onUndo.run());
@@ -165,16 +167,25 @@ public class CombatTabPanel extends JPanel
 	/** Shows the game state and the settings; the settings may have changed in the plugin's config. */
 	public void update(CombatTabStatus status, Grouping grouping)
 	{
+		final CombatTabStatus previous = this.status;
 		this.status = status;
+		if (!status.isLoggedIn() || !Objects.equals(previous.getTag(), status.getTag()))
+		{
+			showNote(null, null);
+		}
 		updating = true;
 		try
 		{
+			final boolean editingTag = tagBox.getEditor().getEditorComponent().hasFocus();
 			if (!status.getTagTabs().equals(shownTabs))
 			{
 				shownTabs = new ArrayList<>(status.getTagTabs());
-				tagBox.setModel(new DefaultComboBoxModel<>(shownTabs.toArray(new String[0])));
+				if (!editingTag)
+				{
+					tagBox.setModel(new DefaultComboBoxModel<>(shownTabs.toArray(new String[0])));
+				}
 			}
-			if (!status.getTag().equals(tagBox.getSelectedItem()))
+			if (!editingTag && !status.getTag().equals(tagBox.getSelectedItem()))
 			{
 				tagBox.setSelectedItem(status.getTag());
 			}
@@ -263,8 +274,19 @@ public class CombatTabPanel extends JPanel
 		checklist.add(Box.createVerticalStrut(4));
 		if (complete)
 		{
-			checklist.add(wrapped(SETUP_DONE, DONE_COLOR, TEXT_WIDTH));
-			checklist.add(Box.createVerticalStrut(4));
+			final JLabel done = wrapped(SETUP_DONE, DONE_COLOR, TEXT_WIDTH);
+			final StringBuilder tip = new StringBuilder("<html>");
+			for (int i = 0; i < steps.size(); i++)
+			{
+				if (i > 0)
+				{
+					tip.append("<br>");
+				}
+				tip.append(steps.get(i).getTitle());
+			}
+			done.setToolTipText(tip.append("</html>").toString());
+			checklist.add(done);
+			return;
 		}
 		for (SetupChecklist.Step step : steps)
 		{

@@ -9,6 +9,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -135,7 +136,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 
 	/** The one side panel: Slayer and Combat tab sections. Swing thread. */
 	private OrganizerPanel organizerPanel;
-	private CombatTabPanel combatTabPanel;
+	private volatile CombatTabPanel combatTabPanel;
 	private NavigationButton navButton;
 	/** Read the Combat tab state again on the next tick, e.g. after a Bank Tags setting changed. */
 	private volatile boolean combatTabDirty = true;
@@ -144,8 +145,10 @@ public class CombatGearOrganizerPlugin extends Plugin
 	private Grouping shownGrouping;
 	private boolean lastBankOpen;
 
-	/** Layout of each tag before this plugin last overwrote it, for ::gearsort undo. Cleared on shutdown. */
+	/** Layout of each tag before this plugin last overwrote it, for ::gearsort undo. Client thread only. */
 	private final Map<String, int[]> undoLayouts = new HashMap<>();
+	/** Numbers Keep/Undo previews so an earlier prompt's onClose can't clobber a newer one. Client thread only. */
+	private int previewGeneration;
 
 	private final HotkeyListener hotkeyListener = new HotkeyListener(() -> config.hotkey())
 	{
@@ -184,10 +187,17 @@ public class CombatGearOrganizerPlugin extends Plugin
 		clientToolbar.addNavigation(navButton);
 
 		slayer.startUp();
-		shownStatus = null;
-		shownGrouping = null;
+		if (!config.showSlayerPanel())
+		{
+			organizerPanel.showCombatTab();
+		}
 		combatTabDirty = true;
-		clientThread.invokeLater(this::refreshCombatTab);
+		clientThread.invokeLater(() ->
+		{
+			shownStatus = null;
+			shownGrouping = null;
+			refreshCombatTab();
+		});
 	}
 
 	@Override
@@ -195,12 +205,17 @@ public class CombatGearOrganizerPlugin extends Plugin
 	{
 		keyManager.unregisterKeyListener(hotkeyListener);
 		layoutManager.unregisterAutoLayout(AUTO_LAYOUT_NAME);
-		undoLayouts.clear();
 		slayer.shutDown();
 		clientToolbar.removeNavigation(navButton);
 		navButton = null;
 		organizerPanel = null;
 		combatTabPanel = null;
+		clientThread.invokeLater(() ->
+		{
+			undoLayouts.clear();
+			shownStatus = null;
+			shownGrouping = null;
+		});
 	}
 
 	/** Start or stop the Slayer side as its setting says. Any thread: the work happens on the Swing thread. */
@@ -319,6 +334,12 @@ public class CombatGearOrganizerPlugin extends Plugin
 		{
 			return;
 		}
+		// Per-account internal state (collection log, task progress, panel memory, bank cache) lives in the same
+		// config group under RSProfile keys so Hub users don't get extra config groups; ignore those saves here.
+		if (event.getProfile() != null)
+		{
+			return;
+		}
 		// Bank tag or layout changed in the settings or the panel: show it in the panel
 		clientThread.invokeLater(this::refreshCombatTab);
 		updateSlayerPanel();
@@ -343,7 +364,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 	@Subscribe
 	public void onCommandExecuted(CommandExecuted event)
 	{
-		final String command = event.getCommand().toLowerCase();
+		final String command = event.getCommand().toLowerCase(Locale.ROOT);
 		final String[] args = event.getArguments();
 
 		if (ORGANIZE_COMMAND.equals(command) && args.length > 0 && UNDO_ARGUMENT.equalsIgnoreCase(args[0]))
@@ -470,6 +491,13 @@ public class CombatGearOrganizerPlugin extends Plugin
 			return;
 		}
 
+		if (client.getItemContainer(InventoryID.BANK) == null)
+		{
+			sendMessage("Open your bank once first so the plugin can see which versions of your gear you own.");
+			panelNote("Open your bank once first.", null);
+			return;
+		}
+
 		final Layout existing = layoutManager.loadLayout(tag);
 		final List<GearItem> items = gearItems(tag, existing);
 		if (items.isEmpty())
@@ -523,6 +551,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 
 		final Layout preview = new Layout(tag, LayoutBuilder.build(items, config.grouping(), config.blankRow()));
 		final String summary = OrganizeSummary.of(items);
+		final int generation = ++previewGeneration;
 		// What the menu entry does: show the new layout without saving it, then ask
 		bankTags.openTag(tag, preview);
 		// Picking an option closes the menu too, and the close can run before or after the option (the close is
@@ -532,6 +561,10 @@ public class CombatGearOrganizerPlugin extends Plugin
 			.option("1. Keep", () -> clientThread.invoke(() ->
 			{
 				answered[0] = true;
+				if (generation != previewGeneration)
+				{
+					return;
+				}
 				layoutManager.saveLayout(preview);
 				// The plugin's own undo is for an older layout now
 				undoLayouts.remove(tag);
@@ -541,18 +574,32 @@ public class CombatGearOrganizerPlugin extends Plugin
 			.option("2. Undo", () -> clientThread.invoke(() ->
 			{
 				answered[0] = true;
+				if (generation != previewGeneration)
+				{
+					return;
+				}
 				bankTags.openTag(tag, saved);
 				panelNote("Put back the old layout of '" + tag + "'.", null);
 			}))
 			.onClose(() ->
 			{
-				bankSearch.layoutBank();
-				// Runs after a queued option, so only a menu closed without an answer (e.g. Escape) gets this note
+				// Runs after a queued option, so only a menu closed without an answer (e.g. Escape) restores saved
 				clientThread.invokeLater(() ->
 				{
-					if (!answered[0])
+					if (answered[0] || generation != previewGeneration)
 					{
-						panelNote("Not kept. Open the tab again to see your old layout.", null);
+						return;
+					}
+					if (isBankOpen() && tag.equals(Text.standardize(Objects.toString(bankTagsService.getActiveTag(), ""))))
+					{
+						// Re-open the saved layout so the discarded preview can't stay active and get saved on a drag
+						bankTags.openTag(tag, saved);
+						panelNote("Not kept. Put back the old layout of '" + tag + "'.", null);
+					}
+					else
+					{
+						bankSearch.layoutBank();
+						panelNote("Not kept.", null);
 					}
 				});
 			})
@@ -690,10 +737,14 @@ public class CombatGearOrganizerPlugin extends Plugin
 	/** Builds the layout for the auto layout menu entry, which shows a preview with Keep / Undo. */
 	private int[] buildArrangement(String tag, Layout previous)
 	{
-		final List<GearItem> items = gearItems(Text.standardize(tag), previous);
-		return items.isEmpty()
-			? previous.getLayout()
-			: LayoutBuilder.build(items, config.grouping(), config.blankRow());
+		final String standardized = Text.standardize(tag);
+		undoLayouts.remove(standardized);
+		final List<GearItem> items = gearItems(standardized, previous);
+		if (items.isEmpty())
+		{
+			return previous != null ? previous.getLayout() : new int[0];
+		}
+		return LayoutBuilder.build(items, config.grouping(), config.blankRow());
 	}
 
 	private void redrawIfOpen(String tag)
@@ -783,6 +834,10 @@ public class CombatGearOrganizerPlugin extends Plugin
 		for (int id : ItemVariationMapping.getVariations(baseId))
 		{
 			final GearItem item = toGearItem(itemManager.canonicalize(id));
+			if (isMinigameVariation(item.getName()))
+			{
+				continue;
+			}
 			if (item.getStyle() != GearStyle.SUPPLIES && item.getPower() > bestPower)
 			{
 				best = item.getItemId();
@@ -792,10 +847,21 @@ public class CombatGearOrganizerPlugin extends Plugin
 		return best;
 	}
 
+	/** Gauntlet crystal armour shares variation groups with real crystal armour and would outscore it as melee. */
+	private static boolean isMinigameVariation(String name)
+	{
+		if (name == null)
+		{
+			return false;
+		}
+		final String n = name.toLowerCase(Locale.ROOT);
+		return n.contains("(basic)") || n.contains("(attuned)") || n.contains("(perfected)");
+	}
+
 	private GearItem toGearItem(int itemId)
 	{
 		final ItemComposition comp = itemManager.getItemComposition(itemId);
-		final String name = comp.getName();
+		final String name = Objects.toString(comp.getName(), "");
 		final ItemStats stats = itemManager.getItemStats(itemId);
 
 		if (stats == null || !stats.isEquipable() || stats.getEquipment() == null)
@@ -823,7 +889,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 		items.forEach(i -> counts.merge(i.getStyle(), 1, Integer::sum));
 
 		final List<String> parts = new ArrayList<>();
-		counts.forEach((style, count) -> parts.add(count + " " + style.getDisplayName().toLowerCase()));
+		counts.forEach((style, count) -> parts.add(count + " " + style.getDisplayName().toLowerCase(Locale.ROOT)));
 		return String.join(", ", parts);
 	}
 

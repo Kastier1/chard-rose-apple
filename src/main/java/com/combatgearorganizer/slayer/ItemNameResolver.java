@@ -62,7 +62,10 @@ public class ItemNameResolver
 		done = wanted.isEmpty();
 	}
 
-	/** "crawling hand" for "crawling hand (item)"; null when the name doesn't end in brackets. */
+	/**
+	 * "crawling hand" for "crawling hand (item)"; null when the name doesn't end in brackets or when stripping would
+	 * collide with a different tradeable item (e.g. moon key vs crystal key, bird nest variants vs empty nest).
+	 */
 	static String base(String key)
 	{
 		if (!key.endsWith(")"))
@@ -71,6 +74,12 @@ public class ItemNameResolver
 		}
 		int open = key.lastIndexOf(" (");
 		if (open <= 0)
+		{
+			return null;
+		}
+		String qualifier = key.substring(open + 2, key.length() - 1).trim();
+		if ("moon key".equals(qualifier) || "egg".equals(qualifier)
+			|| "ring".equals(qualifier) || "seeds".equals(qualifier))
 		{
 			return null;
 		}
@@ -125,7 +134,7 @@ public class ItemNameResolver
 	 */
 	public boolean step(int itemCount, int batch, IntFunction<Candidate> read)
 	{
-		if (done)
+		if (done || itemCount <= 0)
 		{
 			return false;
 		}

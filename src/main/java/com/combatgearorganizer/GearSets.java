@@ -54,7 +54,7 @@ public final class GearSets
 	{
 		final List<Entry> sets = new ArrayList<>(Arrays.asList(
 			// Barrows brothers
-			new Entry("Ahrim's", "Ahrim's"),
+			new Entry("Ahrim's", "Ahrim's", "Echo ahrim's"),
 			new Entry("Dharok's", "Dharok's"),
 			new Entry("Guthan's", "Guthan's"),
 			new Entry("Karil's", "Karil's"),
@@ -63,14 +63,15 @@ public final class GearSets
 			// Raids and boss armour
 			new Entry("Bandos", "Bandos chestplate", "Bandos tassets", "Bandos boots"),
 			new Entry("Armadyl", "Armadyl helmet", "Armadyl chestplate", "Armadyl chainskirt"),
-			new Entry("Torva", "Torva"),
+			new Entry("Torva", "Torva", "Sanguine torva"),
 			new Entry("Masori", "Masori mask", "Masori body", "Masori chaps"),
-			new Entry("Virtus", "Virtus"),
+			new Entry("Virtus", "Virtus", "Echo virtus"),
 			new Entry("Ancestral", "Ancestral", "Twisted ancestral"),
 			new Entry("Inquisitor's", "Inquisitor's"),
 			new Entry("Justiciar", "Justiciar"),
-			new Entry("Oathplate", "Oathplate helm", "Oathplate chest", "Oathplate legs"),
-			new Entry("Crystal", "Crystal helm", "Crystal body", "Crystal legs"),
+			new Entry("Oathplate", "Oathplate helm", "Oathplate chest", "Oathplate legs",
+				"Radiant oathplate helm", "Radiant oathplate chest", "Radiant oathplate legs"),
+			new Entry("Crystal", "Crystal helm", "Crystal body", "Crystal legs", "Bow of faerdhinen"),
 			new Entry("Obsidian", "Obsidian helmet", "Obsidian platebody", "Obsidian platelegs"),
 			new Entry("Void knight", "Void knight", "Elite void", "Void melee helm", "Void ranger helm", "Void mage helm"),
 			new Entry("Blood moon", "Blood moon", "Dual macuahuitl"),
@@ -78,6 +79,9 @@ public final class GearSets
 			new Entry("Eclipse moon", "Eclipse moon", "Eclipse atlatl"),
 			new Entry("Sunfire fanatic", "Sunfire fanatic"),
 			new Entry("Proselyte", "Proselyte"),
+			new Entry("Initiate", "Initiate"),
+			new Entry("Mixed hide", "Mixed hide"),
+			new Entry("Shayzien", "Shayzien"),
 			new Entry("Granite", "Granite helm", "Granite body", "Granite legs"),
 			new Entry("Hueycoatl hide", "Hueycoatl hide"),
 			new Entry("Bloodbark", "Bloodbark"),

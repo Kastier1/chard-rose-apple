@@ -71,8 +71,15 @@ public class RangedAmmoTest
 	public void dartsBroadAndSilver()
 	{
 		assertTrue(RangedAmmo.isDart("Dragon dart"));
-		assertTrue(RangedAmmo.isDart("Amethyst dart(p++)"));
+		// Poisoned darts cannot be loaded into a Toxic blowpipe
+		assertFalse(RangedAmmo.isDart("Amethyst dart(p++)"));
 		assertFalse(RangedAmmo.isDart("Dragon dart tip"));
+		assertTrue(RangedAmmo.fits(RangedAmmo.Kind.HUNTER_BOLTS, "Hunters' sunlight crossbow", "Moonlight antler bolts"));
+		assertFalse(RangedAmmo.fits(RangedAmmo.Kind.HUNTER_BOLTS, "Hunters' crossbow", "Moonlight antler bolts"));
+		assertTrue(RangedAmmo.fits(RangedAmmo.Kind.BONE_BOLTS, "Dorgeshuun crossbow", "Bone bolts"));
+		assertEquals(RangedAmmo.Kind.ARROWS, RangedAmmo.kind("Seercull"));
+		assertFalse(RangedAmmo.fits(RangedAmmo.Kind.JAVELINS, "Light ballista", "Dragon javelin"));
+		assertTrue(RangedAmmo.fits(RangedAmmo.Kind.JAVELINS, "Light ballista", "Rune javelin"));
 		assertTrue(RangedAmmo.isBroad("Amethyst broad bolts"));
 		assertTrue(RangedAmmo.isSilver("Silver bolts (p)"));
 		assertFalse(RangedAmmo.isSilver("Dragon bolts"));

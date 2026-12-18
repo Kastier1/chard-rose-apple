@@ -32,8 +32,12 @@ public final class Diaries
 	/** "WILDERNESS_MEDIUM" becomes "Medium Wilderness Diary", as a place card's "Needs" line says it. */
 	static String text(String name)
 	{
+		if (name == null)
+		{
+			return "";
+		}
 		int cut = name.lastIndexOf('_');
-		if (cut <= 0)
+		if (cut <= 0 || cut == name.length() - 1)
 		{
 			return name;
 		}
@@ -46,6 +50,10 @@ public final class Diaries
 		StringBuilder sb = new StringBuilder();
 		for (String w : words.toLowerCase(java.util.Locale.ROOT).split(" "))
 		{
+			if (w.isEmpty())
+			{
+				continue;
+			}
 			if (sb.length() > 0)
 			{
 				sb.append(' ');

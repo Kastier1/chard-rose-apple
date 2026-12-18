@@ -399,7 +399,10 @@ def generic_items(wiki):
 
 
 def in_game_name(item):
-    return item[:-len(" (item)")] if item.endswith(" (item)") else item
+    for suffix in (" (item)", " (pet)"):
+        if item.endswith(suffix):
+            return item[:-len(suffix)]
+    return item
 
 
 # Drops that are a bag of other drops, each with its own wiki drop table. https://oldschool.runescape.wiki/w/Unsired:

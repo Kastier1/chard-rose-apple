@@ -20,6 +20,7 @@ import net.runelite.api.Player;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.ScriptPreFired;
 import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.game.ItemManager;
@@ -47,13 +48,10 @@ public class CollectionLog
 {
 	/** Client script that draws one collection log item. Arguments: [script id, item id, quantity, ...]. */
 	static final int DRAW_ITEM_SCRIPT = 4100;
-	/**
-	 * Saved in its own group so our saves don't look like a change to the plugin's settings (which would redraw the
-	 * panel twice per save).
-	 */
-	static final String GROUP = CombatGearOrganizerConfig.GROUP + "clog";
-	static final String OBTAINED_KEY = "obtained";
-	static final String SYNCED_KEY = "synced";
+	/** Stored under the plugin's own config group as RSProfile keys (ignored by onConfigChanged). */
+	static final String GROUP = CombatGearOrganizerConfig.GROUP;
+	static final String OBTAINED_KEY = "clogObtainedV2";
+	static final String SYNCED_KEY = "clogSynced";
 	/** Where an earlier version kept the list, read once and then removed. */
 	static final String LEGACY_OBTAINED_KEY = "clogObtained";
 	static final String LEGACY_ITEMS_KEY = "clogItems";
@@ -120,13 +118,19 @@ public class CollectionLog
 
 		/** The owner named in an open Adventure Log ("The Exploits of ..."), or null if none is open. */
 		String adventureLogOwner();
+
+		/** Whether the game's POH host collection log varbit is set (viewing another player's log). */
+		default boolean isPohHostLogOpen()
+		{
+			return false;
+		}
 	}
 
 	private final Store store;
 	private final Game game;
 
 	/** Lower-case names of the drops we care about. */
-	private Set<String> watched = Collections.emptySet();
+	private volatile Set<String> watched = Collections.emptySet();
 	private final Set<String> obtained = new HashSet<>();
 	private boolean synced;
 	private String loadedProfile;
@@ -191,6 +195,12 @@ public class CollectionLog
 			{
 				String owner = ownerIn(client.getWidget(InterfaceID.MenuNew.TITLE));
 				return owner != null ? owner : ownerIn(client.getWidget(InterfaceID.Menu.LJ_LAYER2));
+			}
+
+			@Override
+			public boolean isPohHostLogOpen()
+			{
+				return client.getVarbitValue(VarbitID.COLLECTION_POH_HOST_BOOK_OPEN) != 0;
 			}
 		});
 	}
@@ -302,6 +312,10 @@ public class CollectionLog
 
 	public void onGameStateChanged(GameState state)
 	{
+		if (state == GameState.LOGIN_SCREEN || state == GameState.HOPPING || state == GameState.CONNECTION_LOST)
+		{
+			flush();
+		}
 		if (state == GameState.LOADING || state == GameState.HOPPING || state == GameState.LOGIN_SCREEN)
 		{
 			// Leaving the house (or the world) ends any visit to someone else's Adventure Log
@@ -349,6 +363,10 @@ public class CollectionLog
 
 	private boolean isOwnLog()
 	{
+		if (game.isPohHostLogOpen())
+		{
+			return false;
+		}
 		if (pohOwner == null)
 		{
 			return true;

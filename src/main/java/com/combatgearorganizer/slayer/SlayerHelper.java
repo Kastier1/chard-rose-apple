@@ -79,17 +79,20 @@ public class SlayerHelper
 	/** SLAYER_TARGET value for a boss task; the boss itself is in another varbit. */
 	private static final int BOSS_TASK_ID = 98;
 	/** Item definitions to read per tick while matching drop names to items. The game has about 30,000. */
-	private static final int ITEM_SCAN_BATCH = 2500;
+	private static final int ITEM_SCAN_BATCH = 500;
 	/**
-	 * Task progress is saved per account in its own config group, so saving after every kill doesn't reach the
-	 * plugin's settings-changed handling.
+	 * Task progress and panel memory are saved per account under the plugin's own config group (RSProfile keys are
+	 * ignored by onConfigChanged so saves never trigger settings redraws).
 	 */
-	static final String PROGRESS_GROUP = "combatgearorganizerprogress";
-	static final String PROGRESS_KEY = "task";
+	static final String PROGRESS_GROUP = CombatGearOrganizerConfig.GROUP;
+	static final String PROGRESS_KEY = "slayerProgress";
 	/** What the panel remembers (open drawers, picked monsters, last places), in the same group. */
-	static final String PANEL_KEY = "panel";
+	static final String PANEL_KEY = "slayerPanel";
 	/** The game message for a superior spawning, as in the core Slayer plugin. */
 	static final String SUPERIOR_MESSAGE = "A superior foe has appeared...";
+	/** Task completion chat prefixes so cancelling/skipping a task with <= 15 left never fabricates completion. */
+	static final String TASK_DONE_PREFIX = "You have completed your task";
+	static final String TASK_DONE_STREAK_PREFIX = "You've completed ";
 
 	@Inject
 	private Client client;
@@ -136,9 +139,14 @@ public class SlayerHelper
 	private SlayerLocationData data;
 	/** The bundled data as parsed the first time the Slayer side started; it never changes. */
 	private SlayerLocationData loadedData;
+	/** Cached item-name resolver so toggling the Slayer panel off/on doesn't rescan ~30k items from 0. */
+	private ItemNameResolver cachedItemNames;
 	private volatile SlayerPanel panel;
 	private BufferedImage markerImage;
 	private SlayerTaskState lastState = SlayerTaskState.NONE;
+	/** Last active real task's master and Konar area, preserved during the 10-tick post-task loot window. */
+	private int lastActiveMasterId;
+	private int lastActiveKonarAreaId;
 	/** Which task the route is for, so starting or stopping a preview leaves the real task's route alone. */
 	private final RouteOwner routeOwner = new RouteOwner();
 	/** A task the player asked to look at instead of their real one; null normally. */
@@ -150,10 +158,12 @@ public class SlayerHelper
 	private SlayerLocationData.TaskEntry lastTask;
 	/** The places last drawn for {@link #lastTask}, so a kill only updates the count while they stay the same. */
 	private List<LocationOption> lastLocations = Collections.emptyList();
-	/** Boosted levels of the skills some place can be boosted for: a boost opens or closes a place. */
+	/** Boosted levels of skills boostable on {@link #lastTask} only (avoids running quest checks on every HP tick). */
 	private BoostWatch boostWatch = new BoostWatch(Collections.<String>emptySet());
+	private final Map<String, Skill> skillCache = new HashMap<>();
 	/** When the places' "Needs ..." lines are checked again (after a login, before the server sent the quests). */
 	private final RequirementRecheck requirementRecheck = new RequirementRecheck();
+	private GameState lastGameState = GameState.UNKNOWN;
 	private boolean lastShortestPathAvailable;
 	private int lastClogVersion = -1;
 	private ItemNameResolver itemNames;
@@ -167,6 +177,8 @@ public class SlayerHelper
 	private ItemValueMode lastValueMode;
 	/** Slayer XP at the last StatChanged; -1 until the first one after login, which only sets the starting point. */
 	private int lastSlayerXp = -1;
+	/** True when Slayer XP or a task-complete message arrived since the last progress check. */
+	private boolean killConfirmed;
 	/** The route the panel's route line shows. Client thread. */
 	private Route route = Route.NONE;
 	/** The places marked on the world map, while {@link #route} is a world map route. */
@@ -190,11 +202,10 @@ public class SlayerHelper
 		{
 			loadedData = loadData();
 		}
-		data = loadedData;
-		boostWatch = new BoostWatch(BoostWatch.boostableSkills(data));
-		List<String> dropNames = new ArrayList<>();
-		List<String> itemNamesWanted = new ArrayList<>();
-		for (SlayerLocationData.TaskEntry t : data.getTasks())
+		final SlayerLocationData loaded = loadedData;
+		final List<String> dropNames = new ArrayList<>();
+		final List<String> itemNamesWanted = new ArrayList<>();
+		for (SlayerLocationData.TaskEntry t : loaded.getTasks())
 		{
 			for (SlayerLocationData.Variant v : t.getVariants())
 			{
@@ -203,23 +214,36 @@ public class SlayerHelper
 			}
 		}
 		itemNamesWanted.addAll(dropNames);
-		collectionLog.watch(dropNames);
-		lastClogVersion = -1;
-		itemNames = new ItemNameResolver(itemNamesWanted);
-		lastItemNamesDone = false;
 		BufferedImage icon = ImageUtil.loadImageResource(SlayerHelper.class, "slayer_icon.png");
 		markerImage = ImageUtil.resizeImage(icon, 24, 21);
 		panel = new SlayerPanel(icons, this::go, this::goNearest, this::cancelRoute, this::saveMemory);
-		lastState = SlayerTaskState.NONE;
-		routeOwner.reset();
 		clientThread.invokeLater(() ->
 		{
-			// On the client thread, so a save queued by stop() just before still goes to the right account
+			// Initialize all client-thread state on the client thread, after any stop() cleanup queued just before
+			data = loaded;
+			collectionLog.watch(dropNames);
+			lastClogVersion = -1;
+			if (cachedItemNames == null)
+			{
+				cachedItemNames = new ItemNameResolver(itemNamesWanted);
+			}
+			itemNames = cachedItemNames;
+			lastItemNamesDone = itemNames.isDone();
+			boostWatch = new BoostWatch(Collections.<String>emptySet());
+			lastState = SlayerTaskState.NONE;
+			lastTask = null;
+			routeOwner.reset();
 			progressProfile = null;
 			route = Route.NONE;
+			killConfirmed = false;
 			// Started while logged in: no StatChanged comes until the next XP drop, so take the XP now or that
 			// drop would only set the starting point
 			lastSlayerXp = client.getGameState() == GameState.LOGGED_IN ? client.getSkillExperience(Skill.SLAYER) : -1;
+			ItemContainer bank = client.getItemContainer(InventoryID.BANK);
+			if (bank != null)
+			{
+				bankGear.onBank(bank.getItems());
+			}
 			lastCarried = null;
 			updateCarried();
 			lastGearVersion = -1;
@@ -263,7 +287,9 @@ public class SlayerHelper
 				}
 			}
 		}
-		bankGear.onCarried(containers);
+		int quiverAmmo = client.getVarpValue(VarPlayerID.DIZANAS_QUIVER_TEMP_AMMO_AMOUNT) > 0
+			? client.getVarpValue(VarPlayerID.DIZANAS_QUIVER_TEMP_AMMO) : -1;
+		bankGear.onCarried(containers, quiverAmmo);
 		Set<CarryItem> now = CarryItem.carried(ids);
 		if (!now.equals(lastCarried))
 		{
@@ -331,10 +357,17 @@ public class SlayerHelper
 	public void onChatMessage(ChatMessage event)
 	{
 		collectionLog.onChatMessage(event);
-		if ((event.getType() == ChatMessageType.GAMEMESSAGE || event.getType() == ChatMessageType.SPAM)
-			&& event.getMessage().contains(SUPERIOR_MESSAGE) && progress.addSuperior())
+		if (event.getType() == ChatMessageType.GAMEMESSAGE || event.getType() == ChatMessageType.SPAM)
 		{
-			progressChanged();
+			String msg = net.runelite.client.util.Text.removeTags(event.getMessage());
+			if (msg.contains(SUPERIOR_MESSAGE) && progress.addSuperior())
+			{
+				progressChanged();
+			}
+			if (msg.startsWith(TASK_DONE_PREFIX) || msg.startsWith(TASK_DONE_STREAK_PREFIX))
+			{
+				killConfirmed = true;
+			}
 		}
 	}
 
@@ -346,9 +379,13 @@ public class SlayerHelper
 			return;
 		}
 		int xp = event.getXp();
-		if (lastSlayerXp >= 0 && xp > lastSlayerXp && progress.addXp(xp - lastSlayerXp))
+		if (lastSlayerXp >= 0 && xp > lastSlayerXp)
 		{
-			progressChanged();
+			killConfirmed = true;
+			if (progress.addXp(xp - lastSlayerXp))
+			{
+				progressChanged();
+			}
 		}
 		lastSlayerXp = xp;
 	}
@@ -383,10 +420,14 @@ public class SlayerHelper
 		if (task != null)
 		{
 			// Only the bosses that count for this master: a King Black Dragon kill on Krystilia's task isn't task loot,
-			// though the Slayer plugin's targets and the task name both match him
+			// though the Slayer plugin's targets and the task name both match him. During the 10-tick post-task loot
+			// window SLAYER_COUNT is already 0, so fall back to the active task's master/area.
 			SlayerTaskState real = readTask();
-			Variants.counting(task, real.getMasterId(), real.getKonarAreaId()).forEach(v -> names.add(v.getName()));
-			notCounting = Variants.notCounting(task, real.getMasterId(), real.getKonarAreaId());
+			int masterId = real.hasTask() ? real.getMasterId() : lastActiveMasterId;
+			int areaId = real.hasTask() ? real.getKonarAreaId() : lastActiveKonarAreaId;
+			List<SlayerLocationData.Variant> counting = Variants.counting(task, masterId, areaId);
+			counting.forEach(v -> names.add(v.getName()));
+			notCounting = Variants.notCounting(task, masterId, areaId);
 		}
 		if (TaskMonsters.isAny(npc.getName(), notCounting))
 		{
@@ -413,25 +454,33 @@ public class SlayerHelper
 
 	public void onGameStateChanged(GameStateChanged event)
 	{
-		collectionLog.onGameStateChanged(event.getGameState());
-		switch (event.getGameState())
+		GameState prev = lastGameState;
+		GameState now = event.getGameState();
+		lastGameState = now;
+		collectionLog.onGameStateChanged(now);
+		switch (now)
 		{
 			case LOGGED_IN:
-				// Also fires after every loading screen; the clock only restarts if it was stopped
+				// Also fires after every loading screen; only recheck quests after an actual login/hop, not region loads
 				progress.onLogin(System.currentTimeMillis());
-				requirementRecheck.onLogin();
+				if (prev != GameState.LOADING)
+				{
+					requirementRecheck.onLogin();
+				}
 				break;
 			case LOGIN_SCREEN:
 			case HOPPING:
 			case CONNECTION_LOST:
 				saveProgress();
 				progress.onLogout();
-				if (event.getGameState() == GameState.LOGIN_SCREEN)
+				if (now == GameState.LOGIN_SCREEN)
 				{
 					bankGear.onLogout();
+					progress.load(null, false, 0);
 				}
 				lastSlayerXp = -1;
-				if (event.getGameState() == GameState.LOGIN_SCREEN)
+				killConfirmed = false;
+				if (now == GameState.LOGIN_SCREEN)
 				{
 					// The next login may be another account; load its own progress then
 					progressProfile = null;
@@ -487,7 +536,8 @@ public class SlayerHelper
 		force |= needsRedraw || gearChanged;
 		needsRedraw = false;
 		// Drinking a boost (or it wearing off) changes nothing else watched here, but can open or close a place
-		if (boostWatch.changed(boostedLevels()) && !force && lastTask != null && state.sameTaskAs(lastState)
+		if (!boostWatch.getSkills().isEmpty() && boostWatch.changed(boostedLevels()) && !force && lastTask != null
+			&& state.sameTaskAs(lastState)
 			&& BoostWatch.placesChanged(pickLocations(lastTask, state), lastLocations))
 		{
 			force = true;
@@ -539,12 +589,21 @@ public class SlayerHelper
 		if (!state.hasTask())
 		{
 			lastTask = null;
+			boostWatch = new BoostWatch(Collections.<String>emptySet());
 			String summary = tp != null && tp.isDone() ? tp.summary(valueMode) : null;
 			SwingUtilities.invokeLater(() -> p.showNoTask(summary));
 			return;
 		}
 
 		SlayerLocationData.TaskEntry task = data.findTask(state.getTaskId(), state.getName());
+		if (task != lastTask)
+		{
+			boostWatch = new BoostWatch(BoostWatch.boostableSkills(task));
+			if (!boostWatch.getSkills().isEmpty())
+			{
+				boostWatch.changed(boostedLevels());
+			}
+		}
 		lastTask = task;
 		List<LocationOption> locations = task == null ? Collections.<LocationOption>emptyList() : pickLocations(task, state);
 		lastLocations = locations;
@@ -593,7 +652,7 @@ public class SlayerHelper
 		{
 			// Krystilia-only tasks only make sense from her
 			masterId = task.getLocations().isEmpty() && !task.getWildernessLocations().isEmpty()
-				? SlayerMasters.KRYSTILIA : 5;
+				? SlayerMasters.KRYSTILIA : SlayerMasters.DURADEL;
 		}
 		preview = new SlayerTaskState(task.getTaskId(), task.getName(), PREVIEW_AMOUNT, PREVIEW_AMOUNT, masterId, 0, null);
 		needsRedraw = true;
@@ -696,13 +755,20 @@ public class SlayerHelper
 	/** Feeds this tick's count to the progress tracker, loading the account's saved progress first. Client thread. */
 	private void updateProgress(SlayerTaskState state)
 	{
+		if (state.hasTask())
+		{
+			lastActiveMasterId = state.getMasterId();
+			lastActiveKonarAreaId = state.getKonarAreaId();
+		}
 		if (!loadProgress())
 		{
 			return;
 		}
 		String name = state.hasTask() && !isPlaceholderName(state) ? state.getName() : null;
+		boolean confirmed = killConfirmed;
+		killConfirmed = false;
 		TaskProgressTracker.Change change = progress.onCount(state.getTaskId(), name, state.hasTask() ? state.getRemaining() : 0,
-			state.getInitial(), System.currentTimeMillis());
+			state.getInitial(), System.currentTimeMillis(), confirmed);
 		if (change != TaskProgressTracker.Change.NONE)
 		{
 			progressChanged();
@@ -726,8 +792,10 @@ public class SlayerHelper
 		{
 			return true;
 		}
+		// Flush the previous account's progress before switching profiles
+		saveProgress();
 		TaskProgress saved = null;
-		String json = configManager.getRSProfileConfiguration(PROGRESS_GROUP, PROGRESS_KEY);
+		String json = configManager.getConfiguration(PROGRESS_GROUP, profile, PROGRESS_KEY);
 		if (json != null && !json.isEmpty())
 		{
 			try
@@ -750,7 +818,7 @@ public class SlayerHelper
 	/** Hands the panel this account's open drawers, picked monsters and last places. Client thread. */
 	private void loadMemory(String profile)
 	{
-		PanelMemory memory = PanelMemory.fromJson(gson, configManager.getRSProfileConfiguration(PROGRESS_GROUP, PANEL_KEY));
+		PanelMemory memory = PanelMemory.fromJson(gson, configManager.getConfiguration(PROGRESS_GROUP, profile, PANEL_KEY));
 		memory.setProfile(profile);
 		final SlayerPanel p = panel;
 		if (p != null)
@@ -769,13 +837,7 @@ public class SlayerHelper
 			return;
 		}
 		String json = memory.toJson(gson);
-		clientThread.invokeLater(() ->
-		{
-			if (profile.equals(configManager.getRSProfileKey()))
-			{
-				configManager.setRSProfileConfiguration(PROGRESS_GROUP, PANEL_KEY, json);
-			}
-		});
+		clientThread.invokeLater(() -> configManager.setConfiguration(PROGRESS_GROUP, profile, PANEL_KEY, json));
 	}
 
 	/** Ends the route line when the player arrives or our path is gone. Client thread. */
@@ -837,7 +899,7 @@ public class SlayerHelper
 	/** Saves the progress to the account it belongs to, if it changed. Client thread. */
 	private void saveProgress()
 	{
-		if (!progressDirty || progressProfile == null || !progressProfile.equals(configManager.getRSProfileKey()))
+		if (!progressDirty || progressProfile == null)
 		{
 			return;
 		}
@@ -845,11 +907,11 @@ public class SlayerHelper
 		TaskProgress p = progress.getProgress();
 		if (p == null)
 		{
-			configManager.unsetRSProfileConfiguration(PROGRESS_GROUP, PROGRESS_KEY);
+			configManager.unsetConfiguration(PROGRESS_GROUP, progressProfile, PROGRESS_KEY);
 		}
 		else
 		{
-			configManager.setRSProfileConfiguration(PROGRESS_GROUP, PROGRESS_KEY, gson.toJson(p));
+			configManager.setConfiguration(PROGRESS_GROUP, progressProfile, PROGRESS_KEY, gson.toJson(p));
 		}
 	}
 
@@ -861,7 +923,8 @@ public class SlayerHelper
 	{
 		bankGear.ensureLoaded();
 		Levels levels = Levels.of(client.getRealSkillLevel(Skill.ATTACK), client.getRealSkillLevel(Skill.STRENGTH),
-			client.getRealSkillLevel(Skill.RANGED), client.getRealSkillLevel(Skill.MAGIC));
+			client.getRealSkillLevel(Skill.RANGED), client.getRealSkillLevel(Skill.MAGIC),
+			client.getRealSkillLevel(Skill.PRAYER));
 		int version = bankGear.getVersion();
 		if (version == lastGearVersion && levels.equals(lastLevels))
 		{
@@ -872,13 +935,25 @@ public class SlayerHelper
 		List<GearPiece> owned = new ArrayList<>();
 		for (int id : bankGear.owned())
 		{
-			pieces.computeIfAbsent(id, this::gearPiece).ifPresent(owned::add);
+			Optional<GearPiece> piece = pieces.get(id);
+			if (piece == null)
+			{
+				piece = gearPiece(id);
+				if (piece != null)
+				{
+					pieces.put(id, piece);
+				}
+			}
+			if (piece != null && piece.isPresent())
+			{
+				owned.add(piece.get());
+			}
 		}
 		ownedGear = new OwnedGear(bankGear.isBankSeen(), Collections.unmodifiableList(owned), levels);
 		return true;
 	}
 
-	/** What the DPS maths needs about an item; empty if it can't be worn. Client thread. */
+	/** What the DPS maths needs about an item; empty if not wearable, null on a transient read error (don't cache). */
 	private Optional<GearPiece> gearPiece(int itemId)
 	{
 		try
@@ -896,7 +971,7 @@ public class SlayerHelper
 		catch (RuntimeException e)
 		{
 			log.debug("Couldn't read item {}", itemId, e);
-			return Optional.empty();
+			return null;
 		}
 	}
 
@@ -1122,15 +1197,22 @@ public class SlayerHelper
 		}
 	}
 
-	private static Skill skill(String name)
+	private Skill skill(String name)
 	{
+		if (skillCache.containsKey(name))
+		{
+			return skillCache.get(name);
+		}
 		try
 		{
-			return Skill.valueOf(name);
+			Skill s = Skill.valueOf(name);
+			skillCache.put(name, s);
+			return s;
 		}
 		catch (IllegalArgumentException e)
 		{
 			log.debug("Unknown skill {} in slayer data", name);
+			skillCache.put(name, null);
 			return null;
 		}
 	}

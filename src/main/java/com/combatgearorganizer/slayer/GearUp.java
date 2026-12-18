@@ -26,10 +26,9 @@ public final class GearUp
 
 	/** The fixed assumptions behind the numbers, for the tooltip. */
 	public static final String ASSUMPTIONS = "Assumes your real levels with a super combat, ranging or magic potion "
-		+ "and Piety, Rigour or Augury; your best other gear for the style from your bank; and that you're on task. "
-		+ "Melee uses accurate or aggressive, whichever does more; ranged uses rapid. Staves cast the best standard "
-		+ "spell you can (or Magic Dart). No special attacks, set effects, void or bolt effects. Level needs to "
-		+ "wield an item aren't checked.";
+		+ "and your best offensive prayer (Piety/Rigour/Augury when unlocked); your best other gear for the style from "
+		+ "your bank; and that you're on task. Single-target DPS only: no AoE bursting/barraging, special attacks, "
+		+ "void or bolt effects. Level needs to wield an item aren't checked.";
 
 	private GearUp()
 	{
@@ -72,7 +71,7 @@ public final class GearUp
 			.defStandard(c.getStandard())
 			.defHeavy(c.getHeavy())
 			.size(Math.max(1, c.getSize()))
-			.attributes(new HashSet<>(v.getAttributes()))
+			.attributes(v.getAttributes() != null ? new HashSet<>(v.getAttributes()) : java.util.Collections.emptySet())
 			.weakElement(weak != null ? weak.getElement() : null)
 			.weakPercent(weak != null && weak.getPercent() != null ? weak.getPercent() : 0)
 			.build();
@@ -110,13 +109,17 @@ public final class GearUp
 		return rows;
 	}
 
-	/** "Arclight 12.2 DPS (demonbane)"; for spells, the spell: "Kodai wand 6.1 DPS (Water Surge, water weakness)". */
+	/** "Arclight 12.2 DPS (demonbane)"; for spells, the spell; for blowpipe, the dart. */
 	static String headline(WeaponScore s)
 	{
 		List<String> notes = new ArrayList<>();
-		if (s.getStyle() == GearStyle.MAGIC)
+		if (s.getStyle() == GearStyle.MAGIC
+			|| s.getName().toLowerCase(Locale.ROOT).contains("blowpipe"))
 		{
-			notes.add(s.getUsing());
+			if (s.getUsing() != null && !s.getUsing().isEmpty())
+			{
+				notes.add(s.getUsing());
+			}
 		}
 		notes.addAll(s.getEffects());
 		return s.getName() + " " + dps(s.getDps()) + " DPS" + (notes.isEmpty() ? "" : " (" + String.join(", ", notes) + ")");
@@ -127,7 +130,7 @@ public final class GearUp
 		WeaponScore top = best.get(0);
 		StringBuilder tip = new StringBuilder();
 		tip.append(top.getName()).append(": ").append(dps(top.getDps())).append(" damage per second\n")
-			.append("Max hit ").append(top.getMaxHit()).append(", ").append(Math.round(top.getHitChance() * 100))
+			.append("Max hit ").append(maxHitText(top)).append(", ").append(Math.round(top.getHitChance() * 100))
 			.append("% to hit, every ").append(top.getSpeed()).append(top.getSpeed() == 1 ? " tick" : " ticks")
 			.append(" (").append(top.getUsing()).append(")\n");
 		if (top.getSlayerItem() != null)
@@ -149,6 +152,17 @@ public final class GearUp
 		}
 		tip.append(ASSUMPTIONS);
 		return tip.toString();
+	}
+
+	private static String maxHitText(WeaponScore s)
+	{
+		if (s.getName().toLowerCase(Locale.ROOT).startsWith("osmumten's fang"))
+		{
+			int low = s.getMaxHit() * 15 / 100;
+			int high = s.getMaxHit() - low;
+			return high + " (" + low + "-" + high + ")";
+		}
+		return String.valueOf(s.getMaxHit());
 	}
 
 	static String dps(double dps)

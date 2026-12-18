@@ -219,13 +219,14 @@ public class CarryItemTest
 		assertEquals(CarryItem.DRAGONFIRE, blue.get(0).getItem());
 		assertEquals("Dragonfire: Bring an anti-dragon shield and/or an antifire potion.\nSuper antifire on its own, or"
 			+ " a shield with any antifire, blocks a normal dragon's fire fully.\nVorkath needs a shield and super antifire"
-			+ " together", blue.get(0).getTooltip());
+			+ " together.\nKing Black Dragon needs a shield (super antifire alone won't block its special breaths)",
+			blue.get(0).getTooltip());
 		// Vorkath (on blue dragon and zombie tasks) gets the same entry, whose tooltip names what blocks its fire
 		for (String task : new String[]{"Blue dragons", "Zombies"})
 		{
 			List<CarryItem.Suggestion> vorkath = CarryItem.suggest(variant(task, "Vorkath").getCarry(), false);
 			assertEquals(task, CarryItem.DRAGONFIRE, vorkath.get(0).getItem());
-			assertTrue(vorkath.get(0).getTooltip().endsWith("Vorkath needs a shield and super antifire together"));
+			assertTrue(vorkath.get(0).getTooltip().contains("Vorkath needs a shield and super antifire together"));
 		}
 		List<CarryItem.Suggestion> wyvern = CarryItem.suggest(variant("Skeletal wyverns", "Skeletal Wyvern").getCarry(), false);
 		assertEquals(CarryItem.WYVERN_SHIELD, wyvern.get(0).getItem());
