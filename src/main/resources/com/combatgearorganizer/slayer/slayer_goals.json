@@ -8,7 +8,7 @@
 			"points": 0,
 			"blockCost": 40,
 			"skipCost": 30,
-			"blockSlots": 6,
+			"blockSlots": 7,
 			"requires": {},
 			"tasks": [
 				{
@@ -17,7 +17,10 @@
 					"weight": 8,
 					"slayer": 15,
 					"combat": 20,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Bats",
@@ -66,7 +69,10 @@
 					"taskId": 39,
 					"weight": 8,
 					"slayer": 5,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Dogs",
@@ -162,7 +168,7 @@
 			"points": 6,
 			"blockCost": 50,
 			"skipCost": 30,
-			"blockSlots": 6,
+			"blockSlots": 7,
 			"requires": {
 				"combat": 20
 			},
@@ -173,7 +179,10 @@
 					"weight": 8,
 					"slayer": 15,
 					"combat": 20,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Bats",
@@ -232,7 +241,10 @@
 					"taskId": 39,
 					"weight": 8,
 					"slayer": 5,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Dogs",
@@ -257,7 +269,10 @@
 					"taskId": 23,
 					"weight": 7,
 					"combat": 25,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Hill giants",
@@ -289,7 +304,10 @@
 					"weight": 6,
 					"slayer": 37,
 					"combat": 50,
-					"note": "Completion of Ernest the Chicken"
+					"note": "Completion of Ernest the Chicken",
+					"questsFinished": [
+						"ERNEST_THE_CHICKEN"
+					]
 				},
 				{
 					"task": "Lizards",
@@ -303,7 +321,10 @@
 					"weight": 8,
 					"slayer": 32,
 					"combat": 30,
-					"note": "Completion of Skippy and the Mogres"
+					"note": "Completion of Skippy and the Mogres",
+					"questsFinished": [
+						"SKIPPY_AND_THE_MOGRES"
+					]
 				},
 				{
 					"task": "Pyrefiends",
@@ -342,7 +363,10 @@
 					"taskId": 34,
 					"weight": 6,
 					"combat": 35,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Wall beasts",
@@ -364,6 +388,9 @@
 					"weight": 7,
 					"combat": 10
 				}
+			],
+			"questsFinished": [
+				"PRIEST_IN_PERIL"
 			]
 		},
 		{
@@ -372,7 +399,7 @@
 			"points": 8,
 			"blockCost": 60,
 			"skipCost": 30,
-			"blockSlots": 6,
+			"blockSlots": 7,
 			"requires": {
 				"combat": 40
 			},
@@ -383,7 +410,10 @@
 					"weight": 8,
 					"slayer": 60,
 					"combat": 65,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Abyssal demons",
@@ -391,7 +421,11 @@
 					"weight": 5,
 					"slayer": 85,
 					"combat": 85,
-					"note": "Completion of Priest in Peril or Fairytale II - Cure a Queen"
+					"note": "Completion of Priest in Peril or Fairytale II - Cure a Queen",
+					"questsAny": [
+						"PRIEST_IN_PERIL",
+						"FAIRYTALE_II__CURE_A_QUEEN"
+					]
 				},
 				{
 					"task": "Ankou",
@@ -413,14 +447,20 @@
 					"weight": 8,
 					"slayer": 50,
 					"combat": 50,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Blue dragons",
 					"taskId": 25,
 					"weight": 7,
 					"combat": 65,
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Brine rats",
@@ -428,7 +468,10 @@
 					"weight": 7,
 					"slayer": 47,
 					"combat": 45,
-					"note": "Completion of Olaf's Quest"
+					"note": "Completion of Olaf's Quest",
+					"questsFinished": [
+						"OLAFS_QUEST"
+					]
 				},
 				{
 					"task": "Crabs",
@@ -446,7 +489,10 @@
 					"taskId": 35,
 					"weight": 7,
 					"combat": 75,
-					"note": "Completion of Horror from the Deep"
+					"note": "Completion of Horror from the Deep",
+					"questsFinished": [
+						"HORROR_FROM_THE_DEEP"
+					]
 				},
 				{
 					"task": "Dust devils",
@@ -454,14 +500,20 @@
 					"weight": 8,
 					"slayer": 65,
 					"combat": 70,
-					"note": "Partial completion of Desert Treasure I"
+					"note": "Partial completion of Desert Treasure I",
+					"questsStarted": [
+						"DESERT_TREASURE_I"
+					]
 				},
 				{
 					"task": "Elves",
 					"taskId": 56,
 					"weight": 7,
 					"combat": 70,
-					"note": "Completion of Regicide"
+					"note": "Completion of Regicide",
+					"questsFinished": [
+						"REGICIDE"
+					]
 				},
 				{
 					"task": "Fever spiders",
@@ -469,7 +521,10 @@
 					"weight": 7,
 					"slayer": 42,
 					"combat": 40,
-					"note": "Partial completion of Rum Deal"
+					"note": "Partial completion of Rum Deal",
+					"questsStarted": [
+						"RUM_DEAL"
+					]
 				},
 				{
 					"task": "Fire giants",
@@ -483,14 +538,20 @@
 					"weight": 5,
 					"slayer": 75,
 					"combat": 80,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Ghouls",
 					"taskId": 23,
 					"weight": 7,
 					"combat": 25,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Gryphons",
@@ -498,7 +559,10 @@
 					"weight": 10,
 					"slayer": 51,
 					"sailing": 45,
-					"note": "Completion of Troubled Tortugans"
+					"note": "Completion of Troubled Tortugans",
+					"questsFinished": [
+						"TROUBLED_TORTUGANS"
+					]
 				},
 				{
 					"task": "Harpie bug swarms",
@@ -544,7 +608,10 @@
 					"weight": 8,
 					"slayer": 45,
 					"combat": 40,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Jellies",
@@ -558,7 +625,10 @@
 					"taskId": 81,
 					"weight": 8,
 					"combat": 65,
-					"note": "Completion of Cabin Fever"
+					"note": "Completion of Cabin Fever",
+					"questsFinished": [
+						"CABIN_FEVER"
+					]
 				},
 				{
 					"task": "Kalphite",
@@ -585,7 +655,10 @@
 					"weight": 7,
 					"slayer": 32,
 					"combat": 30,
-					"note": "Completion of Skippy and the Mogres"
+					"note": "Completion of Skippy and the Mogres",
+					"questsFinished": [
+						"SKIPPY_AND_THE_MOGRES"
+					]
 				},
 				{
 					"task": "Molanisks",
@@ -593,7 +666,10 @@
 					"weight": 7,
 					"slayer": 39,
 					"combat": 50,
-					"note": "Completion of Death to the Dorgeshuun"
+					"note": "Completion of Death to the Dorgeshuun",
+					"questsFinished": [
+						"DEATH_TO_THE_DORGESHUUN"
+					]
 				},
 				{
 					"task": "Moss giants",
@@ -607,7 +683,10 @@
 					"weight": 5,
 					"slayer": 80,
 					"combat": 85,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Ogres",
@@ -620,7 +699,10 @@
 					"taskId": 55,
 					"weight": 8,
 					"combat": 40,
-					"note": "Completion of Lost City"
+					"note": "Completion of Lost City",
+					"questsFinished": [
+						"LOST_CITY"
+					]
 				},
 				{
 					"task": "Pyrefiends",
@@ -635,7 +717,10 @@
 					"weight": 6,
 					"slayer": 40,
 					"combat": 50,
-					"note": "Completion of Royal Trouble"
+					"note": "Completion of Royal Trouble",
+					"questsFinished": [
+						"ROYAL_TROUBLE"
+					]
 				},
 				{
 					"task": "Shades",
@@ -648,7 +733,10 @@
 					"taskId": 32,
 					"weight": 8,
 					"combat": 60,
-					"note": "Completion of Legends' Quest"
+					"note": "Completion of Legends' Quest",
+					"questsFinished": [
+						"LEGENDS_QUEST"
+					]
 				},
 				{
 					"task": "Spiritual creatures",
@@ -656,7 +744,10 @@
 					"weight": 8,
 					"slayer": 63,
 					"combat": 60,
-					"note": "Completion of Death Plateau"
+					"note": "Completion of Death Plateau",
+					"questsFinished": [
+						"DEATH_PLATEAU"
+					]
 				},
 				{
 					"task": "Terror dogs",
@@ -664,7 +755,10 @@
 					"weight": 6,
 					"slayer": 40,
 					"combat": 60,
-					"note": "Completion of Haunted Mine"
+					"note": "Completion of Haunted Mine",
+					"questsFinished": [
+						"HAUNTED_MINE"
+					]
 				},
 				{
 					"task": "Trolls",
@@ -684,14 +778,20 @@
 					"taskId": 34,
 					"weight": 7,
 					"combat": 35,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Werewolves",
 					"taskId": 33,
 					"weight": 7,
 					"combat": 60,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				}
 			]
 		},
@@ -701,7 +801,7 @@
 			"points": 10,
 			"blockCost": 70,
 			"skipCost": 30,
-			"blockSlots": 6,
+			"blockSlots": 7,
 			"requires": {
 				"combat": 70
 			},
@@ -712,7 +812,10 @@
 					"weight": 8,
 					"slayer": 60,
 					"combat": 65,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Abyssal demons",
@@ -720,7 +823,11 @@
 					"weight": 12,
 					"slayer": 85,
 					"combat": 85,
-					"note": "Completion of Priest in Peril or Fairytale II - Cure a Queen"
+					"note": "Completion of Priest in Peril or Fairytale II - Cure a Queen",
+					"questsAny": [
+						"PRIEST_IN_PERIL",
+						"FAIRYTALE_II__CURE_A_QUEEN"
+					]
 				},
 				{
 					"task": "Aviansies",
@@ -748,14 +855,20 @@
 					"weight": 8,
 					"slayer": 50,
 					"combat": 50,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Blue dragons",
 					"taskId": 25,
 					"weight": 8,
 					"combat": 65,
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Brine rats",
@@ -763,7 +876,10 @@
 					"weight": 7,
 					"slayer": 47,
 					"combat": 45,
-					"note": "Completion of Olaf's Quest"
+					"note": "Completion of Olaf's Quest",
+					"questsFinished": [
+						"OLAFS_QUEST"
+					]
 				},
 				{
 					"task": "Cave horrors",
@@ -771,7 +887,10 @@
 					"weight": 10,
 					"slayer": 58,
 					"combat": 85,
-					"note": "Completion of Cabin Fever"
+					"note": "Completion of Cabin Fever",
+					"questsFinished": [
+						"CABIN_FEVER"
+					]
 				},
 				{
 					"task": "Cave kraken",
@@ -792,14 +911,20 @@
 					"taskId": 126,
 					"weight": 11,
 					"slayer": 54,
-					"note": "Completion of Shadows of Custodia"
+					"note": "Completion of Shadows of Custodia",
+					"questsFinished": [
+						"SHADOWS_OF_CUSTODIA"
+					]
 				},
 				{
 					"task": "Dagannoth",
 					"taskId": 35,
 					"weight": 11,
 					"combat": 75,
-					"note": "Completion of Horror from the Deep"
+					"note": "Completion of Horror from the Deep",
+					"questsFinished": [
+						"HORROR_FROM_THE_DEEP"
+					]
 				},
 				{
 					"task": "Dust devils",
@@ -807,14 +932,20 @@
 					"weight": 9,
 					"slayer": 65,
 					"combat": 70,
-					"note": "Partial completion of Desert Treasure I"
+					"note": "Partial completion of Desert Treasure I",
+					"questsStarted": [
+						"DESERT_TREASURE_I"
+					]
 				},
 				{
 					"task": "Elves",
 					"taskId": 56,
 					"weight": 8,
 					"combat": 70,
-					"note": "Completion of Regicide"
+					"note": "Completion of Regicide",
+					"questsFinished": [
+						"REGICIDE"
+					]
 				},
 				{
 					"task": "Fever spiders",
@@ -822,7 +953,10 @@
 					"weight": 7,
 					"slayer": 42,
 					"combat": 40,
-					"note": "Partial completion of Rum Deal"
+					"note": "Partial completion of Rum Deal",
+					"questsStarted": [
+						"RUM_DEAL"
+					]
 				},
 				{
 					"task": "Fire giants",
@@ -836,7 +970,11 @@
 					"weight": 7,
 					"slayer": 66,
 					"combat": 60,
-					"note": "Completion of Bone Voyage and Elemental Workshop I"
+					"note": "Completion of Bone Voyage and Elemental Workshop I",
+					"questsFinished": [
+						"BONE_VOYAGE",
+						"ELEMENTAL_WORKSHOP_I"
+					]
 				},
 				{
 					"task": "Gargoyles",
@@ -844,7 +982,10 @@
 					"weight": 11,
 					"slayer": 75,
 					"combat": 80,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Greater demons",
@@ -858,7 +999,10 @@
 					"weight": 10,
 					"slayer": 51,
 					"sailing": 45,
-					"note": "Completion of Troubled Tortugans"
+					"note": "Completion of Troubled Tortugans",
+					"questsFinished": [
+						"TROUBLED_TORTUGANS"
+					]
 				},
 				{
 					"task": "Hellhounds",
@@ -878,7 +1022,10 @@
 					"taskId": 81,
 					"weight": 10,
 					"combat": 65,
-					"note": "Completion of Cabin Fever"
+					"note": "Completion of Cabin Fever",
+					"questsFinished": [
+						"CABIN_FEVER"
+					]
 				},
 				{
 					"task": "Kalphite",
@@ -898,7 +1045,10 @@
 					"taskId": 123,
 					"weight": 4,
 					"slayer": 48,
-					"note": "Completion of Perilous Moons"
+					"note": "Completion of Perilous Moons",
+					"questsFinished": [
+						"PERILOUS_MOONS"
+					]
 				},
 				{
 					"task": "Lesser demons",
@@ -918,7 +1068,10 @@
 					"weight": 7,
 					"slayer": 57,
 					"combat": 60,
-					"note": "Completion of Lost City"
+					"note": "Completion of Lost City",
+					"questsFinished": [
+						"LOST_CITY"
+					]
 				},
 				{
 					"task": "Nechryael",
@@ -926,14 +1079,20 @@
 					"weight": 12,
 					"slayer": 80,
 					"combat": 85,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Shadow warriors",
 					"taskId": 32,
 					"weight": 8,
 					"combat": 60,
-					"note": "Completion of Legends' Quest"
+					"note": "Completion of Legends' Quest",
+					"questsFinished": [
+						"LEGENDS_QUEST"
+					]
 				},
 				{
 					"task": "Skeletal wyverns",
@@ -941,7 +1100,10 @@
 					"weight": 7,
 					"slayer": 72,
 					"combat": 70,
-					"note": "Completion of Elemental Workshop I"
+					"note": "Completion of Elemental Workshop I",
+					"questsFinished": [
+						"ELEMENTAL_WORKSHOP_I"
+					]
 				},
 				{
 					"task": "Spiritual creatures",
@@ -949,7 +1111,10 @@
 					"weight": 12,
 					"slayer": 63,
 					"combat": 60,
-					"note": "Completion of Death Plateau"
+					"note": "Completion of Death Plateau",
+					"questsFinished": [
+						"DEATH_PLATEAU"
+					]
 				},
 				{
 					"task": "Trolls",
@@ -988,6 +1153,9 @@
 					"weight": 6,
 					"slayer": 62
 				}
+			],
+			"questsFinished": [
+				"LOST_CITY"
 			]
 		},
 		{
@@ -996,7 +1164,7 @@
 			"points": 15,
 			"blockCost": 100,
 			"skipCost": 30,
-			"blockSlots": 6,
+			"blockSlots": 7,
 			"requires": {
 				"combat": 100,
 				"slayer": 50
@@ -1008,7 +1176,10 @@
 					"weight": 7,
 					"slayer": 60,
 					"combat": 65,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Abyssal demons",
@@ -1016,7 +1187,11 @@
 					"weight": 12,
 					"slayer": 85,
 					"combat": 85,
-					"note": "Completion of Priest in Peril or Fairytale II - Cure a Queen"
+					"note": "Completion of Priest in Peril or Fairytale II - Cure a Queen",
+					"questsAny": [
+						"PRIEST_IN_PERIL",
+						"FAIRYTALE_II__CURE_A_QUEEN"
+					]
 				},
 				{
 					"task": "Ankou",
@@ -1037,7 +1212,10 @@
 					"taskId": 124,
 					"weight": 10,
 					"slayer": 92,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Aviansies",
@@ -1063,7 +1241,10 @@
 					"taskId": 27,
 					"weight": 9,
 					"combat": 80,
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Bloodveld",
@@ -1071,14 +1252,20 @@
 					"weight": 8,
 					"slayer": 50,
 					"combat": 50,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Blue dragons",
 					"taskId": 25,
 					"weight": 4,
 					"combat": 65,
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Bosses",
@@ -1092,7 +1279,10 @@
 					"weight": 4,
 					"slayer": 58,
 					"combat": 85,
-					"note": "Completion of Cabin Fever"
+					"note": "Completion of Cabin Fever",
+					"questsFinished": [
+						"CABIN_FEVER"
+					]
 				},
 				{
 					"task": "Cave kraken",
@@ -1107,7 +1297,10 @@
 					"taskId": 35,
 					"weight": 9,
 					"combat": 75,
-					"note": "Completion of Horror from the Deep"
+					"note": "Completion of Horror from the Deep",
+					"questsFinished": [
+						"HORROR_FROM_THE_DEEP"
+					]
 				},
 				{
 					"task": "Dark beasts",
@@ -1115,7 +1308,10 @@
 					"weight": 11,
 					"slayer": 90,
 					"combat": 90,
-					"note": "Started Mourning's End Part II"
+					"note": "Started Mourning's End Part II",
+					"questsStarted": [
+						"MOURNINGS_END_PART_II"
+					]
 				},
 				{
 					"task": "Drakes",
@@ -1129,14 +1325,20 @@
 					"weight": 5,
 					"slayer": 65,
 					"combat": 70,
-					"note": "Partial completion of Desert Treasure I"
+					"note": "Partial completion of Desert Treasure I",
+					"questsStarted": [
+						"DESERT_TREASURE_I"
+					]
 				},
 				{
 					"task": "Elves",
 					"taskId": 56,
 					"weight": 4,
 					"combat": 70,
-					"note": "Completion of Regicide"
+					"note": "Completion of Regicide",
+					"questsFinished": [
+						"REGICIDE"
+					]
 				},
 				{
 					"task": "Fire giants",
@@ -1150,7 +1352,11 @@
 					"weight": 7,
 					"slayer": 66,
 					"combat": 60,
-					"note": "Completion of Bone Voyage, completion of Elemental Workshop I"
+					"note": "Completion of Bone Voyage, completion of Elemental Workshop I",
+					"questsFinished": [
+						"BONE_VOYAGE",
+						"ELEMENTAL_WORKSHOP_I"
+					]
 				},
 				{
 					"task": "Frost dragons",
@@ -1158,7 +1364,10 @@
 					"weight": 5,
 					"combat": 85,
 					"sailing": 87,
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Gargoyles",
@@ -1166,7 +1375,10 @@
 					"weight": 8,
 					"slayer": 75,
 					"combat": 80,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Greater demons",
@@ -1181,7 +1393,10 @@
 					"slayer": 51,
 					"sailing": 45,
 					"unlock": "Wings Spread",
-					"note": "Completion of Troubled Tortugans"
+					"note": "Completion of Troubled Tortugans",
+					"questsFinished": [
+						"TROUBLED_TORTUGANS"
+					]
 				},
 				{
 					"task": "Hellhounds",
@@ -1213,7 +1428,10 @@
 					"taskId": 127,
 					"weight": 14,
 					"combat": 85,
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Mutated zygomites",
@@ -1221,7 +1439,10 @@
 					"weight": 2,
 					"slayer": 57,
 					"combat": 60,
-					"note": "Completion of Lost City"
+					"note": "Completion of Lost City",
+					"questsFinished": [
+						"LOST_CITY"
+					]
 				},
 				{
 					"task": "Nechryael",
@@ -1229,7 +1450,10 @@
 					"weight": 9,
 					"slayer": 80,
 					"combat": 85,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Red dragons",
@@ -1237,7 +1461,10 @@
 					"weight": 8,
 					"combat": 68,
 					"unlock": "Seeing red",
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Skeletal wyverns",
@@ -1245,7 +1472,10 @@
 					"weight": 7,
 					"slayer": 72,
 					"combat": 70,
-					"note": "Completion of Elemental Workshop I"
+					"note": "Completion of Elemental Workshop I",
+					"questsFinished": [
+						"ELEMENTAL_WORKSHOP_I"
+					]
 				},
 				{
 					"task": "Smoke devils",
@@ -1260,14 +1490,20 @@
 					"weight": 7,
 					"slayer": 63,
 					"combat": 60,
-					"note": "Completion of Death Plateau"
+					"note": "Completion of Death Plateau",
+					"questsFinished": [
+						"DEATH_PLATEAU"
+					]
 				},
 				{
 					"task": "Suqahs",
 					"taskId": 83,
 					"weight": 8,
 					"combat": 85,
-					"note": "Partial completion of Lunar Diplomacy"
+					"note": "Partial completion of Lunar Diplomacy",
+					"questsStarted": [
+						"LUNAR_DIPLOMACY"
+					]
 				},
 				{
 					"task": "Trolls",
@@ -1306,6 +1542,9 @@
 					"weight": 8,
 					"slayer": 62
 				}
+			],
+			"questsFinished": [
+				"SHILO_VILLAGE"
 			]
 		},
 		{
@@ -1314,7 +1553,7 @@
 			"points": 12,
 			"blockCost": 90,
 			"skipCost": 30,
-			"blockSlots": 6,
+			"blockSlots": 7,
 			"requires": {
 				"combat": 85
 			},
@@ -1325,7 +1564,10 @@
 					"weight": 6,
 					"slayer": 60,
 					"combat": 65,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Abyssal demons",
@@ -1333,7 +1575,11 @@
 					"weight": 9,
 					"slayer": 85,
 					"combat": 85,
-					"note": "Completion of Priest in Peril or Fairytale II - Cure a Queen"
+					"note": "Completion of Priest in Peril or Fairytale II - Cure a Queen",
+					"questsAny": [
+						"PRIEST_IN_PERIL",
+						"FAIRYTALE_II__CURE_A_QUEEN"
+					]
 				},
 				{
 					"task": "Ankou",
@@ -1354,7 +1600,10 @@
 					"taskId": 124,
 					"weight": 8,
 					"slayer": 92,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Aviansies",
@@ -1380,7 +1629,10 @@
 					"taskId": 27,
 					"weight": 6,
 					"combat": 80,
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Bloodveld",
@@ -1388,14 +1640,20 @@
 					"weight": 9,
 					"slayer": 50,
 					"combat": 50,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Blue dragons",
 					"taskId": 25,
 					"weight": 4,
 					"combat": 65,
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Bosses",
@@ -1409,7 +1667,10 @@
 					"weight": 3,
 					"slayer": 47,
 					"combat": 45,
-					"note": "Completion of Olaf's Quest"
+					"note": "Completion of Olaf's Quest",
+					"questsFinished": [
+						"OLAFS_QUEST"
+					]
 				},
 				{
 					"task": "Cave horrors",
@@ -1417,7 +1678,10 @@
 					"weight": 5,
 					"slayer": 58,
 					"combat": 85,
-					"note": "Completion of Cabin Fever"
+					"note": "Completion of Cabin Fever",
+					"questsFinished": [
+						"CABIN_FEVER"
+					]
 				},
 				{
 					"task": "Cave kraken",
@@ -1432,14 +1696,20 @@
 					"taskId": 126,
 					"weight": 8,
 					"slayer": 54,
-					"note": "Completion of Shadows of Custodia"
+					"note": "Completion of Shadows of Custodia",
+					"questsFinished": [
+						"SHADOWS_OF_CUSTODIA"
+					]
 				},
 				{
 					"task": "Dagannoth",
 					"taskId": 35,
 					"weight": 8,
 					"combat": 75,
-					"note": "Completion of Horror from the Deep"
+					"note": "Completion of Horror from the Deep",
+					"questsFinished": [
+						"HORROR_FROM_THE_DEEP"
+					]
 				},
 				{
 					"task": "Dark beasts",
@@ -1447,7 +1717,10 @@
 					"weight": 5,
 					"slayer": 90,
 					"combat": 90,
-					"note": "Partial completion of Mourning's End Part II"
+					"note": "Partial completion of Mourning's End Part II",
+					"questsStarted": [
+						"MOURNINGS_END_PART_II"
+					]
 				},
 				{
 					"task": "Drakes",
@@ -1461,14 +1734,20 @@
 					"weight": 6,
 					"slayer": 65,
 					"combat": 70,
-					"note": "Partial completion of Desert Treasure I"
+					"note": "Partial completion of Desert Treasure I",
+					"questsStarted": [
+						"DESERT_TREASURE_I"
+					]
 				},
 				{
 					"task": "Elves",
 					"taskId": 56,
 					"weight": 4,
 					"combat": 70,
-					"note": "Completion of Regicide"
+					"note": "Completion of Regicide",
+					"questsFinished": [
+						"REGICIDE"
+					]
 				},
 				{
 					"task": "Fire giants",
@@ -1482,7 +1761,11 @@
 					"weight": 5,
 					"slayer": 66,
 					"combat": 60,
-					"note": "Completion of Bone Voyage and Elemental Workshop I"
+					"note": "Completion of Bone Voyage and Elemental Workshop I",
+					"questsFinished": [
+						"BONE_VOYAGE",
+						"ELEMENTAL_WORKSHOP_I"
+					]
 				},
 				{
 					"task": "Frost dragons",
@@ -1490,7 +1773,10 @@
 					"weight": 5,
 					"combat": 85,
 					"sailing": 87,
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Gargoyles",
@@ -1498,7 +1784,10 @@
 					"weight": 6,
 					"slayer": 75,
 					"combat": 80,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Greater demons",
@@ -1513,7 +1802,10 @@
 					"slayer": 51,
 					"sailing": 45,
 					"unlock": "Wings Spread",
-					"note": "Completion of Troubled Tortugans"
+					"note": "Completion of Troubled Tortugans",
+					"questsFinished": [
+						"TROUBLED_TORTUGANS"
+					]
 				},
 				{
 					"task": "Hellhounds",
@@ -1545,7 +1837,10 @@
 					"taskId": 127,
 					"weight": 12,
 					"combat": 85,
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Mutated zygomites",
@@ -1553,7 +1848,10 @@
 					"weight": 2,
 					"slayer": 57,
 					"combat": 60,
-					"note": "Completion of Lost City"
+					"note": "Completion of Lost City",
+					"questsFinished": [
+						"LOST_CITY"
+					]
 				},
 				{
 					"task": "Nechryael",
@@ -1561,7 +1859,10 @@
 					"weight": 7,
 					"slayer": 80,
 					"combat": 85,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Red dragons",
@@ -1569,14 +1870,20 @@
 					"weight": 5,
 					"combat": 68,
 					"unlock": "Seeing red",
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Scabarites",
 					"taskId": 85,
 					"weight": 4,
 					"combat": 85,
-					"note": "Partial completion of Contact!"
+					"note": "Partial completion of Contact!",
+					"questsStarted": [
+						"CONTACT"
+					]
 				},
 				{
 					"task": "Skeletal wyverns",
@@ -1584,7 +1891,10 @@
 					"weight": 5,
 					"slayer": 72,
 					"combat": 70,
-					"note": "Completion of Elemental Workshop I"
+					"note": "Completion of Elemental Workshop I",
+					"questsFinished": [
+						"ELEMENTAL_WORKSHOP_I"
+					]
 				},
 				{
 					"task": "Smoke devils",
@@ -1599,14 +1909,20 @@
 					"weight": 6,
 					"slayer": 63,
 					"combat": 60,
-					"note": "Completion of Death Plateau"
+					"note": "Completion of Death Plateau",
+					"questsFinished": [
+						"DEATH_PLATEAU"
+					]
 				},
 				{
 					"task": "Suqahs",
 					"taskId": 83,
 					"weight": 8,
 					"combat": 85,
-					"note": "Partial completion of Lunar Diplomacy"
+					"note": "Partial completion of Lunar Diplomacy",
+					"questsStarted": [
+						"LUNAR_DIPLOMACY"
+					]
 				},
 				{
 					"task": "Trolls",
@@ -1653,7 +1969,7 @@
 			"points": 25,
 			"blockCost": 100,
 			"skipCost": 30,
-			"blockSlots": 6,
+			"blockSlots": 7,
 			"requires": {},
 			"tasks": [
 				{
@@ -1724,7 +2040,10 @@
 					"taskId": 49,
 					"weight": 5,
 					"slayer": 65,
-					"note": "Partial completion of Desert Treasure I"
+					"note": "Partial completion of Desert Treasure I",
+					"questsStarted": [
+						"DESERT_TREASURE_I"
+					]
 				},
 				{
 					"task": "Earth warriors",
@@ -1857,7 +2176,7 @@
 			"points": 18,
 			"blockCost": 80,
 			"skipCost": 30,
-			"blockSlots": 6,
+			"blockSlots": 7,
 			"requires": {
 				"combat": 75
 			},
@@ -1875,7 +2194,11 @@
 					"weight": 9,
 					"slayer": 85,
 					"combat": 85,
-					"note": "Completion of Priest in Peril or Fairytale II - Cure a Queen"
+					"note": "Completion of Priest in Peril or Fairytale II - Cure a Queen",
+					"questsAny": [
+						"PRIEST_IN_PERIL",
+						"FAIRYTALE_II__CURE_A_QUEEN"
+					]
 				},
 				{
 					"task": "Ankou",
@@ -1907,7 +2230,10 @@
 					"taskId": 27,
 					"weight": 6,
 					"combat": 80,
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Bloodveld",
@@ -1921,7 +2247,10 @@
 					"taskId": 25,
 					"weight": 4,
 					"combat": 65,
-					"note": "Partial completion of Dragon Slayer I, completion of Watchtower for access to Ogre Enclave"
+					"note": "Partial completion of Dragon Slayer I, completion of Watchtower for access to Ogre Enclave",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Bosses",
@@ -1935,7 +2264,10 @@
 					"weight": 2,
 					"slayer": 47,
 					"combat": 45,
-					"note": "Completion of Olaf's Quest"
+					"note": "Completion of Olaf's Quest",
+					"questsFinished": [
+						"OLAFS_QUEST"
+					]
 				},
 				{
 					"task": "Cave kraken",
@@ -1950,7 +2282,10 @@
 					"taskId": 35,
 					"weight": 8,
 					"combat": 75,
-					"note": "Completion of Horror from the Deep"
+					"note": "Completion of Horror from the Deep",
+					"questsFinished": [
+						"HORROR_FROM_THE_DEEP"
+					]
 				},
 				{
 					"task": "Dark beasts",
@@ -1958,7 +2293,10 @@
 					"weight": 5,
 					"slayer": 90,
 					"combat": 90,
-					"note": "Partial completion of Mourning's End Part II"
+					"note": "Partial completion of Mourning's End Part II",
+					"questsStarted": [
+						"MOURNINGS_END_PART_II"
+					]
 				},
 				{
 					"task": "Drakes",
@@ -1972,7 +2310,10 @@
 					"weight": 6,
 					"slayer": 65,
 					"combat": 70,
-					"note": "Partial completion of Desert Treasure I"
+					"note": "Partial completion of Desert Treasure I",
+					"questsStarted": [
+						"DESERT_TREASURE_I"
+					]
 				},
 				{
 					"task": "Fire giants",
@@ -1986,7 +2327,11 @@
 					"weight": 5,
 					"slayer": 66,
 					"combat": 60,
-					"note": "Completion of Bone Voyage and Elemental Workshop I"
+					"note": "Completion of Bone Voyage and Elemental Workshop I",
+					"questsFinished": [
+						"BONE_VOYAGE",
+						"ELEMENTAL_WORKSHOP_I"
+					]
 				},
 				{
 					"task": "Gargoyles",
@@ -1994,7 +2339,10 @@
 					"weight": 6,
 					"slayer": 75,
 					"combat": 80,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Greater demons",
@@ -2033,14 +2381,20 @@
 					"weight": 3,
 					"slayer": 70,
 					"combat": 65,
-					"note": "Completion of Song of the Elves"
+					"note": "Completion of Song of the Elves",
+					"questsFinished": [
+						"SONG_OF_THE_ELVES"
+					]
 				},
 				{
 					"task": "Lesser Nagua",
 					"taskId": 123,
 					"weight": 2,
 					"slayer": 48,
-					"note": "Completion of Perilous Moons"
+					"note": "Completion of Perilous Moons",
+					"questsFinished": [
+						"PERILOUS_MOONS"
+					]
 				},
 				{
 					"task": "Lizardmen",
@@ -2053,7 +2407,10 @@
 					"taskId": 127,
 					"weight": 15,
 					"combat": 85,
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Mutated zygomites",
@@ -2061,7 +2418,10 @@
 					"weight": 2,
 					"slayer": 57,
 					"combat": 60,
-					"note": "Completion of Lost City"
+					"note": "Completion of Lost City",
+					"questsFinished": [
+						"LOST_CITY"
+					]
 				},
 				{
 					"task": "Nechryael",
@@ -2076,7 +2436,10 @@
 					"weight": 5,
 					"combat": 68,
 					"unlock": "Seeing red",
-					"note": "Partial completion of Dragon Slayer I"
+					"note": "Partial completion of Dragon Slayer I",
+					"questsStarted": [
+						"DRAGON_SLAYER_I"
+					]
 				},
 				{
 					"task": "Skeletal wyverns",
@@ -2084,7 +2447,10 @@
 					"weight": 5,
 					"slayer": 72,
 					"combat": 70,
-					"note": "Completion of Elemental Workshop I"
+					"note": "Completion of Elemental Workshop I",
+					"questsFinished": [
+						"ELEMENTAL_WORKSHOP_I"
+					]
 				},
 				{
 					"task": "Smoke devils",
@@ -2139,7 +2505,7 @@
 			"points": 0,
 			"blockCost": 40,
 			"skipCost": 30,
-			"blockSlots": 6,
+			"blockSlots": 7,
 			"requires": {},
 			"tasks": [
 				{
@@ -2148,7 +2514,10 @@
 					"weight": 8,
 					"slayer": 15,
 					"combat": 20,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Bats",
@@ -2197,7 +2566,10 @@
 					"taskId": 39,
 					"weight": 8,
 					"slayer": 5,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Dogs",
@@ -2272,7 +2644,10 @@
 					"task": "Sourhogs",
 					"taskId": 121,
 					"weight": 6,
-					"note": "Completion of A Porcine of Interest"
+					"note": "Completion of A Porcine of Interest",
+					"questsFinished": [
+						"A_PORCINE_OF_INTEREST"
+					]
 				},
 				{
 					"task": "Spiders",
@@ -2291,6 +2666,9 @@
 					"weight": 7,
 					"combat": 10
 				}
+			],
+			"questsFinished": [
+				"A_PORCINE_OF_INTEREST"
 			]
 		},
 		{
@@ -2311,7 +2689,10 @@
 					"weight": 10,
 					"slayer": 60,
 					"combat": 65,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Abyssal demons",
@@ -2319,7 +2700,11 @@
 					"weight": 8,
 					"slayer": 85,
 					"combat": 85,
-					"note": "Completion of Priest in Peril or Fairytale II - Cure a Queen"
+					"note": "Completion of Priest in Peril or Fairytale II - Cure a Queen",
+					"questsAny": [
+						"PRIEST_IN_PERIL",
+						"FAIRYTALE_II__CURE_A_QUEEN"
+					]
 				},
 				{
 					"task": "Aquanites",
@@ -2333,7 +2718,10 @@
 					"taskId": 124,
 					"weight": 8,
 					"slayer": 92,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Banshees",
@@ -2341,7 +2729,10 @@
 					"weight": 10,
 					"slayer": 15,
 					"combat": 20,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Basilisks",
@@ -2357,7 +2748,10 @@
 					"weight": 8,
 					"slayer": 50,
 					"combat": 50,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Cave crawlers",
@@ -2372,7 +2766,10 @@
 					"weight": 10,
 					"slayer": 58,
 					"combat": 85,
-					"note": "Completion of Cabin Fever"
+					"note": "Completion of Cabin Fever",
+					"questsFinished": [
+						"CABIN_FEVER"
+					]
 				},
 				{
 					"task": "Cockatrice",
@@ -2387,14 +2784,20 @@
 					"taskId": 39,
 					"weight": 10,
 					"slayer": 5,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Custodian stalkers",
 					"taskId": 126,
 					"weight": 8,
 					"slayer": 54,
-					"note": "Completion of Shadows of Custodia"
+					"note": "Completion of Shadows of Custodia",
+					"questsFinished": [
+						"SHADOWS_OF_CUSTODIA"
+					]
 				},
 				{
 					"task": "Dark beasts",
@@ -2402,7 +2805,10 @@
 					"weight": 10,
 					"slayer": 90,
 					"combat": 90,
-					"note": "Started Mourning's End Part II"
+					"note": "Started Mourning's End Part II",
+					"questsStarted": [
+						"MOURNINGS_END_PART_II"
+					]
 				},
 				{
 					"task": "Drakes",
@@ -2416,7 +2822,10 @@
 					"weight": 8,
 					"slayer": 65,
 					"combat": 70,
-					"note": "Partial completion of Desert Treasure I"
+					"note": "Partial completion of Desert Treasure I",
+					"questsStarted": [
+						"DESERT_TREASURE_I"
+					]
 				},
 				{
 					"task": "Gargoyles",
@@ -2424,7 +2833,10 @@
 					"weight": 10,
 					"slayer": 75,
 					"combat": 80,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Gryphons",
@@ -2432,7 +2844,10 @@
 					"weight": 10,
 					"slayer": 51,
 					"sailing": 45,
-					"note": "Completion of Troubled Tortugans"
+					"note": "Completion of Troubled Tortugans",
+					"questsFinished": [
+						"TROUBLED_TORTUGANS"
+					]
 				},
 				{
 					"task": "Hydras",
@@ -2446,7 +2861,10 @@
 					"weight": 10,
 					"slayer": 45,
 					"combat": 40,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Jellies",
@@ -2468,7 +2886,10 @@
 					"weight": 8,
 					"slayer": 80,
 					"combat": 85,
-					"note": "Completion of Priest in Peril"
+					"note": "Completion of Priest in Peril",
+					"questsFinished": [
+						"PRIEST_IN_PERIL"
+					]
 				},
 				{
 					"task": "Pyrefiends",
@@ -2504,14 +2925,20 @@
 					"weight": 10,
 					"slayer": 74,
 					"combat": 60,
-					"note": "Completion of The Blood Moon Rises"
+					"note": "Completion of The Blood Moon Rises",
+					"questsFinished": [
+						"THE_BLOOD_MOON_RISES"
+					]
 				},
 				{
 					"task": "Warped creatures",
 					"taskId": 122,
 					"weight": 10,
 					"slayer": 56,
-					"note": "Completion of The Path of Glouphrie"
+					"note": "Completion of The Path of Glouphrie",
+					"questsFinished": [
+						"THE_PATH_OF_GLOUPHRIE"
+					]
 				},
 				{
 					"task": "Wyrms",
@@ -2520,18 +2947,21 @@
 					"slayer": 62
 				}
 			],
+			"questsStarted": [
+				"FALLEN_FROM_GRACE"
+			],
 			"choices": 2
 		}
 	],
 	"goals": [
 		{
 			"key": "iceBarrage",
-			"name": "Magic: Ice Barrage",
+			"name": "Magic: Burst / Barrage",
 			"tasks": [
 				{
 					"task": "Smoke devils",
 					"rating": "best",
-					"note": "Smoke Devil Dungeon. The fastest Slayer XP on the wiki's task list.",
+					"note": "Smoke Devil Dungeon. The fastest Slayer XP on the wiki task list.",
 					"xpHour": "150k",
 					"konarPlaces": {
 						"good": [
@@ -2543,7 +2973,7 @@
 				{
 					"task": "Dust devils",
 					"rating": "best",
-					"note": "Catacombs of Kourend or the Smoke Dungeon.",
+					"note": "Catacombs of Kourend, Smoke Dungeon, or Wilderness Slayer Cave.",
 					"xpHour": "100-110k",
 					"konarPlaces": {
 						"good": [
@@ -2556,7 +2986,7 @@
 				{
 					"task": "Nechryael",
 					"rating": "best",
-					"note": "Greater nechryael in the Catacombs of Kourend.",
+					"note": "Greater nechryael in the Catacombs of Kourend, or Wilderness Slayer Cave.",
 					"xpHour": "100k",
 					"konarPlaces": {
 						"good": [
@@ -2568,7 +2998,7 @@
 				{
 					"task": "Abyssal demons",
 					"rating": "good",
-					"note": "Catacombs of Kourend. They teleport you around, so the wiki favours Smoke Barrage over Ice.",
+					"note": "Catacombs of Kourend or Wilderness Slayer Cave. Smoke Barrage avoids teleports.",
 					"xpHour": "80k",
 					"konarPlaces": {
 						"good": [
@@ -2580,7 +3010,7 @@
 				{
 					"task": "Ankou",
 					"rating": "good",
-					"note": "Catacombs of Kourend, or the Wilderness Slayer Cave. Drops don't cover the runes.",
+					"note": "Catacombs of Kourend or Wilderness Slayer Cave. Drops do not cover runes.",
 					"xpHour": "55k",
 					"konarPlaces": {
 						"good": [
@@ -2592,7 +3022,7 @@
 				{
 					"task": "Jellies",
 					"rating": "good",
-					"note": "Warped jellies in the Catacombs of Kourend.",
+					"note": "Warped jellies in the Catacombs of Kourend, or Wilderness Slayer Cave.",
 					"konarPlaces": {
 						"good": [
 							"Catacombs of Kourend"
@@ -2601,9 +3031,57 @@
 					}
 				},
 				{
+					"task": "Greater demons",
+					"rating": "good",
+					"note": "Wilderness Slayer Cave: multi-combat cannon + barrage.",
+					"masters": [
+						"Krystilia"
+					]
+				},
+				{
+					"task": "Black demons",
+					"rating": "good",
+					"note": "Wilderness Slayer Cave: multi-combat cannon + barrage.",
+					"masters": [
+						"Krystilia"
+					]
+				},
+				{
+					"task": "Lesser demons",
+					"rating": "ok",
+					"note": "Wilderness Slayer Cave: multi-combat cannon + barrage.",
+					"masters": [
+						"Krystilia"
+					]
+				},
+				{
+					"task": "Hellhounds",
+					"rating": "ok",
+					"note": "Wilderness Slayer Cave: multi-combat cannon + barrage.",
+					"masters": [
+						"Krystilia"
+					]
+				},
+				{
+					"task": "Ice giants",
+					"rating": "ok",
+					"note": "Wilderness Slayer Cave: multi-combat barrage.",
+					"masters": [
+						"Krystilia"
+					]
+				},
+				{
+					"task": "Moss giants",
+					"rating": "ok",
+					"note": "Wilderness Slayer Cave: multi-combat barrage.",
+					"masters": [
+						"Krystilia"
+					]
+				},
+				{
 					"task": "Fire giants",
 					"rating": "ok",
-					"note": "Catacombs of Kourend. The wiki: do it for Magic XP, otherwise skip.",
+					"note": "Catacombs of Kourend. Wiki: do for Magic XP, otherwise skip.",
 					"xpHour": "40k",
 					"masters": [
 						"Vannaka",
@@ -2622,12 +3100,12 @@
 				{
 					"task": "Araxytes",
 					"rating": "ok",
-					"note": "Can be stacked by running through them diagonally, but the wiki prefers the Venator bow."
+					"note": "Can be stacked diagonally, though Venator bow is preferred."
 				},
 				{
 					"task": "TzHaar",
 					"rating": "ok",
-					"note": "Inner Mor Ul Rek with Blood Barrage, not Ice. Needs a fire cape and the Hot stuff unlock.",
+					"note": "Inner Mor Ul Rek with Blood Barrage (needs Fire cape + Hot stuff unlock).",
 					"xpHour": "100k"
 				},
 				{
@@ -2640,15 +3118,631 @@
 				}
 			],
 			"masterNotes": {
-				"Konar": "Konar picks the place, each of a task's places equally likely. Her barrage tasks only count when she sends you to a multicombat place such as the Catacombs of Kourend; the chances here allow for that.",
-				"Krystilia": "All her tasks are in the Wilderness. Her abyssal demon, dust devil, jelly and nechryael tasks can be turned on and off for free. In the Wilderness Slayer Cave the wiki prefers Blood Barrage.",
-				"Mortimer": "Offers 2 tasks to choose from (3 after 50 of his tasks). Skips cost 100 points and Turael can't swap his tasks."
+				"Konar": "Konar picks the place, each equally likely. Barrage tasks only count in multicombat places like Catacombs of Kourend; chances allow for that.",
+				"Krystilia": "All tasks are in the Wilderness. Toggle \"I Wildy More Slayer\" ON for free to get abyssal demons, dust devils, jellies and nechryael. In Wilderness Slayer Cave Blood Barrage helps sustain.",
+				"Mortimer": "Offers 2 tasks to choose from (3 after 50 Mortimer tasks). Skips cost 100 points and Turael cannot swap his tasks."
 			},
 			"sources": [
 				"https://oldschool.runescape.wiki/w/Slayer_training#Task_summary",
 				"https://oldschool.runescape.wiki/w/Mortimer/Strategies",
 				"https://oldschool.runescape.wiki/w/Krystilia/Strategies",
 				"Slayer task/<task> pages"
+			]
+		},
+		{
+			"key": "slayerXp",
+			"name": "Fast Slayer XP",
+			"tasks": [
+				{
+					"task": "Smoke devils",
+					"rating": "best",
+					"note": "Smoke Devil Dungeon: cannon + barrage. Top Slayer XP/h.",
+					"xpHour": "150k"
+				},
+				{
+					"task": "Dust devils",
+					"rating": "best",
+					"note": "Catacombs of Kourend or Smoke Dungeon: barrage.",
+					"xpHour": "100-110k"
+				},
+				{
+					"task": "Nechryael",
+					"rating": "best",
+					"note": "Catacombs of Kourend or Wilderness Slayer Cave: barrage.",
+					"xpHour": "100k"
+				},
+				{
+					"task": "Araxytes",
+					"rating": "best",
+					"note": "Araxyte Lair with Venator bow or diagonal barrage stacking.",
+					"xpHour": "90k"
+				},
+				{
+					"task": "Dagannoth",
+					"rating": "best",
+					"note": "Lighthouse or Catacombs of Kourend: cannon / Venator bow.",
+					"xpHour": "85k"
+				},
+				{
+					"task": "Kalphite",
+					"rating": "best",
+					"note": "Kalphite Cave: cannon Kalphite Soldiers or Workers.",
+					"xpHour": "80k"
+				},
+				{
+					"task": "Abyssal demons",
+					"rating": "good",
+					"note": "Catacombs of Kourend or Wilderness Slayer Cave: Smoke/Ice Barrage.",
+					"xpHour": "80k"
+				},
+				{
+					"task": "Bloodveld",
+					"rating": "good",
+					"note": "Meiyerditch Laboratories: cannon + Venator bow.",
+					"xpHour": "65k"
+				},
+				{
+					"task": "Suqahs",
+					"rating": "good",
+					"note": "Lunar Isle: cannon north-west of the bank.",
+					"xpHour": "60k"
+				},
+				{
+					"task": "Trolls",
+					"rating": "good",
+					"note": "Jatizso Ice trolls: cannon with Fremennik shield.",
+					"xpHour": "55k"
+				},
+				{
+					"task": "Ankou",
+					"rating": "good",
+					"note": "Fast barrage task (expeditious bracelet).",
+					"xpHour": "55k"
+				},
+				{
+					"task": "TzHaar",
+					"rating": "good",
+					"note": "Fight Caves (Jad) or inner Mor Ul Rek barrage (needs Hot stuff unlock).",
+					"xpHour": "100k"
+				},
+				{
+					"task": "Dark beasts",
+					"rating": "good",
+					"note": "Quick task with expeditious bracelet; free points."
+				},
+				{
+					"task": "Black dragons",
+					"rating": "good",
+					"note": "Baby black dragons in Taverley Dungeon: very fast task."
+				},
+				{
+					"task": "Jellies",
+					"rating": "ok",
+					"note": "Warped jellies in Catacombs of Kourend: barrage."
+				},
+				{
+					"task": "Hellhounds",
+					"rating": "ok",
+					"note": "Catacombs or Wilderness Slayer Cave: Venator / cannon."
+				},
+				{
+					"task": "Greater demons",
+					"rating": "ok",
+					"note": "Wilderness Slayer Cave cannon + barrage, or Chasm of Fire.",
+					"masters": [
+						"Krystilia",
+						"Duradel",
+						"Nieve"
+					]
+				},
+				{
+					"task": "Black demons",
+					"rating": "ok",
+					"note": "Wilderness Slayer Cave cannon + barrage.",
+					"masters": [
+						"Krystilia"
+					]
+				},
+				{
+					"task": "Scabarites",
+					"rating": "ok",
+					"note": "Sophanem Dungeon cannon."
+				}
+			],
+			"masterNotes": {
+				"Duradel": "Best overall master for fast barrage + cannon XP tasks.",
+				"Krystilia": "Wilderness Slayer Cave cannon + barrage tasks give top XP with PKer risk. Toggle \"I Wildy More Slayer\" ON for free.",
+				"Mortimer": "Every task has a superior variant (best for Imbued heart + XP modifiers), but skips cost 100 pts."
+			},
+			"sources": [
+				"https://oldschool.runescape.wiki/w/Slayer_training#Task_summary"
+			]
+		},
+		{
+			"key": "slayerPoints",
+			"name": "Slayer Points",
+			"tasks": [
+				{
+					"task": "Black dragons",
+					"rating": "best",
+					"note": "Baby black dragons (10-20 kills): fastest task for points."
+				},
+				{
+					"task": "Dark beasts",
+					"rating": "best",
+					"note": "Short task (10-20 kills) with expeditious bracelet."
+				},
+				{
+					"task": "Ankou",
+					"rating": "best",
+					"note": "Very short task with expeditious bracelet."
+				},
+				{
+					"task": "Kalphite",
+					"rating": "best",
+					"note": "Kalphite workers with cannon: minutes per task."
+				},
+				{
+					"task": "Dagannoth",
+					"rating": "best",
+					"note": "Lighthouse cannon: fast completion."
+				},
+				{
+					"task": "Smoke devils",
+					"rating": "best",
+					"note": "Fast barrage + cannon task."
+				},
+				{
+					"task": "Dust devils",
+					"rating": "best",
+					"note": "Fast barrage task."
+				},
+				{
+					"task": "Suqahs",
+					"rating": "best",
+					"note": "Lunar Isle cannon: fast completion."
+				},
+				{
+					"task": "Trolls",
+					"rating": "best",
+					"note": "Ice trolls cannon: fast completion."
+				},
+				{
+					"task": "Blue dragons",
+					"rating": "good",
+					"note": "Baby blue dragons in Taverley Dungeon: quick task."
+				},
+				{
+					"task": "Nechryael",
+					"rating": "good",
+					"note": "Fast barrage task."
+				},
+				{
+					"task": "TzHaar",
+					"rating": "good",
+					"note": "Pick Jad and leave the cave immediately for a free instant skip."
+				},
+				{
+					"task": "Bloodveld",
+					"rating": "good",
+					"note": "Fast with cannon or Venator bow in Meiyerditch Lab."
+				},
+				{
+					"task": "Fire giants",
+					"rating": "ok",
+					"note": "Fast with cannon in Waterfall / Stronghold Slayer Cave."
+				},
+				{
+					"task": "Hellhounds",
+					"rating": "ok",
+					"note": "Fast with cannon in Stronghold / Wilderness Cave."
+				},
+				{
+					"task": "Greater demons",
+					"rating": "ok",
+					"note": "Fast with cannon in Chasm of Fire / Wilderness Cave."
+				},
+				{
+					"task": "Black demons",
+					"rating": "ok",
+					"note": "Fast with cannon in Chasm of Fire / Wilderness Cave."
+				},
+				{
+					"task": "Abyssal demons",
+					"rating": "ok",
+					"note": "Fast barrage task in Catacombs or Wilderness Cave."
+				},
+				{
+					"task": "Araxytes",
+					"rating": "ok",
+					"note": "Fast with Venator bow."
+				},
+				{
+					"task": "Cave kraken",
+					"rating": "ok",
+					"note": "Short AFK task."
+				},
+				{
+					"task": "Birds",
+					"rating": "best",
+					"note": "Turael boosting: chickens in seconds.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Cows",
+					"rating": "best",
+					"note": "Turael boosting: Lumbridge cows in seconds.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Goblins",
+					"rating": "best",
+					"note": "Turael boosting: Lumbridge goblins in seconds.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Rats",
+					"rating": "best",
+					"note": "Turael boosting: Varrock / Lumbridge rats in seconds.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Spiders",
+					"rating": "best",
+					"note": "Turael boosting: Lumbridge spiders in seconds.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Monkeys",
+					"rating": "best",
+					"note": "Turael boosting: Karamja monkeys in seconds.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Bats",
+					"rating": "best",
+					"note": "Turael boosting: Silvarea / Taverley bats.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Ghosts",
+					"rating": "best",
+					"note": "Turael boosting: Catacombs / Stronghold ghosts.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Skeletons",
+					"rating": "best",
+					"note": "Turael boosting: Edgeville / Catacombs skeletons.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Zombies",
+					"rating": "best",
+					"note": "Turael boosting: Edgeville / Draynor zombies.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Bears",
+					"rating": "good",
+					"note": "Turael boosting: south of Legends Guild.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Dwarves",
+					"rating": "good",
+					"note": "Turael boosting: Ice Mountain / Falador.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Dogs",
+					"rating": "good",
+					"note": "Turael boosting: McGrubors Wood / Nardah jackals.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Scorpions",
+					"rating": "good",
+					"note": "Turael boosting: Al Kharid mine.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Wolves",
+					"rating": "good",
+					"note": "Turael boosting: White Wolf Mountain.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Crawling hands",
+					"rating": "good",
+					"note": "Turael boosting: Slayer Tower ground floor.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Banshees",
+					"rating": "good",
+					"note": "Turael boosting: Slayer Tower / Catacombs.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Cave bugs",
+					"rating": "good",
+					"note": "Turael boosting: Lumbridge Swamp Caves.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Cave crawlers",
+					"rating": "good",
+					"note": "Turael boosting: Fremennik Slayer Dungeon.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Cave slimes",
+					"rating": "good",
+					"note": "Turael boosting: Lumbridge Swamp Caves.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Minotaurs",
+					"rating": "good",
+					"note": "Turael boosting: Stronghold of Security.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				},
+				{
+					"task": "Sourhogs",
+					"rating": "good",
+					"note": "Turael boosting: Draynor sourhog cave.",
+					"masters": [
+						"Turael",
+						"Spria"
+					]
+				}
+			],
+			"masterNotes": {
+				"Turael": "Turael boosting: do 9 fast tasks at Turael/Aya, then every 10th/50th/100th task at Konar or Duradel for streak bonuses.",
+				"Krystilia": "Highest base points (25/task, separate Wilderness streak) \u2014 great for farming points without risking your normal streak.",
+				"Konar": "18 pts/task (20 with Elite Kourend Diary) plus Brimstone keys; top choice for 10th/50th/100th milestone tasks."
+			},
+			"sources": [
+				"https://oldschool.runescape.wiki/w/Slayer_reward_point"
+			]
+		},
+		{
+			"key": "profit",
+			"name": "Profit / Bossing",
+			"tasks": [
+				{
+					"task": "Hydras",
+					"rating": "best",
+					"note": "Alchemical Hydra: top Slayer GP/h (~3M+/h).",
+					"masters": [
+						"Konar",
+						"Mortimer"
+					]
+				},
+				{
+					"task": "Araxytes",
+					"rating": "best",
+					"note": "Araxxor: Noxious halberd pieces and Araxyte fang."
+				},
+				{
+					"task": "Blue dragons",
+					"rating": "best",
+					"note": "Vorkath: consistent ~3M+/h GP."
+				},
+				{
+					"task": "Black demons",
+					"rating": "best",
+					"note": "Demonic gorillas: Zenyte shards."
+				},
+				{
+					"task": "Greater demons",
+					"rating": "best",
+					"note": "Tormented Demons (Synapses / Burning claws) or Kril Tsutsaroth."
+				},
+				{
+					"task": "Hellhounds",
+					"rating": "best",
+					"note": "Cerberus: Primordial/Pegasian/Eternal crystals."
+				},
+				{
+					"task": "Revenants",
+					"rating": "best",
+					"note": "Revenant Caves: high GP/h + Wildy weapons (Wilderness risk).",
+					"masters": [
+						"Krystilia"
+					]
+				},
+				{
+					"task": "Bears",
+					"rating": "best",
+					"note": "Callisto / Artio: Voidwaker hilt & drops.",
+					"masters": [
+						"Krystilia"
+					]
+				},
+				{
+					"task": "Spiders",
+					"rating": "best",
+					"note": "Venenatis / Spindel: Voidwaker gem & drops.",
+					"masters": [
+						"Krystilia"
+					]
+				},
+				{
+					"task": "Skeletons",
+					"rating": "best",
+					"note": "Vetion / Calvarion: Voidwaker blade & drops.",
+					"masters": [
+						"Krystilia"
+					]
+				},
+				{
+					"task": "Aviansies",
+					"rating": "good",
+					"note": "Kreearra (Armadyl GWD): needs Watch the birdie unlock."
+				},
+				{
+					"task": "Abyssal demons",
+					"rating": "good",
+					"note": "Abyssal Sire or regular whips + superior heart chance."
+				},
+				{
+					"task": "Gargoyles",
+					"rating": "good",
+					"note": "High alchables or Grotesque Guardians."
+				},
+				{
+					"task": "Nechryael",
+					"rating": "good",
+					"note": "Catacombs Greater nechryael: strong alchs and seeds."
+				},
+				{
+					"task": "Dust devils",
+					"rating": "good",
+					"note": "Profitable barrage task with alchs and runes."
+				},
+				{
+					"task": "Cave kraken",
+					"rating": "good",
+					"note": "Kraken boss: very AFK profit."
+				},
+				{
+					"task": "Smoke devils",
+					"rating": "good",
+					"note": "Thermonuclear smoke devil or barrage for Occult necklaces."
+				},
+				{
+					"task": "Dagannoth",
+					"rating": "good",
+					"note": "Dagannoth Kings: Berserker/Archer/Seers rings."
+				},
+				{
+					"task": "Kalphite",
+					"rating": "good",
+					"note": "Kalphite Queen: decent alchs and head/pet."
+				},
+				{
+					"task": "Lizardmen",
+					"rating": "good",
+					"note": "Lizardman shamans: Dragon warhammer (needs Reptile got ripped)."
+				},
+				{
+					"task": "Vampyres",
+					"rating": "good",
+					"note": "Vyrewatch Sentinels: AFK Blood shards (needs Actual Vampyre Slayer)."
+				},
+				{
+					"task": "Basilisks",
+					"rating": "good",
+					"note": "Basilisk Knights: Basilisk jaw (needs Basilocked)."
+				},
+				{
+					"task": "Black dragons",
+					"rating": "ok",
+					"note": "Brutal black dragons (Catacombs) or King Black Dragon."
+				},
+				{
+					"task": "Skeletal wyverns",
+					"rating": "ok",
+					"note": "Steady alchs and Draconic visage chance."
+				},
+				{
+					"task": "Wyrms",
+					"rating": "ok",
+					"note": "Consistent bones and alchs."
+				},
+				{
+					"task": "Drakes",
+					"rating": "ok",
+					"note": "Drake tooth/claw and steady alchs."
+				},
+				{
+					"task": "Kurask",
+					"rating": "ok",
+					"note": "Steady herbs, seeds and alchs."
+				},
+				{
+					"task": "Frost dragons",
+					"rating": "ok",
+					"note": "High-value dragon bones and drops (87 Sailing)."
+				},
+				{
+					"task": "Bosses",
+					"rating": "ok",
+					"note": "Boss Slayer: pick profitable bosses (needs Like a boss)."
+				}
+			],
+			"masterNotes": {
+				"Konar": "Only master who assigns Hydras (Alchemical Hydra, 95 Slayer) plus Brimstone keys on every task.",
+				"Duradel": "Best weights for Araxxor, Vorkath, Tormented Demons, Demonic Gorillas, Cerberus and Sire.",
+				"Krystilia": "Best for Revenants, Wilderness bosses (Voidwaker pieces) and Larran keys."
+			},
+			"sources": [
+				"https://oldschool.runescape.wiki/w/Slayer_training#Task_summary"
 			]
 		}
 	]

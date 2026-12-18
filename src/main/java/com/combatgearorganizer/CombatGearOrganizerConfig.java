@@ -151,18 +151,18 @@ public interface CombatGearOrganizerConfig extends Config
 		return TrainingGoal.NONE;
 	}
 
-	@Range(max = 7)
+	@Range(min = 0, max = 7)
 	@ConfigItem(
 		keyName = "blockSlots",
 		name = "Block slots",
-		description = "How many tasks you can block: one per 50 quest points up to 300, plus one for the elite "
-			+ "Lumbridge & Draynor Diary.<br>Mortimer only has 2.",
+		description = "0 = automatic from your Quest Points (1 per 50 up to 6) and Elite Lumbridge &amp; Draynor Diary (+1).<br>"
+			+ "Set 1-7 to override for planning. Mortimer is always capped at 2.",
 		section = slayerSection,
 		position = 16
 	)
 	default int blockSlots()
 	{
-		return 6;
+		return 0;
 	}
 
 	@ConfigItem(

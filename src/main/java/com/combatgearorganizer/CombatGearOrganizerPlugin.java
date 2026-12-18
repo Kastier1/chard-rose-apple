@@ -274,8 +274,8 @@ public class CombatGearOrganizerPlugin extends Plugin
 		if (slayer.isStarted())
 		{
 			slayerHelper.onGameTick();
+			goalWatch.onGameTick();
 		}
-		goalWatch.onGameTick();
 	}
 
 	@Subscribe

@@ -1,13 +1,17 @@
 package com.combatgearorganizer.slayer.goals;
 
+import com.combatgearorganizer.slayer.SlayerMasters;
 import com.google.gson.Gson;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Dimension;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
+import net.runelite.client.ui.PluginPanel;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
@@ -22,6 +26,7 @@ public class GoalPanelTest
 	@BeforeClass
 	public static void load() throws Exception
 	{
+		System.setProperty("java.awt.headless", "true");
 		advisor = new GoalAdvisor(GoalData.load(new Gson()));
 	}
 
@@ -41,14 +46,30 @@ public class GoalPanelTest
 		SwingUtilities.invokeAndWait(() ->
 		{
 			GoalPanel p = new GoalPanel(advisor, g -> { });
-			p.update(new GoalPanel.State(TrainingGoal.ICE_BARRAGE, PlayerLevels.of(99, 126, 99, 99, 99, 99), 6, 5, 127,
+			PlayerLevels lvls = PlayerLevels.of(99, 126, 99, 99, 99, 99, false, 0, 420, 7, false,
+				Collections.emptySet(), Collections.emptySet());
+			p.update(new GoalPanel.State(TrainingGoal.ICE_BARRAGE, lvls, 0, SlayerMasters.DURADEL, 127,
 				"Metal dragons", null));
 			String all = text(p);
-			assertTrue(all, all.contains("Metal dragons: skip (30 points), or block it"));
-			assertTrue(all, all.contains("Duradel"));
+			assertTrue(all, all.contains("Metal dragons: skip (30 pts), or block"));
+			assertTrue(all, all.contains("7 block slots (auto) - 420 pts"));
 			assertTrue(all, all.contains("Block (100 points each)"));
-			assertTrue(all, all.contains("Smoke devils"));
+			assertTrue(all, all.contains("Krystilia"));
+			assertTrue(all, all.contains("Duradel"));
+			assertTrue(all, all.contains("Dust devils"));
 			assertFalse("no picker text while a goal is set", all.contains(GoalPanel.PICK_A_GOAL));
+		});
+	}
+
+	@Test
+	public void warnsWhenMagicIsBelow94ForBarrage() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			GoalPanel p = new GoalPanel(advisor, g -> { });
+			p.update(new GoalPanel.State(TrainingGoal.ICE_BARRAGE, PlayerLevels.of(75, 100, 1, 70, 82, 50), 0, 0, 0,
+				null, null));
+			assertTrue(text(p).contains("use Ice Burst until 94 Magic"));
 		});
 	}
 
@@ -58,7 +79,7 @@ public class GoalPanelTest
 		SwingUtilities.invokeAndWait(() ->
 		{
 			GoalPanel p = new GoalPanel(advisor, g -> { });
-			p.update(new GoalPanel.State(TrainingGoal.ICE_BARRAGE, PlayerLevels.UNKNOWN, 6, 0, 0, null, null));
+			p.update(new GoalPanel.State(TrainingGoal.ICE_BARRAGE, PlayerLevels.UNKNOWN, 0, 0, 0, null, null));
 			assertTrue(text(p).contains(GoalPanel.LOGGED_OUT));
 		});
 	}
@@ -70,29 +91,46 @@ public class GoalPanelTest
 		SwingUtilities.invokeAndWait(() ->
 		{
 			GoalPanel p = new GoalPanel(advisor, picked::set);
-			// Drawing the state doesn't count as the player picking
-			p.update(new GoalPanel.State(TrainingGoal.NONE, PlayerLevels.UNKNOWN, 6, 0, 0, null, null));
+			p.update(new GoalPanel.State(TrainingGoal.NONE, PlayerLevels.UNKNOWN, 0, 0, 0, null, null));
 			assertNull(picked.get());
-			find(p, javax.swing.JComboBox.class).get(0).setSelectedItem(TrainingGoal.ICE_BARRAGE);
+			find(p, javax.swing.JComboBox.class).get(0).setSelectedItem(TrainingGoal.SLAYER_XP);
 		});
-		assertEquals(TrainingGoal.ICE_BARRAGE, picked.get());
+		assertEquals(TrainingGoal.SLAYER_XP, picked.get());
 	}
 
 	@Test
-	public void everyMasterCanBeShown() throws Exception
+	public void everyGoalAndMasterRendersWithinSidebarWidthAndWrapsTooltips() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->
 		{
 			GoalPanel p = new GoalPanel(advisor, g -> { });
-			p.update(new GoalPanel.State(TrainingGoal.ICE_BARRAGE, PlayerLevels.of(70, 90, 1, 70, 94, 1), 6, 0, 0, null,
-				null));
-			@SuppressWarnings("unchecked")
-			javax.swing.JComboBox<String> masters = find(p, javax.swing.JComboBox.class).get(1);
-			for (int i = 0; i < masters.getItemCount(); i++)
+			for (TrainingGoal goal : TrainingGoal.values())
 			{
-				String name = masters.getItemAt(i).replaceFirst(" .*", "");
-				masters.setSelectedIndex(i);
-				assertEquals(name, masters.getSelectedItem().toString().replaceFirst(" .*", ""));
+				if (goal == TrainingGoal.NONE)
+				{
+					continue;
+				}
+				p.update(new GoalPanel.State(goal, PlayerLevels.of(99, 126, 99, 99, 99, 99), 7,
+					SlayerMasters.DURADEL, 127, "Metal dragons", null));
+				p.setSize(new Dimension(PluginPanel.PANEL_WIDTH - 20, 2000));
+				p.doLayout();
+				@SuppressWarnings("unchecked")
+				javax.swing.JComboBox<String> masters = find(p, javax.swing.JComboBox.class).get(1);
+				for (int i = 0; i < masters.getItemCount(); i++)
+				{
+					String name = masters.getItemAt(i).replaceFirst(" .*", "");
+					masters.setSelectedIndex(i);
+					assertEquals(name, masters.getSelectedItem().toString().replaceFirst(" .*", ""));
+					// Every non-null tooltip must be HTML-wrapped so it doesn't stretch across the monitor
+					for (JLabel label : find(p, JLabel.class))
+					{
+						String tip = label.getToolTipText();
+						if (tip != null)
+						{
+							assertTrue("unwrapped tooltip: " + tip, tip.startsWith("<html>"));
+						}
+					}
+				}
 			}
 		});
 	}

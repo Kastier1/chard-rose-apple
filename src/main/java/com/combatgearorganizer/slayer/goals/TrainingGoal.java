@@ -5,15 +5,17 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * What the player wants out of their slayer tasks. Each goal rates every task (see slayer_goals.json), and
- * {@link GoalAdvisor} turns that into a master to use, tasks to block and tasks to skip. Issue #35's goals (points,
- * XP, profit, target tasks) are meant to be added here as more ratings over the same master data.
+ * {@link GoalAdvisor} turns that into a master to use, tasks to block and tasks to skip.
  */
 @Getter
 @RequiredArgsConstructor
 public enum TrainingGoal
 {
 	NONE("none", "None"),
-	ICE_BARRAGE("iceBarrage", "Magic: Ice Barrage");
+	ICE_BARRAGE("iceBarrage", "Magic: Burst / Barrage"),
+	SLAYER_XP("slayerXp", "Fast Slayer XP"),
+	SLAYER_POINTS("slayerPoints", "Slayer Points"),
+	PROFIT("profit", "Profit / Bossing");
 
 	private final String key;
 	private final String label;

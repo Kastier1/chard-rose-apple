@@ -37,12 +37,16 @@ public class GoalData
 		private int blockCost;
 		/** Points to cancel ("skip") a task. */
 		private int skipCost;
-		/** Most blocks this master allows (Mortimer 2, others 6 plus the quest cape diary slot). */
+		/** Most blocks this master allows (Mortimer 2, others 7 with 300 QP + Elite Lumbridge Diary). */
 		private int blockSlots;
-		/** Tasks offered to choose from at once; 1 except Mortimer. */
+		/** Tasks offered to choose from at once; 1 except Mortimer (2, or 3 after 50 Mortimer tasks). */
 		private int choices = 1;
 		/** Levels the master needs: "combat", "slayer". */
 		private Map<String, Integer> requires = Collections.emptyMap();
+		/** RuneLite Quest enum names that must be finished to use this master. */
+		private List<String> questsFinished = Collections.emptyList();
+		/** RuneLite Quest enum names that must be started to use this master. */
+		private List<String> questsStarted = Collections.emptyList();
 		private List<Task> tasks = Collections.emptyList();
 	}
 
@@ -62,8 +66,12 @@ public class GoalData
 		private int firemaking;
 		/** The Slayer reward unlock the task needs ("Watch the birdie"), or null. */
 		private String unlock;
-		/** Quests and other requirements, as the wiki words them; not checked. */
+		/** Quests and other requirements, as the wiki words them. */
 		private String note;
+		private List<String> questsFinished = Collections.emptyList();
+		private List<String> questsStarted = Collections.emptyList();
+		/** Any one of these quests (finished for first, or started for Fairytale II) unlocks the task. */
+		private List<String> questsAny = Collections.emptyList();
 	}
 
 	@Data
@@ -132,6 +140,26 @@ public class GoalData
 			if (g.getKey().equals(goal.getKey()))
 			{
 				return g;
+			}
+		}
+		return null;
+	}
+
+	/** Finds a task's name by game taskId across all masters, or null when unknown. */
+	public String taskName(int taskId)
+	{
+		if (taskId <= 0)
+		{
+			return null;
+		}
+		for (Master m : masters)
+		{
+			for (Task t : m.getTasks())
+			{
+				if (t.getTaskId() == taskId)
+				{
+					return t.getTask();
+				}
 			}
 		}
 		return null;
