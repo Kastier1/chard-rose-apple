@@ -74,9 +74,9 @@ import net.runelite.client.util.Text;
 @Slf4j
 @PluginDescriptor(
 	name = "Combat Gear Organizer",
-	description = "Lays out your combat gear bank tag, and shows where to do your slayer task",
+	description = "Lays out your combat gear bank tag, and helps with slayer tasks, routes, gear DPS and training goals",
 	tags = {"bank", "tag", "layout", "gear", "combat", "organize", "sort", "slayer", "task", "shortest path", "drops",
-		"collection log", "dps"}
+		"collection log", "dps", "goals", "barrage", "points", "block list", "mazchna", "turael"}
 )
 @PluginDependency(BankTagsPlugin.class)
 @PluginDependency(SlayerPlugin.class)

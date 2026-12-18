@@ -27,5 +27,6 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ---
 
 This licence covers the code. It does not cover
-src/main/resources/com/combatgearorganizer/slayer/slayer_locations.json, which
-is derived from the OSRS Wiki and stays under CC BY-NC-SA 3.0. See NOTICE.md.
+src/main/resources/com/combatgearorganizer/slayer/slayer_locations.json or
+src/main/resources/com/combatgearorganizer/slayer/slayer_goals.json, which
+are derived from the OSRS Wiki and stay under CC BY-NC-SA 3.0. See NOTICE.md.
