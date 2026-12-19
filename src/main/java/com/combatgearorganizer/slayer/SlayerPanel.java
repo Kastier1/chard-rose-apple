@@ -529,9 +529,32 @@ public class SlayerPanel extends JPanel
 			content.add(sp);
 		}
 
-		// "Nearest" leaves out boss lairs, places the player can't get into while another will do, and the wiki-spawn
-		// places while a guide place will do
+		// "Nearest" leaves out boss lairs, caged spots, locked places while another will do, and wiki-spawn places
+		// while a guide place will do. When there's a choice of spots, also offer "Go to recommended".
 		List<LocationOption> routable = LocationPicker.nearestTargets(locations);
+		LocationOption recommended = routable.size() > 1 ? LocationPicker.recommendedTarget(locations) : null;
+		if (recommended != null)
+		{
+			JPanel recWrap = new JPanel(new BorderLayout());
+			recWrap.setBackground(ColorScheme.DARK_GRAY_COLOR);
+			JButton recBtn = new JButton("Go to recommended");
+			recBtn.setToolTipText(wrappedTooltip("Path to the best spot you can access: " + recommended.getLabel() + "."));
+			recBtn.addActionListener(e ->
+			{
+				if (!previewing)
+				{
+					memory.setLastPlace(variantTaskKey, recommended.getKey());
+					onMemoryChanged.accept(memory);
+					redraw();
+				}
+				onGo.accept(recommended);
+			});
+			recWrap.add(recBtn, BorderLayout.CENTER);
+			recWrap.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+			recWrap.setAlignmentX(LEFT_ALIGNMENT);
+			content.add(recWrap);
+			content.add(Box.createVerticalStrut(4));
+		}
 
 		JPanel actions = new JPanel(new BorderLayout());
 		actions.setBackground(ColorScheme.DARK_GRAY_COLOR);

@@ -149,6 +149,54 @@ public final class LocationPicker
 		return guide.isEmpty() ? pool : guide;
 	}
 
+	/**
+	 * The best single spot for "Go to recommended", or null when no routable non-lair spot is shown.
+	 * Picks from {@link #nearestTargets(List)}: first an explicitly recommended spot; otherwise prefers multi-combat
+	 * and cannonable spots, breaking ties by list order.
+	 */
+	public static LocationOption recommendedTarget(List<LocationOption> shown)
+	{
+		List<LocationOption> pool = nearestTargets(shown);
+		if (pool.isEmpty())
+		{
+			return null;
+		}
+		for (LocationOption l : pool)
+		{
+			if (l.isRecommended())
+			{
+				return l;
+			}
+		}
+		LocationOption best = pool.get(0);
+		int bestScore = recommendedScore(best);
+		for (int i = 1; i < pool.size(); i++)
+		{
+			LocationOption l = pool.get(i);
+			int score = recommendedScore(l);
+			if (score > bestScore)
+			{
+				bestScore = score;
+				best = l;
+			}
+		}
+		return best;
+	}
+
+	private static int recommendedScore(LocationOption l)
+	{
+		int score = 0;
+		if ("yes".equalsIgnoreCase(l.getCannon()))
+		{
+			score += 2;
+		}
+		if ("multi".equalsIgnoreCase(l.getCombat()))
+		{
+			score += 1;
+		}
+		return score;
+	}
+
 	/** Whether Go to nearest only has places the player may not be able to get into yet (see {@link #nearestTargets}). */
 	public static boolean nearestIsGated(List<LocationOption> targets)
 	{

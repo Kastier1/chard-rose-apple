@@ -3,6 +3,7 @@ package com.combatgearorganizer.slayer;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import com.combatgearorganizer.slayer.SlayerLocationData.LocationEntry;
 import com.combatgearorganizer.slayer.SlayerLocationData.Requirements;
@@ -155,6 +156,23 @@ public class LocationPickerTest
 		return new LocationOption(key, key, false, false, false, null, null, null,
 			routable ? Collections.singletonList(P1) : Collections.emptyList(),
 			accessible ? Collections.emptyList() : Collections.singletonList("Priest in Peril"), fromWiki, lair);
+	}
+
+	@Test
+	public void recommendedTargetPrefersExplicitThenMultiCannon()
+	{
+		LocationOption singleCannon = new LocationOption("al_kharid_mine", "Al Kharid Mine", false, false, false,
+			"single", "yes", null, Collections.singletonList(P1), Collections.emptyList(), false, false, false);
+		LocationOption multiCannon = new LocationOption("avium_savannah", "Avium Savannah", false, false, false,
+			"multi", "yes", null, Collections.singletonList(P2), Collections.emptyList(), false, false, false);
+		LocationOption explicitRec = new LocationOption("catacombs", "Catacombs", true, false, false,
+			"multi", "no", null, Collections.singletonList(P1), Collections.emptyList(), false, false, false);
+
+		// Explicit recommended wins when open
+		assertEquals(explicitRec, LocationPicker.recommendedTarget(Arrays.asList(singleCannon, multiCannon, explicitRec)));
+		// Without an explicit recommended (e.g. hidden in Wilderness), multi + cannon beats single + cannon
+		assertEquals(multiCannon, LocationPicker.recommendedTarget(Arrays.asList(singleCannon, multiCannon)));
+		assertNull(LocationPicker.recommendedTarget(Collections.emptyList()));
 	}
 
 	@Test
