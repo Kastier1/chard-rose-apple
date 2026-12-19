@@ -99,9 +99,9 @@ public class SlayerPanel extends JPanel
 	static final int MONSTER_LINE_GAP = 1;
 	/** Room the crown or star after a monster's name takes: the icon and its gap. */
 	private static final int NAME_ICON_ROOM = 13;
-	/** The task's Go to nearest button's tooltip: it never picks a boss lair or a place the player can't get into. */
+	/** The task's Go to nearest button's tooltip: it never picks a boss lair, caged spot, or locked place while another will do. */
 	static final String NEAREST_TIP = "Path to whichever of the places below is quickest to reach. Leaves out boss "
-		+ "lairs, and places you can't get into yet while another will do.";
+		+ "lairs, caged Ranged/Magic-only spots, and places you can't get into yet while another will do.";
 	/** Under Go to nearest when every place it can pick needs something the player lacks or the client hasn't sent. */
 	static final String NEAREST_GATED = "Every place it can pick needs something you may not have yet.";
 	/** Under a greyed-out Go to nearest when no place it may pick has a map point. */
@@ -488,6 +488,11 @@ public class SlayerPanel extends JPanel
 				hint.setToolTipText(wrappedTooltip(goalHint.getTooltip()));
 			}
 			content.add(hint);
+			if ((goalHint.getKind() == GoalAdvisor.Verdict.Kind.DO || goalHint.getKind() == GoalAdvisor.Verdict.Kind.FINE)
+				&& goalHint.getTooltip() != null && !goalHint.getTooltip().isEmpty())
+			{
+				content.add(wrapped(goalHint.getTooltip(), ColorScheme.LIGHT_GRAY_COLOR));
+			}
 		}
 		content.add(Box.createVerticalStrut(8));
 		fillRoute();
@@ -1730,6 +1735,11 @@ public class SlayerPanel extends JPanel
 			// Go is greyed out: say why on the card, not only in the button's tooltip (shown in compact too)
 			// Light grey like other information: the darker grey is the greyed-out button's and read as decoration
 			text.add(wrapped(NO_MAP_POINT, ColorScheme.LIGHT_GRAY_COLOR, FontManager.getRunescapeSmallFont(), CARD_TEXT_WIDTH));
+		}
+		if (location.isRangedMagicOnly())
+		{
+			text.add(wrapped("Ranged / Magic only (caged)", MISSING_TEXT_COLOR, FontManager.getRunescapeSmallFont(),
+				CARD_TEXT_WIDTH));
 		}
 		if (!compact && location.getNote() != null)
 		{

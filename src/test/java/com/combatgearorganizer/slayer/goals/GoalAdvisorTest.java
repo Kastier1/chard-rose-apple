@@ -331,13 +331,19 @@ public class GoalAdvisorTest
 		assertFalse(konar50.isWarning());
 		assertTrue(konar50.getText(), konar50.getText().contains("+300 pts"));
 
-		// Filler task shows counts to #10 and #50
+		// Filler task shows actual upcoming milestone numbers (and deduplicates when next 10th is also 50th)
 		PlayerLevels streak44 = PlayerLevels.of(99, 126, 99, 99, 99, 99, false, 0, 500, 7, 44, 0, false,
 			Collections.emptySet(), Collections.emptySet());
-		GoalAdvisor.BoostingCallout filler = advisor.boostingCallout(streak44, 0);
-		assertFalse(filler.isMilestone());
-		assertTrue(filler.getText(), filler.getText().contains("5 to #10, 5 to #50"));
-		assertTrue(filler.getText(), filler.getText().contains("Mazchna"));
+		GoalAdvisor.BoostingCallout filler44 = advisor.boostingCallout(streak44, 0);
+		assertFalse(filler44.isMilestone());
+		assertTrue(filler44.getText(), filler44.getText().contains("5 to #50"));
+		assertFalse(filler44.getText(), filler44.getText().contains("#10"));
+		assertTrue(filler44.getText(), filler44.getText().contains("Mazchna"));
+
+		PlayerLevels streak103 = PlayerLevels.of(99, 126, 99, 99, 99, 99, false, 0, 500, 7, 103, 0, false,
+			Collections.emptySet(), Collections.emptySet());
+		GoalAdvisor.BoostingCallout filler103 = advisor.boostingCallout(streak103, 0);
+		assertTrue(filler103.getText(), filler103.getText().contains("6 to #110, 46 to #150"));
 
 		// Low combat player (60 combat, can't use Konar/Chaeldar) falls back to Vannaka (8 * 15 = 120 pts)
 		PlayerLevels lowCombat49 = PlayerLevels.of(40, 60, 1, 40, 67, 50, false, 0, 100, 3, 49, 0, true,

@@ -74,11 +74,12 @@ public final class LocationPicker
 			options.add(toOption(l, recommended, includeWilderness ? OnlyWilderness.BOTH : OnlyWilderness.NO, checker));
 		}
 
-		// Places the player can get into first, the recommended one at the top of those; otherwise keep the data's
-		// order (stable sort). A recommended place behind a quest the player hasn't done goes below the open ones.
+		// Places the player can get into first, open melee-accessible spots above fenced/caged ones, and the
+		// recommended one at the top of those; otherwise keep the data's order (stable sort).
 		// Boss lairs go last of all: they're for going after that boss.
 		options.sort(Comparator.comparing(LocationOption::isBossLair)
 			.thenComparing(o -> !o.isAccessible())
+			.thenComparing(LocationOption::isRangedMagicOnly)
 			.thenComparing(o -> !o.isRecommended()));
 		return options;
 	}
@@ -123,14 +124,14 @@ public final class LocationPicker
 			targets,
 			missing,
 			l.isFromWiki(),
-			l.isBossLair());
+			l.isBossLair(),
+			l.isRangedMagicOnly());
 	}
 
 	/**
-	 * The places "Go to nearest" chooses between: the routable ones the player can get into, from the slayer location
-	 * guide. Places made from one monster's wiki spawns (a quest area, a side room) are for going after that
-	 * monster, so they only count when no guide place can be reached. Boss lairs never count: fighting a boss is the
-	 * player's choice, made with the lair's own Go button.
+	 * The places "Go to nearest" chooses between: the routable ones the player can get into, preferring open
+	 * melee-accessible guide spots over fenced/caged Ranged-or-Magic-only enclosures and wiki spawn spots. Boss lairs
+	 * never count: fighting a boss is the player's choice, made with the lair's own Go button.
 	 *
 	 * When every routable place needs something the player lacks (or the client hasn't told us yet), it picks from
 	 * those instead, like each card's Go: a missing requirement never greys Go out ({@link #nearestIsGated} says so).
@@ -142,6 +143,8 @@ public final class LocationPicker
 			.collect(Collectors.toList());
 		List<LocationOption> open = routable.stream().filter(LocationOption::isAccessible).collect(Collectors.toList());
 		List<LocationOption> pool = open.isEmpty() ? routable : open;
+		List<LocationOption> meleeSafe = pool.stream().filter(l -> !l.isRangedMagicOnly()).collect(Collectors.toList());
+		pool = meleeSafe.isEmpty() ? pool : meleeSafe;
 		List<LocationOption> guide = pool.stream().filter(l -> !l.isFromWiki()).collect(Collectors.toList());
 		return guide.isEmpty() ? pool : guide;
 	}

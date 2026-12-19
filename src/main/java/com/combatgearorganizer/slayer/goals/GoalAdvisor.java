@@ -733,12 +733,16 @@ public final class GoalAdvisor
 				loopsTip, true, false);
 		}
 
-		int fillersToTen = 9 - (streak % 10);
-		int fillersToFifty = 49 - (streak % 50);
+		int nextTen = ((streak / 10) + 1) * 10;
+		int nextFifty = ((streak / 50) + 1) * 50;
+		int fillersToTen = nextTen - streak - 1;
+		int fillersToFifty = nextFifty - streak - 1;
+		String countdown = nextTen == nextFifty
+			? fillersToFifty + " to #" + nextFifty
+			: fillersToTen + " to #" + nextTen + ", " + fillersToFifty + " to #" + nextFifty;
 		String fillerTarget = mazchnaUsable ? "Mazchna (6 pts) or Turael/Aya" : "Turael/Aya";
 		return new BoostingCallout(
-			"Streak " + streak + " (" + fillersToTen + " to #10, " + fillersToFifty + " to #50): boost at "
-				+ fillerTarget + ".",
+			"Streak " + streak + " (" + countdown + "): boost at " + fillerTarget + ".",
 			loopsTip, false, false);
 	}
 

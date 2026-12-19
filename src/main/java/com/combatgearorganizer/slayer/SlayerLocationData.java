@@ -187,6 +187,9 @@ public class SlayerLocationData
 		 */
 		private String noMonsterWhy;
 
+		/** True for a caged/fenced enclosure where standard melee cannot reach the monsters. */
+		private boolean rangedMagicOnly;
+
 		public boolean isFromWiki()
 		{
 			return SOURCE_WIKI.equals(source);

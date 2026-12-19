@@ -158,6 +158,18 @@ public class LocationPickerTest
 	}
 
 	@Test
+	public void nearestSkipsCagedRangedMagicOnlySpotsWhenOpenSpotsExist()
+	{
+		LocationOption mine = option("al_kharid_mine", true, true, false);
+		LocationOption zoo = new LocationOption("ardougne_zoo", "Ardougne Zoo", false, false, false, "single", "yes",
+			"Behind a zoo fence", Collections.singletonList(P1), Collections.emptyList(), false, false, true);
+
+		assertEquals(Collections.singletonList(mine), LocationPicker.nearestTargets(Arrays.asList(zoo, mine)));
+		// Falls back to caged spot only when no open melee-accessible spot exists
+		assertEquals(Collections.singletonList(zoo), LocationPicker.nearestTargets(Collections.singletonList(zoo)));
+	}
+
+	@Test
 	public void nearestNeverPicksABossLair()
 	{
 		LocationOption guide = option("guide", true, true, false);

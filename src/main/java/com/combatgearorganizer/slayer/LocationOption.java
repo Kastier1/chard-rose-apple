@@ -1,12 +1,14 @@
 package com.combatgearorganizer.slayer;
 
 import java.util.List;
+import lombok.AllArgsConstructor;
 import lombok.Value;
 
 /**
  * One place the player can do their current task, ready to show in the panel.
  */
 @Value
+@AllArgsConstructor
 public class LocationOption
 {
 	String key;
@@ -27,6 +29,16 @@ public class LocationOption
 	boolean fromWiki;
 	/** True for a boss's lair. "Go to nearest" never picks one. */
 	boolean bossLair;
+	/** True for a caged/fenced spot where standard melee cannot reach the monsters. */
+	boolean rangedMagicOnly;
+
+	public LocationOption(String key, String label, boolean recommended, boolean wilderness, boolean touchesWilderness,
+		String combat, String cannon, String note, List<int[]> targets, List<String> missingRequirements,
+		boolean fromWiki, boolean bossLair)
+	{
+		this(key, label, recommended, wilderness, touchesWilderness, combat, cannon, note, targets, missingRequirements,
+			fromWiki, bossLair, false);
+	}
 
 	public boolean isRoutable()
 	{

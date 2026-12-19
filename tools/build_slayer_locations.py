@@ -1620,6 +1620,10 @@ NO_MONSTER_WHY = "noMonsterWhy"
 # The Dark Altar points are split by side of the altar (about 1712,3883): west towards the CIS fairy ring (about
 # 1639,3868), south towards the Blood Altar (about 1716,3827), east towards the Soul Altar (about 1815,3856).
 SPOT_PLACES = {
+    ("Scorpions", "stonecutter_outpost_temple_east_of_colossal_wyrm_remains"): (
+        "Scorpion", "South-west of Stonecutter Outpost", None,
+        "OSRS Wiki Slayer_reward_point#Mazchna_boosting & Scorpion page: multi-combat cannonable scorpions in "
+        "Avium Savannah, south-west of Stonecutter Outpost"),
     ("Bats", "west_of_dark_altar_path_towards_fairy_ring"): (
         "Giant bat", "Dark Altar", [[1612, 3849, 0], [1633, 3842, 0], [1633, 3879, 0], [1662, 3870, 0],
                                     [1673, 3861, 0]],
@@ -1836,6 +1840,43 @@ PLACE_OVERRIDES = {
     },
     # The wiki's name for the cluster (SPOT_PLACES): it is south-east of the Bone Yard, not south-west
     ("Green dragons", "south_west_of_the_bone_yard"): {"label": "East of the Bone Yard Hunter area"},
+    ("Scorpions", "stonecutter_outpost_temple_east_of_colossal_wyrm_remains"): {
+        "label": "Avium Savannah (SW of Stonecutter Outpost)",
+        "note": "Multi-combat cannon spot (Quetzal whistle to Colossal Wyrm Remains, or fairy ring AJP).",
+    },
+    # Caged / fenced enclosures where standard melee cannot reach the monsters (skipped by Go to nearest)
+    ("Bears", "ardougne_zoo"): {
+        "rangedMagicOnly": True,
+        "note": "Behind a zoo fence: Ranged, Magic, or halberd only (no standard melee).",
+    },
+    ("Birds", "wiki_ardougne_zoo"): {
+        "rangedMagicOnly": True,
+        "note": "Behind a zoo fence: Ranged, Magic, or halberd only (no standard melee).",
+    },
+    ("Hill giants", "ardougne_zoo"): {
+        "rangedMagicOnly": True,
+        "note": "Behind a zoo fence: Ranged, Magic, or halberd only (no standard melee).",
+    },
+    ("Lesser demons", "cage_on_the_top_floor_of_kourend_castle"): {
+        "rangedMagicOnly": True,
+        "note": "Inside a cage: Ranged or Magic only (no melee).",
+    },
+    ("Lesser demons", "cage_on_the_top_floor_of_wizards_tower"): {
+        "rangedMagicOnly": True,
+        "note": "Inside a cage: Ranged or Magic only (no melee).",
+    },
+    ("Monkeys", "ardougne_zoo"): {
+        "rangedMagicOnly": True,
+        "note": "Behind a zoo fence: Ranged, Magic, cannon, or halberd only (no standard melee).",
+    },
+    ("Scorpions", "ardougne_zoo"): {
+        "rangedMagicOnly": True,
+        "note": "Behind a zoo fence: Ranged, Magic, or halberd only (no standard melee).",
+    },
+    ("Wolves", "ardougne_zoo"): {
+        "rangedMagicOnly": True,
+        "note": "Behind a zoo fence: Ranged, Magic, or halberd only (no standard melee).",
+    },
 }
 # A monster that needs more than its place does, on the variant (the place's note says it too): (task, monster) ->
 # requirements
@@ -1879,8 +1920,6 @@ NO_MONSTER_PLACES = {
     ("Elves", "mourner_headquarters_downstairs"): "the Mourner page names the \"Mourner Tunnels\", not the "
                                                   "headquarters, and the guide row has no point",
     ("Elves", "tower_of_voices"): NONE_NAMED,
-    ("Scorpions", "stonecutter_outpost_temple_east_of_colossal_wyrm_remains"): (
-        "the Scorpion page's \"South-west of Stonecutter Outpost\" is another spot, and the guide row has no point"),
     ("Scorpions", "scorpion_pit_cave"): "the cave's scorpions are Scorpia's offspring, which are only listed at "
                                         "Scorpia's lair (AT_LAIR), and the guide row has no point",
     ("Skeletons", "wizards_tower"): NONE_NAMED,
@@ -1998,6 +2037,8 @@ def apply_place_overrides(task_name, places):
             pl["note"] = " ".join(n for n in (pl.get("note"), o["note"]) if n)
         if o.get("label"):
             pl["label"] = o["label"]
+        if o.get("rangedMagicOnly"):
+            pl["rangedMagicOnly"] = True
 
 
 def variant_fixes(task_name, variants):
@@ -2224,7 +2265,7 @@ def stale_overrides(tasks, wiki):
         req = o.get("requirements") or {}
         if "SLAYER" in req.get("skills", {}) and "SLAYER" not in req.get("boostable", []):
             problems.append(f"PLACE_OVERRIDES / {task} / {key}: a monster's Slayer level is boostable")
-        unknown = set(o) - {"requirements", "note", "label"}
+        unknown = set(o) - {"requirements", "note", "label", "rangedMagicOnly"}
         if unknown:
             problems.append(f"PLACE_OVERRIDES / {task} / {key}: unknown fields {sorted(unknown)}")
     if wiki:

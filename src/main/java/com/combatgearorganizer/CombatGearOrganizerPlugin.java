@@ -188,10 +188,10 @@ public class CombatGearOrganizerPlugin extends Plugin
 			() -> clientThread.invokeLater(() -> addWornGear(config.tagName())));
 		final GoalPanel goalPanel = goalWatch.start(this::showGoalVerdict);
 		organizerPanel = new OrganizerPanel(combatTabPanel, goalPanel);
-		final BufferedImage icon = ImageUtil.loadImageResource(SlayerHelper.class, "slayer_icon.png");
+		final BufferedImage icon = ImageUtil.loadImageResource(getClass(), "panel_icon.png");
 		navButton = NavigationButton.builder()
 			.tooltip("Combat Gear Organizer")
-			.icon(ImageUtil.resizeImage(icon, 18, 16))
+			.icon(ImageUtil.resizeImage(icon, 16, 16))
 			.priority(7)
 			.panel(organizerPanel)
 			.build();

@@ -2,7 +2,15 @@
 
 [![Build](https://github.com/Kastier1/chard-rose-apple/actions/workflows/build.yml/badge.svg)](https://github.com/Kastier1/chard-rose-apple/actions/workflows/build.yml)
 
-Organizes your combat gear bank tag, and shows where to do your slayer task.
+Organizes your combat gear bank tag, and shows where to do your slayer task (with routes, owned-gear DPS, drops, and training goals).
+
+## Screenshots
+
+![Combat tag organized by gear set alongside the Combat tab sidebar](docs/screenshots/combat-tab.jpg)
+
+| Slayer task panel | Goal: Slayer Points (Mazchna boosting) | Goal: Magic (Burst / Barrage) |
+| :---: | :---: | :---: |
+| ![Slayer task panel](docs/screenshots/slayer-tab.png) | ![Slayer Points goal panel](docs/screenshots/goal-points.png) | ![Magic Burst / Barrage goal panel](docs/screenshots/goal-magic.png) |
 
 A RuneLite plugin that automatically arranges your combat gear **bank tag tab** into a clean, predictable layout.
 
@@ -150,7 +158,7 @@ RuneLite's list (which is often the broken or uncharged one).
 
 ## Slayer task panel
 
-A side panel (the enchanted gem icon) shows your current task, kills left, and every place you can do it.
+A side panel shows your current task, kills left, and every place you can do it.
 
 - **Go** paths you to that place with the [Shortest Path](https://github.com/Skretzo/shortest-path) plugin.
   **Go to nearest** sends every place at once and Shortest Path picks the quickest to reach.

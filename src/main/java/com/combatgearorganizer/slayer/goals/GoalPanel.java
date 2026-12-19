@@ -355,9 +355,10 @@ public class GoalPanel extends JPanel
 				: (m.getId() == SlayerMasters.MORTIMER
 					? "no base points (only his task modifiers)"
 					: "0 base points (earn points on 10th/50th milestone tasks)");
+			boolean losingPoints = Math.round(p.getNetPoints()) < 0;
 			content.add(wrapped("Points: " + earn + ", " + m.getSkipCost() + " a skip, so " + signed(p.getNetPoints())
-				+ " for each task you do.", p.getNetPoints() < 0 ? SKIP_COLOR : ColorScheme.LIGHT_GRAY_COLOR));
-			if (p.getNetPoints() < 0 && m.getId() != SlayerMasters.MORTIMER)
+				+ " for each task you do.", losingPoints ? SKIP_COLOR : ColorScheme.LIGHT_GRAY_COLOR));
+			if (losingPoints && m.getId() != SlayerMasters.MORTIMER)
 			{
 				content.add(wrapped(m.getId() == SlayerMasters.KRYSTILIA ? TURAEL_WILDY_TIP : TURAEL_TIP, MUTED_COLOR));
 			}
