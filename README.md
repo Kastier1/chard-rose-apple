@@ -1,18 +1,20 @@
-# Combat Gear Organizer
+# Slayer Atlas
 
 [![Build](https://github.com/Kastier1/chard-rose-apple/actions/workflows/build.yml/badge.svg)](https://github.com/Kastier1/chard-rose-apple/actions/workflows/build.yml)
 
-Organizes your combat gear bank tag, and shows where to do your slayer task (with routes, owned-gear DPS, drops, and training goals).
+All-in-one RuneLite Slayer companion and combat gear bank tag organizer: task locations with Shortest Path routes (`Go to recommended` & `Go to nearest`), owned-gear DPS ranking, superiors, drops and collection log, training goals (Burst/Barrage, Fast XP, Mazchna/Turael point boosting with live streak milestones, Profit), and automatic Bank Tags layout.
 
 ## Screenshots
 
+| Slayer task (Mazchna do) | Slayer task (skip/block & drops) | Goal: Slayer Points | Goal: Magic (Burst / Barrage) |
+| :---: | :---: | :---: | :---: |
+| ![Slayer task Pyrefiends](docs/screenshots/slayer-tab.png) | ![Slayer task Wyrms](docs/screenshots/slayer-wyrms.png) | ![Slayer Points goal panel](docs/screenshots/goal-points.png) | ![Magic Burst / Barrage goal panel](docs/screenshots/goal-magic.png) |
+
 ![Combat tag organized by gear set alongside the Combat tab sidebar](docs/screenshots/combat-tab.jpg)
 
-| Slayer task panel | Goal: Slayer Points (Mazchna boosting) | Goal: Magic (Burst / Barrage) |
-| :---: | :---: | :---: |
-| ![Slayer task panel](docs/screenshots/slayer-tab.png) | ![Slayer Points goal panel](docs/screenshots/goal-points.png) | ![Magic Burst / Barrage goal panel](docs/screenshots/goal-magic.png) |
+## Combat gear bank tag organizer
 
-A RuneLite plugin that automatically arranges your combat gear **bank tag tab** into a clean, predictable layout.
+Automatically arranges your combat gear **bank tag tab** into a clean, predictable layout.
 
 It reads every item in your tag, works out what each item is for from its equipment bonuses, and writes a
 Bank Tags *layout* so the tab looks like this (default "Combat style" grouping):

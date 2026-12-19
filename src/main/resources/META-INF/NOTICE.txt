@@ -1,4 +1,4 @@
-Combat Gear Organizer - third-party notices
+Slayer Atlas - third-party notices
 
 slayer_locations.json (com/combatgearorganizer/slayer/) is adapted from
 slayer_areas.json in Slayer Sensei (https://github.com/rRexhepi/slayer-sensei).

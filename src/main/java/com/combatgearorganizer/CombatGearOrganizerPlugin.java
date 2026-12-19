@@ -73,10 +73,10 @@ import net.runelite.client.util.Text;
 
 @Slf4j
 @PluginDescriptor(
-	name = "Combat Gear Organizer",
-	description = "Lays out your combat gear bank tag, and helps with slayer tasks, routes, gear DPS and training goals",
-	tags = {"bank", "tag", "layout", "gear", "combat", "organize", "sort", "slayer", "task", "shortest path", "drops",
-		"collection log", "dps", "goals", "barrage", "points", "block list", "mazchna", "turael"}
+	name = "Slayer Atlas",
+	description = "Slayer task routes, owned-gear DPS, drops, training goals, and combat gear bank tag organizer",
+	tags = {"slayer", "atlas", "task", "shortest path", "routes", "drops", "collection log", "dps", "goals",
+		"barrage", "points", "block list", "mazchna", "turael", "bank", "tag", "layout", "gear", "combat", "organize"}
 )
 @PluginDependency(BankTagsPlugin.class)
 @PluginDependency(SlayerPlugin.class)
@@ -190,7 +190,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 		organizerPanel = new OrganizerPanel(combatTabPanel, goalPanel);
 		final BufferedImage icon = ImageUtil.loadImageResource(getClass(), "panel_icon.png");
 		navButton = NavigationButton.builder()
-			.tooltip("Combat Gear Organizer")
+			.tooltip("Slayer Atlas")
 			.icon(ImageUtil.resizeImage(icon, 16, 16))
 			.priority(7)
 			.panel(organizerPanel)
