@@ -112,6 +112,9 @@ public class SlayerPanel extends JPanel
 	static final String GOAL_HINT = "goalHint";
 	/** {@link java.awt.Component#getName()} of a place card's "Needs ..." line (missing requirements). */
 	static final String CARD_NEEDS = "cardNeeds";
+	/** Collapse "Found at" into a drawer when a monster has more than this many places or exceeds this many characters. */
+	static final int FOUND_AT_DRAWER_MIN_PLACES = 4;
+	static final int FOUND_AT_DRAWER_MAX_CHARS = 80;
 	/** Under a boss's Found at, since Go to nearest (right under the card) never goes to its lair. */
 	static final String BOSS_GO_HINT = "Go to nearest skips boss lairs: use Go on the lair's card below.";
 	/** Long tooltips wrap at this width instead of running across the screen. */
@@ -866,20 +869,31 @@ public class SlayerPanel extends JPanel
 
 		List<String> found = Variants.foundAt(selected, locations);
 		boolean placed = Variants.isAtAny(selected, locations);
-		List<String> where = new ArrayList<>();
-		for (String label : found)
+		String foundPlain = String.join(", ", found);
+		boolean useDrawer = placed && !selected.isBoss()
+			&& (found.size() >= FOUND_AT_DRAWER_MIN_PLACES || foundPlain.length() > FOUND_AT_DRAWER_MAX_CHARS);
+		if (useDrawer)
 		{
-			where.add(escape(label));
+			String summary = found.size() + " places (" + found.get(0) + "...)";
+			addDrawer(card, "Found at", foundPlain, preview(summary, PREVIEW_ROOM - "Found at".length()));
 		}
-		String foundAt = String.join(", ", where);
-		if (selected.isBoss() && placed)
+		else
 		{
-			// The task's Go to nearest sits right under this card but never picks a lair. Only when the lair's card is
-			// listed (a hidden Wilderness lair has none to press)
-			foundAt += "<br><i>" + BOSS_GO_HINT + "</i>";
+			List<String> where = new ArrayList<>();
+			for (String label : found)
+			{
+				where.add(escape(label));
+			}
+			String foundAt = String.join(", ", where);
+			if (selected.isBoss() && placed)
+			{
+				// The task's Go to nearest sits right under this card but never picks a lair. Only when the lair's card is
+				// listed (a hidden Wilderness lair has none to press)
+				foundAt += "<br><i>" + BOSS_GO_HINT + "</i>";
+			}
+			card.add(factRow("Found at", textChip(foundAt,
+				placed ? ColorScheme.LIGHT_GRAY_COLOR : ColorScheme.MEDIUM_GRAY_COLOR)));
 		}
-		card.add(factRow("Found at", textChip(foundAt,
-			placed ? ColorScheme.LIGHT_GRAY_COLOR : ColorScheme.MEDIUM_GRAY_COLOR)));
 	}
 
 	/**
@@ -1501,10 +1515,16 @@ public class SlayerPanel extends JPanel
 	 */
 	private void addDrawer(JPanel card, String title, String text)
 	{
+		addDrawer(card, title, text, null);
+	}
+
+	private void addDrawer(JPanel card, String title, String text, String closedPreview)
+	{
 		if (!notBlank(text))
 		{
 			return;
 		}
+		String previewText = closedPreview != null ? closedPreview : preview(text, PREVIEW_ROOM - title.length());
 		boolean open = memory.isOpen(title);
 
 		JPanel drawer = new JPanel(new BorderLayout());
@@ -1515,7 +1535,7 @@ public class SlayerPanel extends JPanel
 		// The RuneScape font has no arrow characters, so draw the arrow
 		JLabel arrow = new JLabel(open ? ARROW_OPEN : ARROW_CLOSED);
 		arrow.setBorder(new EmptyBorder(0, 0, 0, 4));
-		JLabel header = new JLabel("<html><b>" + escape(title) + "</b>" + (open ? "" : "  " + escape(preview(text, PREVIEW_ROOM - title.length()))) + "</html>");
+		JLabel header = new JLabel("<html><b>" + escape(title) + "</b>" + (open ? "" : "  " + escape(previewText)) + "</html>");
 		header.setFont(FontManager.getRunescapeSmallFont());
 		header.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
 
