@@ -353,6 +353,38 @@ public class GoalAdvisorTest
 	}
 
 	@Test
+	public void liveUnlocksAndPerMasterBlockListsAreApplied()
+	{
+		// 1. Live unlocks: Hot stuff adds TzHaar to Duradel, Stop the Wyvern removes Fossil Island wyverns,
+		// and turning I Wildy More Slayer OFF removes Krystilia's 4 extra barrage tasks.
+		Set<String> unlocks = new HashSet<>(java.util.Arrays.asList("Hot stuff", PlayerLevels.STOP_THE_WYVERN));
+		Map<Integer, Set<Integer>> blocks = new HashMap<>();
+		// Block Metal dragons (127, recommended) and Dust devils (49, a BEST barrage task!) at Duradel
+		blocks.put(SlayerMasters.DURADEL, new HashSet<>(java.util.Arrays.asList(127, 49)));
+
+		PlayerLevels live = PlayerLevels.of(99, 126, 99, 99, 99, 99, true, 0, 500, 7, 50, 0, false,
+			Collections.emptySet(), Collections.emptySet(), true, unlocks, blocks);
+
+		GoalAdvisor.MasterPlan duradel = advisor.plan(TrainingGoal.ICE_BARRAGE, SlayerMasters.DURADEL, live, 0);
+		assertTrue(duradel.isLiveBlocksKnown());
+		assertTrue("TzHaar unlocked via Hot stuff",
+			duradel.getDoTasks().stream().anyMatch(t -> t.getTask().equals("TzHaar")));
+		assertTrue("Fossil Island wyverns removed by Stop the Wyvern",
+			duradel.getSkips().stream().noneMatch(t -> t.getTask().equals("Fossil Island wyverns"))
+				&& duradel.getBlocks().stream().noneMatch(t -> t.getTask().equals("Fossil Island wyverns")));
+		assertEquals("Metal dragons matched in recommended blocks", 1, duradel.getMatchedBlocks());
+		assertEquals("Dust devils flagged to unblock", 1, duradel.getBlockedDoTasks().size());
+		assertEquals("Dust devils", duradel.getBlockedDoTasks().get(0).getTask());
+		assertTrue("Plan improves odds over current blocks", duradel.getDoChance() > duradel.getCurrentDoChance());
+
+		// Krystilia without "I Wildy More Slayer" toggled on moves Dust devils to leftOut with free toggle hint
+		GoalAdvisor.MasterPlan krystiliaOff = advisor.plan(TrainingGoal.ICE_BARRAGE, SlayerMasters.KRYSTILIA, live, 0);
+		assertTrue(krystiliaOff.getDoTasks().stream().noneMatch(t -> t.getTask().equals("Dust devils")));
+		assertTrue(krystiliaOff.getLeftOut().stream()
+			.anyMatch(l -> l.getTask().equals("Dust devils") && l.getWhy().contains("free")));
+	}
+
+	@Test
 	public void percentFormatting()
 	{
 		assertEquals("31%", GoalAdvisor.percent(0.314));

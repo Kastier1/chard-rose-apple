@@ -139,10 +139,12 @@ panel's **Goal** tab or the settings. The tab then shows:
 - **Current task** – whether to do, skip or block it, with your current Slayer points in the tooltip. The Slayer tab
   shows the same line under your task.
 
-Odds use each master's task weights from the wiki. Your real levels, quests, diaries, Slayer points and Mortimer task
-count (2 choices, or 3 after 50 tasks, drawn without replacement) are read automatically when logged in; tasks behind
-a reward unlock are left out because the plugin can't read unlocks yet. Konar's tasks only count for her places that
-suit the goal (each place is equally likely). Advice only: nothing is skipped or blocked for you.
+Odds use each master's task weights from the wiki. Your real levels, quests, diaries, Slayer points, streaks,
+reward unlocks (including *I Wildy More Slayer* and *Stop the Wyvern*), per-master block lists, and Mortimer task
+count (2 choices, or 3 after 50 tasks, drawn without replacement) are read automatically when logged in. Already-set
+blocks are marked `set`, and any good task for your goal that you currently have blocked is flagged under
+**Unblock for this goal**. Konar's tasks only count for her places that suit the goal (each place is equally likely).
+Advice only: nothing is skipped or blocked for you.
 
 ## How items are classified
 

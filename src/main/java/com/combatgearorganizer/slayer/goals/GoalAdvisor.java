@@ -30,6 +30,8 @@ public final class GoalAdvisor
 	static final int KONAR_ELITE_POINTS = 20;
 	/** Mortimer tasks needed to unlock his 3rd task choice. */
 	static final int MORTIMER_THREE_CHOICES_TASKS = 50;
+	/** SLAYER_TARGET id for Fossil Island wyverns (removed by "Stop the Wyvern"). */
+	static final int FOSSIL_ISLAND_WYVERNS_TASK_ID = 106;
 
 	public enum Rating
 	{
@@ -108,6 +110,16 @@ public final class GoalAdvisor
 		double idealChance;
 		/** Chance before any blocks, to show what blocking gains. */
 		double doChanceNoBlocks;
+		/** True when live unlocks and per-master block lists were read from the logged-in client. */
+		boolean liveBlocksKnown;
+		/** Currently blocked taskIds at this master (empty when logged out or none set). */
+		Set<Integer> currentBlockedIds;
+		/** How many of {@link #blocks} are already blocked at this master. */
+		int matchedBlocks;
+		/** Chance an assignment suits the goal with the player's current block list right now. */
+		double currentDoChance;
+		/** Good tasks for this goal that are currently blocked at this master and should be unblocked. */
+		List<TaskOdds> blockedDoTasks;
 		/** Tasks to block, highest skip weight first. */
 		List<TaskOdds> blocks;
 		/** Tasks to do, best rating first, then most likely. */
@@ -326,9 +338,16 @@ public final class GoalAdvisor
 		for (GoalData.Task t : m.getTasks())
 		{
 			Rating rating = Rating.of(ratingOf(g, m, t.getTask()));
-			if (t.getUnlock() != null)
+			if (t.getTaskId() == FOSSIL_ISLAND_WYVERNS_TASK_ID && levels.isStopTheWyvern())
 			{
-				leftOut.add(new LeftOut(t.getTask(), "Needs the " + t.getUnlock() + " unlock", rating, true));
+				continue;
+			}
+			if (t.getUnlock() != null && !levels.hasUnlock(t.getUnlock()))
+			{
+				String unlockWhy = PlayerLevels.WILDY_MORE_SLAYER.equals(t.getUnlock())
+					? "Toggle \"I Wildy More Slayer\" ON (free)"
+					: "Needs the " + t.getUnlock() + " unlock";
+				leftOut.add(new LeftOut(t.getTask(), unlockWhy, rating, true));
 				continue;
 			}
 			// Krystilia ignores combat level (wiki "Slayer master")
@@ -399,6 +418,40 @@ public final class GoalAdvisor
 		double doChance = chanceOfGood(remainingPool, g, m, choices, false);
 		double idealChance = chanceOfGood(remainingPool, g, m, choices, true);
 		double noBlocks = chanceOfGood(pool, g, m, choices, false);
+
+		boolean liveBlocksKnown = levels.isUnlocksKnown();
+		Set<Integer> currentBlockedIds = liveBlocksKnown
+			? levels.blockedTasksFor(m.getId()) : Collections.emptySet();
+		int matchedBlocks = 0;
+		for (TaskOdds b : blocks)
+		{
+			if (b.getTaskId() > 0 && currentBlockedIds.contains(b.getTaskId()))
+			{
+				matchedBlocks++;
+			}
+		}
+		List<TaskOdds> blockedDoTasks = new ArrayList<>();
+		List<GoalData.Task> currentPool = new ArrayList<>();
+		for (GoalData.Task t : pool)
+		{
+			boolean isCurrentlyBlocked = liveBlocksKnown && t.getTaskId() > 0
+				&& currentBlockedIds.contains(t.getTaskId());
+			if (isCurrentlyBlocked)
+			{
+				TaskOdds o = odds(g, m, t, total);
+				if (o.getRating().isDo())
+				{
+					blockedDoTasks.add(o);
+				}
+			}
+			else
+			{
+				currentPool.add(t);
+			}
+		}
+		blockedDoTasks.sort(Comparator.comparing(TaskOdds::getRating).thenComparing(TaskOdds::getTask));
+		double currentDoChance = liveBlocksKnown ? chanceOfGood(currentPool, g, m, choices, false) : noBlocks;
+
 		double skipsPerTask = doChance <= 0 ? Double.POSITIVE_INFINITY : (1 - doChance) / doChance;
 		int basePoints = m.getId() == SlayerMasters.KONAR && levels.isKourendElite()
 			? KONAR_ELITE_POINTS : m.getPoints();
@@ -408,6 +461,8 @@ public final class GoalAdvisor
 			net = basePoints * data.getPointsStreakFactor() - m.getSkipCost() * skipsPerTask;
 		}
 		return new MasterPlan(m, whyNot == null, whyNot, basePoints, choices, doChance, idealChance, noBlocks,
+			liveBlocksKnown, currentBlockedIds, matchedBlocks, currentDoChance,
+			Collections.unmodifiableList(blockedDoTasks),
 			Collections.unmodifiableList(blocks), Collections.unmodifiableList(doTasks),
 			Collections.unmodifiableList(skips), Collections.unmodifiableList(leftOut), skipsPerTask, net,
 			g.getMasterNotes().get(m.getMaster()));

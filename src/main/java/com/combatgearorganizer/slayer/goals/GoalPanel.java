@@ -33,8 +33,8 @@ public class GoalPanel extends JPanel
 		+ "which tasks to block, which to do and which to skip.";
 	static final String LOGGED_OUT = "Log in to use your levels, quests, diaries and block slots. Until then maxed "
 		+ "stats and quests are assumed.";
-	static final String UNLOCKS_LEFT_OUT = "Tasks that need a Slayer reward unlock are left out: the panel cannot "
-		+ "read your unlocks yet.";
+	static final String UNLOCKS_LEFT_OUT = "Tasks that need a Slayer reward unlock are left out while logged out.";
+	static final String LIVE_DATA_NOTE = "Uses your live levels, quests, diaries, unlocks and block lists.";
 	static final String TURAEL_TIP = "Skips cost more points than the tasks earn. Swapping a task at Turael is free "
 		+ "but resets your task streak.";
 	static final String TURAEL_WILDY_TIP = "Skips cost more points than the tasks earn. Swapping a Krystilia task at "
@@ -186,8 +186,10 @@ public class GoalPanel extends JPanel
 			content.add(Box.createVerticalStrut(4));
 			drawPlan(shown);
 			content.add(Box.createVerticalStrut(8));
-			content.add(wrapped(state.getLevels().isKnown() ? UNLOCKS_LEFT_OUT : LOGGED_OUT + " " + UNLOCKS_LEFT_OUT,
-				MUTED_COLOR));
+			String footer = state.getLevels().isUnlocksKnown()
+				? LIVE_DATA_NOTE
+				: (state.getLevels().isKnown() ? UNLOCKS_LEFT_OUT : LOGGED_OUT + " " + UNLOCKS_LEFT_OUT);
+			content.add(wrapped(footer, MUTED_COLOR));
 		}
 		finally
 		{
@@ -343,10 +345,28 @@ public class GoalPanel extends JPanel
 			content.add(wrapped(p.getNote(), ColorScheme.LIGHT_GRAY_COLOR));
 			content.add(Box.createVerticalStrut(4));
 		}
-		content.add(wrapped(GoalAdvisor.percent(p.getDoChance()) + " of tasks suit the goal after blocking ("
-			+ GoalAdvisor.percent(p.getDoChanceNoBlocks()) + " before). About "
-			+ (Double.isInfinite(p.getSkipsPerTask()) ? "every task" : String.format(Locale.ROOT, "%.1f", p.getSkipsPerTask())
-			+ " skips") + " for each task you do.", ColorScheme.LIGHT_GRAY_COLOR));
+		String skipsText = Double.isInfinite(p.getSkipsPerTask()) ? "every task"
+			: String.format(Locale.ROOT, "%.1f", p.getSkipsPerTask()) + " skips";
+		String summary;
+		if (p.isLiveBlocksKnown() && !p.getBlocks().isEmpty()
+			&& p.getMatchedBlocks() == p.getBlocks().size() && p.getBlockedDoTasks().isEmpty())
+		{
+			summary = GoalAdvisor.percent(p.getDoChance()) + " of tasks suit the goal - all "
+				+ p.getBlocks().size() + " recommended blocks are set! About " + skipsText + " for each task you do.";
+		}
+		else if (p.isLiveBlocksKnown() && !p.getCurrentBlockedIds().isEmpty())
+		{
+			summary = GoalAdvisor.percent(p.getCurrentDoChance()) + " with your current blocks ("
+				+ GoalAdvisor.percent(p.getDoChance()) + " with the plan below). About " + skipsText
+				+ " for each task you do.";
+		}
+		else
+		{
+			summary = GoalAdvisor.percent(p.getDoChance()) + " of tasks suit the goal after blocking ("
+				+ GoalAdvisor.percent(p.getDoChanceNoBlocks()) + " before). About " + skipsText
+				+ " for each task you do.";
+		}
+		content.add(wrapped(summary, ColorScheme.LIGHT_GRAY_COLOR));
 		if (p.getNetPoints() != null)
 		{
 			String earn = p.getBasePoints() > 0
@@ -382,17 +402,36 @@ public class GoalPanel extends JPanel
 			content.add(pairRow(left, right, t.getRating() == GoalAdvisor.Rating.OK ? FINE_COLOR : DO_COLOR, tooltip));
 		}
 
+		if (!p.getBlockedDoTasks().isEmpty())
+		{
+			content.add(Box.createVerticalStrut(6));
+			content.add(section("Unblock for this goal"));
+			for (GoalAdvisor.TaskOdds t : p.getBlockedDoTasks())
+			{
+				String tooltip = tip("Currently blocked at " + m.getMaster() + ", but " + t.getTask()
+					+ " is a good task for " + state.getGoal().getLabel() + ". Unblock it to free a slot.");
+				content.add(pairRow(t.getTask(), "blocked", BLOCK_COLOR, tooltip));
+			}
+		}
+
 		content.add(Box.createVerticalStrut(6));
-		content.add(section("Block (" + m.getBlockCost() + " points each)"));
+		String blockHeader = p.isLiveBlocksKnown() && !p.getBlocks().isEmpty()
+			? "Block (" + m.getBlockCost() + " pts - " + p.getMatchedBlocks() + "/" + p.getBlocks().size() + " set)"
+			: "Block (" + m.getBlockCost() + " points each)";
+		content.add(section(blockHeader));
 		if (p.getBlocks().isEmpty())
 		{
 			content.add(wrapped("Nothing to block.", MUTED_COLOR));
 		}
 		for (GoalAdvisor.TaskOdds t : p.getBlocks())
 		{
-			String tooltip = tip("Weight " + t.getWeight() + ": " + GoalAdvisor.percent(t.getChance()) + " of "
+			boolean alreadySet = p.isLiveBlocksKnown() && t.getTaskId() > 0
+				&& p.getCurrentBlockedIds().contains(t.getTaskId());
+			String tooltip = tip((alreadySet ? "Already blocked at " + m.getMaster() + ". " : "")
+				+ "Weight " + t.getWeight() + ": " + GoalAdvisor.percent(t.getChance()) + " of "
 				+ m.getMaster() + "'s tasks before blocking.");
-			content.add(pairRow(t.getTask(), GoalAdvisor.percent(t.getChance()), BLOCK_COLOR, tooltip));
+			content.add(pairRow(t.getTask(), alreadySet ? "set" : GoalAdvisor.percent(t.getChance()),
+				alreadySet ? DO_COLOR : BLOCK_COLOR, tooltip));
 		}
 
 		content.add(Box.createVerticalStrut(6));

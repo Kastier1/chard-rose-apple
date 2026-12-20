@@ -1,10 +1,14 @@
 package com.combatgearorganizer.slayer.goals;
 
 import com.combatgearorganizer.CombatGearOrganizerConfig;
+import com.combatgearorganizer.slayer.SlayerMasters;
 import com.google.gson.Gson;
 import java.io.IOException;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import javax.inject.Inject;
@@ -31,6 +35,73 @@ public class GoalWatch
 {
 	/** Refresh CS2 Quest.getState checks at most once every 25 ticks (and right after login). */
 	private static final int QUEST_CHECK_INTERVAL = 25;
+
+	/** Slayer reward unlock name (matching slayer_goals.json) -> RuneLite VarbitID. */
+	private static final Map<String, Integer> UNLOCK_VARBITS = new LinkedHashMap<>();
+	/** SlayerMasters id -> per-master block slot VarbitIDs (each holds a SLAYER_TARGET taskId, or 0 when empty). */
+	private static final Map<Integer, int[]> BLOCK_VARBITS = new HashMap<>();
+
+	static
+	{
+		UNLOCK_VARBITS.put("Actual Vampyre Slayer", VarbitID.SLAYER_UNLOCK_VAMPYRES);
+		UNLOCK_VARBITS.put("Basilocked", VarbitID.SLAYER_UNLOCK_BASILISK);
+		UNLOCK_VARBITS.put("Hot stuff", VarbitID.SLAYER_UNLOCK_TZHAAR);
+		UNLOCK_VARBITS.put("Like a boss", VarbitID.SLAYER_UNLOCK_BOSSES);
+		UNLOCK_VARBITS.put("Lured In", VarbitID.SLAYER_UNLOCK_AQUANITES);
+		UNLOCK_VARBITS.put("Reptile got ripped", VarbitID.SLAYER_UNLOCK_LIZARDMEN);
+		UNLOCK_VARBITS.put("Seeing red", VarbitID.SLAYER_UNLOCK_REDDRAGONS);
+		UNLOCK_VARBITS.put("Warped Reality", VarbitID.SLAYER_UNLOCK_WARPED_CREATURES);
+		UNLOCK_VARBITS.put("Watch the birdie", VarbitID.SLAYER_UNLOCK_AVIANSIES);
+		UNLOCK_VARBITS.put("Wings Spread", VarbitID.SLAYER_UNLOCK_GRYPHONS);
+		UNLOCK_VARBITS.put(PlayerLevels.WILDY_MORE_SLAYER, VarbitID.SLAYER_UNLOCK_WILDY_EXTRATASKS);
+		UNLOCK_VARBITS.put(PlayerLevels.STOP_THE_WYVERN, VarbitID.SLAYER_UNLOCK_FOSSILWYVERNBLOCK);
+
+		int[] turaelBlocks = {
+			VarbitID.SLAYER_BLOCKED_TURAEL_1, VarbitID.SLAYER_BLOCKED_TURAEL_2, VarbitID.SLAYER_BLOCKED_TURAEL_3,
+			VarbitID.SLAYER_BLOCKED_TURAEL_4, VarbitID.SLAYER_BLOCKED_TURAEL_5, VarbitID.SLAYER_BLOCKED_TURAEL_6,
+			VarbitID.SLAYER_BLOCKED_TURAEL_DIARY,
+		};
+		BLOCK_VARBITS.put(SlayerMasters.TURAEL, turaelBlocks);
+		BLOCK_VARBITS.put(SlayerMasters.SPRIA, turaelBlocks);
+		BLOCK_VARBITS.put(SlayerMasters.MAZCHNA, new int[]{
+			VarbitID.SLAYER_BLOCKED_MAZCHNA_1, VarbitID.SLAYER_BLOCKED_MAZCHNA_2, VarbitID.SLAYER_BLOCKED_MAZCHNA_3,
+			VarbitID.SLAYER_BLOCKED_MAZCHNA_4, VarbitID.SLAYER_BLOCKED_MAZCHNA_5, VarbitID.SLAYER_BLOCKED_MAZCHNA_6,
+			VarbitID.SLAYER_BLOCKED_MAZCHNA_DIARY,
+		});
+		BLOCK_VARBITS.put(SlayerMasters.VANNAKA, new int[]{
+			VarbitID.SLAYER_BLOCKED_VANNAKA_1, VarbitID.SLAYER_BLOCKED_VANNAKA_2, VarbitID.SLAYER_BLOCKED_VANNAKA_3,
+			VarbitID.SLAYER_BLOCKED_VANNAKA_4, VarbitID.SLAYER_BLOCKED_VANNAKA_5, VarbitID.SLAYER_BLOCKED_VANNAKA_6,
+			VarbitID.SLAYER_BLOCKED_VANNAKA_DIARY,
+		});
+		BLOCK_VARBITS.put(SlayerMasters.CHAELDAR, new int[]{
+			VarbitID.SLAYER_BLOCKED_CHAELDAR_1, VarbitID.SLAYER_BLOCKED_CHAELDAR_2, VarbitID.SLAYER_BLOCKED_CHAELDAR_3,
+			VarbitID.SLAYER_BLOCKED_CHAELDAR_4, VarbitID.SLAYER_BLOCKED_CHAELDAR_5, VarbitID.SLAYER_BLOCKED_CHAELDAR_6,
+			VarbitID.SLAYER_BLOCKED_CHAELDAR_DIARY,
+		});
+		BLOCK_VARBITS.put(SlayerMasters.KONAR, new int[]{
+			VarbitID.SLAYER_BLOCKED_KONAR_1, VarbitID.SLAYER_BLOCKED_KONAR_2, VarbitID.SLAYER_BLOCKED_KONAR_3,
+			VarbitID.SLAYER_BLOCKED_KONAR_4, VarbitID.SLAYER_BLOCKED_KONAR_5, VarbitID.SLAYER_BLOCKED_KONAR_6,
+			VarbitID.SLAYER_BLOCKED_KONAR_DIARY,
+		});
+		BLOCK_VARBITS.put(SlayerMasters.NIEVE, new int[]{
+			VarbitID.SLAYER_BLOCKED_NIEVE_1, VarbitID.SLAYER_BLOCKED_NIEVE_2, VarbitID.SLAYER_BLOCKED_NIEVE_3,
+			VarbitID.SLAYER_BLOCKED_NIEVE_4, VarbitID.SLAYER_BLOCKED_NIEVE_5, VarbitID.SLAYER_BLOCKED_NIEVE_6,
+			VarbitID.SLAYER_BLOCKED_NIEVE_DIARY,
+		});
+		BLOCK_VARBITS.put(SlayerMasters.DURADEL, new int[]{
+			VarbitID.SLAYER_BLOCKED_DURADEL_1, VarbitID.SLAYER_BLOCKED_DURADEL_2, VarbitID.SLAYER_BLOCKED_DURADEL_3,
+			VarbitID.SLAYER_BLOCKED_DURADEL_4, VarbitID.SLAYER_BLOCKED_DURADEL_5, VarbitID.SLAYER_BLOCKED_DURADEL_6,
+			VarbitID.SLAYER_BLOCKED_DURADEL_DIARY,
+		});
+		BLOCK_VARBITS.put(SlayerMasters.KRYSTILIA, new int[]{
+			VarbitID.SLAYER_BLOCKED_KRYSTILIA_1, VarbitID.SLAYER_BLOCKED_KRYSTILIA_2, VarbitID.SLAYER_BLOCKED_KRYSTILIA_3,
+			VarbitID.SLAYER_BLOCKED_KRYSTILIA_4, VarbitID.SLAYER_BLOCKED_KRYSTILIA_5, VarbitID.SLAYER_BLOCKED_KRYSTILIA_6,
+			VarbitID.SLAYER_BLOCKED_KRYSTILIA_DIARY,
+		});
+		BLOCK_VARBITS.put(SlayerMasters.MORTIMER, new int[]{
+			VarbitID.SLAYER_BLOCKED_MORTIMER_1, VarbitID.SLAYER_BLOCKED_MORTIMER_2,
+		});
+	}
 
 	@Inject
 	private Client client;
@@ -193,6 +264,8 @@ public class GoalWatch
 		int wildernessStreak = client.getVarbitValue(VarbitID.SLAYER_WILDERNESS_TASKS_COMPLETED);
 		int mortimerTasks = client.getVarpValue(VarPlayerID.SLAYER_MORTIMER_TASKS_COMPLETED);
 		int autoSlots = PlayerLevels.blockSlotsFor(qp, lumbridgeElite);
+		Set<String> enabledUnlocks = readUnlocks();
+		Map<Integer, Set<Integer>> blockedByMaster = readBlockedTasks();
 
 		PlayerLevels levels = PlayerLevels.of(
 			client.getRealSkillLevel(Skill.SLAYER),
@@ -209,7 +282,10 @@ public class GoalWatch
 			wildernessStreak,
 			questsKnown,
 			finishedQuests,
-			startedQuests);
+			startedQuests,
+			true,
+			enabledUnlocks,
+			blockedByMaster);
 
 		if (client.getVarpValue(VarPlayerID.SLAYER_COUNT) <= 0)
 		{
@@ -292,6 +368,41 @@ public class GoalWatch
 			}
 		}
 		return Collections.unmodifiableSet(quests);
+	}
+
+	private Set<String> readUnlocks()
+	{
+		Set<String> enabled = new HashSet<>();
+		for (Map.Entry<String, Integer> e : UNLOCK_VARBITS.entrySet())
+		{
+			if (client.getVarbitValue(e.getValue()) == 1)
+			{
+				enabled.add(e.getKey());
+			}
+		}
+		return enabled;
+	}
+
+	private Map<Integer, Set<Integer>> readBlockedTasks()
+	{
+		Map<Integer, Set<Integer>> out = new HashMap<>();
+		for (Map.Entry<Integer, int[]> e : BLOCK_VARBITS.entrySet())
+		{
+			Set<Integer> ids = new HashSet<>();
+			for (int varbit : e.getValue())
+			{
+				int taskId = client.getVarbitValue(varbit);
+				if (taskId > 0)
+				{
+					ids.add(taskId);
+				}
+			}
+			if (!ids.isEmpty())
+			{
+				out.put(e.getKey(), ids);
+			}
+		}
+		return out;
 	}
 
 	/** Sailing by name, so the plugin still builds against a RuneLite without it. -1 when unknown. */

@@ -62,6 +62,38 @@ public class GoalPanelTest
 	}
 
 	@Test
+	public void showsLiveBlockProgressAndUnblockAlerts() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			GoalPanel p = new GoalPanel(advisor, g -> { });
+			java.util.Map<Integer, java.util.Set<Integer>> blocks = new java.util.HashMap<>();
+			blocks.put(SlayerMasters.DURADEL, new java.util.HashSet<>(java.util.Arrays.asList(127, 49)));
+			PlayerLevels live = PlayerLevels.of(99, 126, 99, 99, 99, 99, false, 0, 500, 6, 12, 0, false,
+				Collections.emptySet(), Collections.emptySet(), true,
+				Collections.singleton("Hot stuff"), blocks);
+			p.update(new GoalPanel.State(TrainingGoal.ICE_BARRAGE, live, 0, SlayerMasters.DURADEL, 127,
+				"Metal dragons", null));
+			// Switch master box to Duradel
+			@SuppressWarnings("unchecked")
+			javax.swing.JComboBox<String> masters = find(p, javax.swing.JComboBox.class).get(1);
+			for (int i = 0; i < masters.getItemCount(); i++)
+			{
+				if (masters.getItemAt(i).startsWith("Duradel"))
+				{
+					masters.setSelectedIndex(i);
+					break;
+				}
+			}
+			String all = text(p);
+			assertTrue(all, all.contains("Unblock for this goal"));
+			assertTrue(all, all.contains("Dust devils"));
+			assertTrue(all, all.contains("Block (100 pts - 1/6 set)"));
+			assertTrue(all, all.contains(GoalPanel.LIVE_DATA_NOTE));
+		});
+	}
+
+	@Test
 	public void showsLiveMilestoneCalloutForSlayerPoints() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->

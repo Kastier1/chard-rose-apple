@@ -1976,7 +1976,8 @@
 					"task": "Abyssal demons",
 					"taskId": 42,
 					"weight": 5,
-					"slayer": 85
+					"slayer": 85,
+					"unlock": "I Wildy More Slayer"
 				},
 				{
 					"task": "Ankou",
@@ -2043,7 +2044,8 @@
 					"note": "Partial completion of Desert Treasure I",
 					"questsStarted": [
 						"DESERT_TREASURE_I"
-					]
+					],
+					"unlock": "I Wildy More Slayer"
 				},
 				{
 					"task": "Earth warriors",
@@ -2094,7 +2096,8 @@
 					"task": "Jellies",
 					"taskId": 50,
 					"weight": 5,
-					"slayer": 52
+					"slayer": 52,
+					"unlock": "I Wildy More Slayer"
 				},
 				{
 					"task": "Lava dragons",
@@ -2125,7 +2128,8 @@
 					"task": "Nechryael",
 					"taskId": 52,
 					"weight": 5,
-					"slayer": 80
+					"slayer": 80,
+					"unlock": "I Wildy More Slayer"
 				},
 				{
 					"task": "Pirates",

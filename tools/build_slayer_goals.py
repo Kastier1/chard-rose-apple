@@ -136,6 +136,8 @@ masterReq = {
     'Mortimer': {'combat': 100, 'slayer': 70, 'questsStarted': ['FALLEN_FROM_GRACE']},
 }
 
+WILDY_EXTRA_TASKS = {'Abyssal demons', 'Dust devils', 'Jellies', 'Nechryael'}
+
 out = []
 for m, rows in raw.items():
     mid, pts, blk, skip, slots = meta[m]
@@ -144,6 +146,8 @@ for m, rows in raw.items():
         nm = find(n)
         e = {'task': nm, 'taskId': names.get(nm, 0), 'weight': w}
         e.update(req(r))
+        if m == 'Krystilia' and nm in WILDY_EXTRA_TASKS and 'unlock' not in e:
+            e['unlock'] = 'I Wildy More Slayer'
         tasks.append(e)
     tasks.sort(key=lambda e: e['task'])
     req_info = dict(masterReq[m])
