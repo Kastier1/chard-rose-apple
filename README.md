@@ -1,8 +1,8 @@
 # Slayer Atlas
 
-[![Build](https://github.com/Kastier1/chard-rose-apple/actions/workflows/build.yml/badge.svg)](https://github.com/Kastier1/chard-rose-apple/actions/workflows/build.yml)
+[![Build](https://github.com/Kastier1/chard-rose-apple/actions/workflows/build.yml/badge.svg)](https://github.com/Kastier1/chard-rose-apple/actions/workflows/build.yml) · [Changelog](CHANGELOG.md)
 
-All-in-one RuneLite Slayer companion and combat gear bank tag organizer: task locations with Shortest Path routes (`Go to recommended` & `Go to nearest`), owned-gear DPS ranking, superiors, drops and collection log, training goals (Burst/Barrage, Fast XP, Mazchna/Turael point boosting with live streak milestones, Profit), and automatic Bank Tags layout.
+All-in-one RuneLite Slayer companion and combat gear bank tag organizer: task locations with Shortest Path routes (`Go to recommended` & `Go to nearest`), live **Loadout** DPS & recommended gear grid, superiors, drops and collection log, training goals (Burst/Barrage, Fast XP, Mazchna/Turael point boosting, Money Making / Bossing, Hunt Specific Task), and automatic Bank Tags layout.
 
 ## Screenshots
 
