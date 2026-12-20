@@ -1,5 +1,6 @@
 package com.combatgearorganizer;
 
+import com.combatgearorganizer.slayer.LoadoutPanel;
 import com.combatgearorganizer.slayer.SlayerHelper;
 import com.combatgearorganizer.slayer.SlayerMasters;
 import com.combatgearorganizer.slayer.SlayerPanel;
@@ -144,9 +145,10 @@ public class CombatGearOrganizerPlugin extends Plugin
 	/** What the training goal last said about the current task. Swing thread. */
 	private GoalAdvisor.Verdict lastVerdict;
 
-	/** The one side panel: Slayer, Goal and Combat tab sections. Swing thread. */
+	/** The one side panel: Slayer, Goal and Loadout sections. Swing thread. */
 	private OrganizerPanel organizerPanel;
 	private volatile CombatTabPanel combatTabPanel;
+	private volatile LoadoutPanel loadoutPanel;
 	private NavigationButton navButton;
 	/** Read the Combat tab state again on the next tick, e.g. after a Bank Tags setting changed. */
 	private volatile boolean combatTabDirty = true;
@@ -186,8 +188,10 @@ public class CombatGearOrganizerPlugin extends Plugin
 			() -> clientThread.invokeLater(this::organizeFromPanel),
 			() -> clientThread.invokeLater(() -> undo(config.tagName())),
 			() -> clientThread.invokeLater(() -> addWornGear(config.tagName())));
+		loadoutPanel = new LoadoutPanel(slayerHelper.getIcons(), combatTabPanel);
+		slayerHelper.setLoadoutPanel(loadoutPanel);
 		final GoalPanel goalPanel = goalWatch.start(this::showGoalVerdict);
-		organizerPanel = new OrganizerPanel(combatTabPanel, goalPanel);
+		organizerPanel = new OrganizerPanel(loadoutPanel, goalPanel);
 		final BufferedImage icon = ImageUtil.loadImageResource(getClass(), "panel_icon.png");
 		navButton = NavigationButton.builder()
 			.tooltip("Slayer Atlas")
@@ -200,6 +204,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 		slayer.startUp();
 		if (!config.showSlayerPanel())
 		{
+			loadoutPanel.setOrganizerExpanded(true);
 			organizerPanel.showCombatTab();
 		}
 		combatTabDirty = true;
@@ -218,10 +223,12 @@ public class CombatGearOrganizerPlugin extends Plugin
 		goalWatch.stop();
 		keyManager.unregisterKeyListener(hotkeyListener);
 		layoutManager.unregisterAutoLayout(AUTO_LAYOUT_NAME);
+		slayerHelper.setLoadoutPanel(null);
 		slayer.shutDown();
 		clientToolbar.removeNavigation(navButton);
 		navButton = null;
 		organizerPanel = null;
+		loadoutPanel = null;
 		combatTabPanel = null;
 		clientThread.invokeLater(() ->
 		{

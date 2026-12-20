@@ -17,6 +17,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -154,6 +155,12 @@ public class SlayerHelper
 	/** Cached item-name resolver so toggling the Slayer panel off/on doesn't rescan ~30k items from 0. */
 	private ItemNameResolver cachedItemNames;
 	private volatile SlayerPanel panel;
+	private volatile LoadoutPanel loadoutPanel;
+	/** Currently worn equipment by slot and Dizana's quiver ammo, for the Loadout tab. Client thread. */
+	private Map<GearSlot, GearPiece> wornGear = Collections.emptyMap();
+	private GearPiece quiverAmmo;
+	private List<SlayerLocationData.Variant> lastVariants = Collections.emptyList();
+	private LoadoutPanel.State lastLoadoutState;
 	private BufferedImage markerImage;
 	private SlayerTaskState lastState = SlayerTaskState.NONE;
 	/** Last active real task's master and Konar area, preserved during the 10-tick post-task loot window. */
@@ -229,6 +236,14 @@ public class SlayerHelper
 		BufferedImage icon = ImageUtil.loadImageResource(SlayerHelper.class, "slayer_icon.png");
 		markerImage = ImageUtil.resizeImage(icon, 24, 21);
 		panel = new SlayerPanel(icons, this::go, this::goNearest, this::cancelRoute, this::saveMemory);
+		panel.setOnVariantPicked(name ->
+		{
+			final LoadoutPanel lp = loadoutPanel;
+			if (lp != null)
+			{
+				lp.setSelectedVariant(name);
+			}
+		});
 		clientThread.invokeLater(() ->
 		{
 			// Initialize all client-thread state on the client thread, after any stop() cleanup queued just before
@@ -326,15 +341,105 @@ public class SlayerHelper
 				}
 			}
 		}
-		int quiverAmmo = client.getVarpValue(VarPlayerID.DIZANAS_QUIVER_TEMP_AMMO_AMOUNT) > 0
+		int quiverAmmoId = client.getVarpValue(VarPlayerID.DIZANAS_QUIVER_TEMP_AMMO_AMOUNT) > 0
 			? client.getVarpValue(VarPlayerID.DIZANAS_QUIVER_TEMP_AMMO) : -1;
-		bankGear.onCarried(containers, quiverAmmo);
+		bankGear.onCarried(containers, quiverAmmoId);
+		updateWorn(quiverAmmoId);
 		Set<CarryItem> now = CarryItem.carried(ids);
 		if (!now.equals(lastCarried))
 		{
 			lastCarried = now;
 			SwingUtilities.invokeLater(() -> p.updateCarried(now));
 		}
+		pushLoadout();
+	}
+
+	/** Reads the player's currently equipped slots (and quiver ammo) into GearPieces. Client thread. */
+	private void updateWorn(int quiverAmmoId)
+	{
+		Map<GearSlot, GearPiece> worn = new EnumMap<>(GearSlot.class);
+		ItemContainer eq = client.getItemContainer(InventoryID.WORN);
+		if (eq != null)
+		{
+			Item[] items = eq.getItems();
+			for (int i = 0; i < items.length; i++)
+			{
+				int id = items[i].getId();
+				if (id <= 0)
+				{
+					continue;
+				}
+				GearSlot slot = GearSlot.fromEquipmentIndex(i);
+				if (slot == GearSlot.NONE)
+				{
+					continue;
+				}
+				GearPiece piece = cachedPiece(id);
+				if (piece != null)
+				{
+					worn.put(slot, piece);
+				}
+			}
+		}
+		wornGear = Collections.unmodifiableMap(worn);
+		quiverAmmo = quiverAmmoId > 0 ? cachedPiece(quiverAmmoId) : null;
+	}
+
+	private GearPiece cachedPiece(int id)
+	{
+		Optional<GearPiece> piece = pieces.get(id);
+		if (piece == null)
+		{
+			piece = gearPiece(id);
+			if (piece != null)
+			{
+				pieces.put(id, piece);
+			}
+		}
+		return piece != null && piece.isPresent() ? piece.get() : null;
+	}
+
+	private void pushLoadout()
+	{
+		final LoadoutPanel lp = loadoutPanel;
+		if (lp == null)
+		{
+			return;
+		}
+		boolean loggedIn = client.getGameState() == GameState.LOGGED_IN;
+		if (!loggedIn)
+		{
+			if (!LoadoutPanel.State.LOGGED_OUT.equals(lastLoadoutState))
+			{
+				lastLoadoutState = LoadoutPanel.State.LOGGED_OUT;
+				SwingUtilities.invokeLater(() -> lp.update(LoadoutPanel.State.LOGGED_OUT));
+			}
+			return;
+		}
+		final SlayerPanel sp = panel;
+		String selectedVariant = sp != null ? sp.getSelectedVariant() : null;
+		LoadoutPanel.State next = new LoadoutPanel.State(true, lastState, lastVariants, selectedVariant,
+			wornGear, quiverAmmo, ownedGear);
+		if (!next.equals(lastLoadoutState))
+		{
+			lastLoadoutState = next;
+			SwingUtilities.invokeLater(() -> lp.update(next));
+		}
+	}
+
+	public SlayerIcons getIcons()
+	{
+		return icons;
+	}
+
+	public void setLoadoutPanel(LoadoutPanel loadoutPanel)
+	{
+		this.loadoutPanel = loadoutPanel;
+		clientThread.invokeLater(() ->
+		{
+			lastLoadoutState = null;
+			pushLoadout();
+		});
 	}
 
 	public void stop()
@@ -524,6 +629,10 @@ public class SlayerHelper
 					// The next login may be another account; load its own progress then
 					progressProfile = null;
 					needsRedraw = true;
+					wornGear = Collections.emptyMap();
+					quiverAmmo = null;
+					lastVariants = Collections.emptyList();
+					pushLoadout();
 					final SlayerPanel p = panel;
 					if (p != null)
 					{
@@ -628,8 +737,10 @@ public class SlayerHelper
 		if (!state.hasTask())
 		{
 			lastTask = null;
+			lastVariants = Collections.emptyList();
 			boostWatch = new BoostWatch(Collections.<String>emptySet());
 			String summary = tp != null && tp.isDone() ? tp.summary(valueMode) : null;
+			pushLoadout();
 			SwingUtilities.invokeLater(() -> p.showNoTask(summary));
 			return;
 		}
@@ -650,16 +761,25 @@ public class SlayerHelper
 		// The bosses that don't count for this master (or outside Konar's area) aren't listed
 		List<SlayerLocationData.Variant> variants = task != null
 			? Variants.counting(task, state.getMasterId(), state.getKonarAreaId()) : Collections.emptyList();
+		lastVariants = variants;
 		DropItems items = dropItems(variants);
 		TaskProgress.View view = tp != null && !tp.isDone() ? tp.view(state.getRemaining(), valueMode) : null;
 		boolean compact = config.compactPanel();
 		final OwnedGear gear = ownedGear;
+		final Map<GearSlot, GearPiece> wornSnapshot = wornGear;
+		final GearPiece quiverSnapshot = quiverAmmo;
+		final LoadoutPanel lp = loadoutPanel;
 		SwingUtilities.invokeLater(() ->
 		{
 			p.setCompact(compact);
 			p.setGear(gear);
 			p.setPreview(shownPreview != null, this::stopPreview);
 			p.showTask(state, info, variants, locations, task != null, spAvailable, clog, items, view);
+			if (lp != null)
+			{
+				lp.update(new LoadoutPanel.State(true, state, variants, p.getSelectedVariant(),
+					wornSnapshot, quiverSnapshot, gear));
+			}
 		});
 	}
 

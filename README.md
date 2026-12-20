@@ -81,18 +81,21 @@ other weapons, shields, capes, amulets, rings, ammo and supplies: one row block 
    Or type `::gearsort` (or press the configured hotkey), which saves straight away; `::gearsort undo` puts the
    previous layout back.
 
-### From the side panel
+### Loadout tab & bank tab organizer
 
-Click the plugin's button in the side bar and pick **Combat tab** at the top (next to **Slayer**). There you can:
+Click the plugin's button in the side bar and pick **Loadout** (next to **Slayer** and **Goal**). There you can:
 
-- pick the **Bank tag** from your tag tabs, or type a new name;
-- pick the **Layout**: *By style*, *By slot* or *By set* (the same as the **Group by** setting; changing one changes the other);
-- click **Organize now** with your bank open. It opens the tab with the new layout and asks **Keep** / **Undo** in
-  the chat box, like the Auto layout menu entry. It then shows a line like
-  `48 items: 14 melee, 12 ranged, 10 magic, 12 other`;
-- click **Add worn gear** to tag what you're wearing, like `::gearadd`;
-- follow the **Setup** checklist: Bank Tags plugin on, tag tab exists, tab has gear in it, layout enabled. Each step
-  is ticked when done, and says what to click when it isn't.
+- see your **Equipped now** 11-slot gear grid and live DPS against your current task's selected monster (including max
+  hit, accuracy, attack speed, approximate time-to-kill, and active bonuses like Slayer helmet, Salve, demonbane, or
+  elemental weakness);
+- toggle **Potions** and **Prayer** on or off to check both boosted and AFK unboosted DPS;
+- click **Pin to compare** to snapshot your current gear, then swap gear at the bank to see the live DPS gain or loss
+  between setups;
+- view the full 11-slot **Recommended (your gear)** loadout across **Best**, **Melee**, **Ranged**, or **Magic** —
+  slots you're already wearing are outlined in green and pieces to swap in from your bank are highlighted in orange;
+- expand the **Bank tab organizer** drawer at the bottom (collapsed by default; all tag & layout settings also live in
+  the plugin config) to pick your **Bank tag**, choose *By style* / *By slot* / *By set*, click **Organize now**,
+  **Undo**, or **Add worn gear**, and view the **Setup** checklist.
 
 After `::gearsort` or the hotkey, the panel shows an **Undo** button, like `::gearsort undo`.
 

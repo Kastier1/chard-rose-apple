@@ -85,7 +85,26 @@ public final class WeaponRanker
 	{
 	}
 
+	/** Result of evaluating the player's currently equipped gear against a target. */
+	@lombok.Value
+	public static class EquippedResult
+	{
+		/** Scored setup, or null when the equipped gear cannot harm the target. */
+		WeaponScore score;
+		/** Why the equipped setup cannot harm the target, or a safety warning (e.g. missing mirror shield); null when fine. */
+		String warning;
+	}
+
+	/** Unarmed melee placeholder when no weapon is equipped. */
+	private static final GearPiece UNARMED = new GearPiece(-1, "Unarmed", GearSlot.WEAPON, false,
+		Bonuses.builder().attackSpeed(4).build());
+
 	public static GearRanking rank(OwnedGear owned, Target target)
+	{
+		return rank(owned, target, true, true);
+	}
+
+	public static GearRanking rank(OwnedGear owned, Target target, boolean usePotions, boolean usePrayer)
 	{
 		Map<GearStyle, List<WeaponScore>> byStyle = new EnumMap<>(GearStyle.class);
 		Map<GearStyle, String> cannotHarm = new EnumMap<>(GearStyle.class);
@@ -100,7 +119,7 @@ public final class WeaponRanker
 		GearPiece mandatoryNeck = witchwoodNeeded ? bestMatching(pieces, GearSlot.NECK, WeaponRules::isWitchwoodIcon) : null;
 		boolean meleeBlocked = target.is("flying") || isKraken(target);
 		// Hoist spell list and blowpipe dart lookup once per rank() call instead of per (weapon, helm, salve)
-		int magicBoosted = CombatMath.magicPotion(owned.getLevels().getMagic());
+		int magicBoosted = usePotions ? CombatMath.magicPotion(owned.getLevels().getMagic()) : owned.getLevels().getMagic();
 		List<StandardSpells.Spell> castableSpells = StandardSpells.castable(magicBoosted);
 		GearPiece bestDart = bestDart(pieces);
 
@@ -151,18 +170,18 @@ public final class WeaponRanker
 				WeaponScore top = null;
 				// Test (none, none), each helm alone, and each salve alone (salve and helm never stack)
 				top = betterScore(top, score(style, weapon, weaponOthers, null, null, owned, target, weaponAmmo,
-					bestDart, castableSpells, why));
+					bestDart, castableSpells, usePotions, usePrayer, why));
 				for (GearPiece head : helms)
 				{
 					top = betterScore(top, score(style, weapon, weaponOthers, head, null, owned, target, weaponAmmo,
-						bestDart, castableSpells, why));
+						bestDart, castableSpells, usePotions, usePrayer, why));
 				}
 				if (mandatoryNeck == null)
 				{
 					for (GearPiece neck : salves)
 					{
 						top = betterScore(top, score(style, weapon, weaponOthers, null, neck, owned, target, weaponAmmo,
-							bestDart, castableSpells, why));
+							bestDart, castableSpells, usePotions, usePrayer, why));
 					}
 				}
 				if (top == null)
@@ -185,6 +204,143 @@ public final class WeaponRanker
 			}
 		}
 		return new GearRanking(Collections.unmodifiableMap(byStyle), Collections.unmodifiableMap(cannotHarm));
+	}
+
+	/**
+	 * Evaluates strictly what the player is currently wearing (plus Dizana's quiver ammo when applicable) against
+	 * {@code target}, without swapping in any banked items.
+	 */
+	public static EquippedResult evaluateEquipped(Map<GearSlot, GearPiece> equipped, GearPiece quiverAmmo,
+		OwnedGear owned, Target target, boolean usePotions, boolean usePrayer)
+	{
+		Map<GearSlot, GearPiece> worn = new EnumMap<>(GearSlot.class);
+		if (equipped != null)
+		{
+			for (Map.Entry<GearSlot, GearPiece> e : equipped.entrySet())
+			{
+				if (e.getKey() != null && e.getKey() != GearSlot.NONE && e.getValue() != null)
+				{
+					worn.put(e.getKey(), e.getValue());
+				}
+			}
+		}
+		GearPiece weapon = worn.get(GearSlot.WEAPON);
+		boolean unarmed = weapon == null;
+		GearPiece effectiveWeapon = unarmed ? UNARMED : weapon;
+		GearStyle style = unarmed ? GearStyle.MELEE
+			: GearClassifier.classify(effectiveWeapon.getName(), GearSlot.WEAPON, effectiveWeapon.getBonuses());
+		if (style != GearStyle.MELEE && style != GearStyle.RANGED && style != GearStyle.MAGIC)
+		{
+			style = GearStyle.MELEE;
+		}
+		if (style == GearStyle.MELEE && (target.is("flying") || isKraken(target)))
+		{
+			return new EquippedResult(null, NO_MELEE_REACH);
+		}
+
+		// Collect safety warning if mandatory defensive Slayer gear is missing
+		String safetyWarning = null;
+		GearPiece shield = worn.get(GearSlot.SHIELD);
+		GearPiece neck = worn.get(GearSlot.NECK);
+		if (needsMirrorShield(target) && (shield == null || !WeaponRules.isMirrorShield(shield.getName())))
+		{
+			safetyWarning = "Equip a mirror shield or V's shield!";
+		}
+		else if (needsWyvernShield(target) && (shield == null || !WeaponRules.isWyvernShield(shield.getName())))
+		{
+			safetyWarning = "Equip an elemental, mind, dragonfire or wyvern shield!";
+		}
+		else if (needsWitchwoodIcon(target) && (neck == null || !WeaponRules.isWitchwoodIcon(neck.getName())))
+		{
+			safetyWarning = "Equip a witchwood icon!";
+		}
+
+		// Build non-weapon/non-ammo slot map for bonus summing
+		Map<GearSlot, GearPiece> others = new EnumMap<>(GearSlot.class);
+		for (GearSlot slot : OTHER_SLOTS)
+		{
+			GearPiece p = worn.get(slot);
+			if (p != null)
+			{
+				others.put(slot, p);
+			}
+		}
+		if (effectiveWeapon.isTwoHanded())
+		{
+			others.remove(GearSlot.SHIELD);
+		}
+
+		GearPiece wornHead = others.get(GearSlot.HEAD);
+		GearPiece headBoost = wornHead != null && WeaponRules.isSlayerHelm(wornHead.getName()) ? wornHead : null;
+		GearPiece wornNeck = others.get(GearSlot.NECK);
+		GearPiece neckBoost = wornNeck != null && WeaponRules.isSalve(wornNeck.getName()) ? wornNeck : null;
+		GearStyle boostStyle = style == GearStyle.RANGED && WeaponRules.isAtlatl(effectiveWeapon.getName())
+			? GearStyle.MELEE : style;
+		SlayerBoost boost = slayerBoost(boostStyle, headBoost, neckBoost, target);
+
+		GearPiece ammo = null;
+		if (style == GearStyle.RANGED)
+		{
+			RangedAmmo.Kind kind = RangedAmmo.kind(effectiveWeapon.getName());
+			if (kind.needsAmmo())
+			{
+				GearPiece slotAmmo = worn.get(GearSlot.AMMO);
+				if (slotAmmo != null && RangedAmmo.fits(kind, effectiveWeapon.getName(), slotAmmo.getName()))
+				{
+					ammo = slotAmmo;
+				}
+				else if (quiverAmmo != null && RangedAmmo.fits(kind, effectiveWeapon.getName(), quiverAmmo.getName()))
+				{
+					ammo = quiverAmmo;
+				}
+			}
+		}
+
+		int magicBoosted = usePotions ? CombatMath.magicPotion(owned.getLevels().getMagic()) : owned.getLevels().getMagic();
+		List<StandardSpells.Spell> castableSpells = StandardSpells.castable(magicBoosted);
+		GearPiece bestDart = bestDart(owned.getPieces());
+
+		List<String> effects = new ArrayList<>();
+		if (boost.salve)
+		{
+			effects.add("salve");
+		}
+		String[] why = new String[1];
+		WeaponScore score;
+		switch (style)
+		{
+			case MELEE:
+				score = melee(effectiveWeapon, others, boost, owned.getLevels(), target, usePotions, usePrayer, effects, why);
+				break;
+			case RANGED:
+				score = ranged(effectiveWeapon, others, boost, owned, target, ammo, bestDart, usePotions, usePrayer, effects, why);
+				break;
+			default:
+				score = magic(effectiveWeapon, others, boost, owned.getLevels(), target, castableSpells, usePotions, usePrayer,
+					effects, why);
+				break;
+		}
+		if (score == null)
+		{
+			return new EquippedResult(null, why[0] != null ? why[0] : safetyWarning);
+		}
+		List<String> gearNames = new ArrayList<>();
+		for (GearSlot slot : SHOWN_ORDER)
+		{
+			GearPiece p = others.get(slot);
+			if (p != null)
+			{
+				gearNames.add(p.getName());
+			}
+		}
+		Map<GearSlot, GearPiece> fullSlots = new EnumMap<>(GearSlot.class);
+		fullSlots.putAll(worn);
+		if (ammo != null && !fullSlots.containsKey(GearSlot.AMMO))
+		{
+			fullSlots.put(GearSlot.AMMO, ammo);
+		}
+		return new EquippedResult(score.withGear(Collections.unmodifiableList(gearNames))
+			.withSlots(Collections.unmodifiableMap(fullSlots)), safetyWarning);
 	}
 
 	private static WeaponScore betterScore(WeaponScore a, WeaponScore b)
@@ -425,7 +581,7 @@ public final class WeaponRanker
 	/** The weapon's score with this head and neck in place of the usual ones (null: keep those); null if it can't hurt it. */
 	private static WeaponScore score(GearStyle style, GearPiece weapon, Map<GearSlot, GearPiece> others, GearPiece head,
 		GearPiece neck, OwnedGear owned, Target target, GearPiece weaponAmmo, GearPiece bestDart,
-		List<StandardSpells.Spell> castableSpells, String[] why)
+		List<StandardSpells.Spell> castableSpells, boolean usePotions, boolean usePrayer, String[] why)
 	{
 		Map<GearSlot, GearPiece> worn = new EnumMap<>(others);
 		if (head != null)
@@ -457,13 +613,13 @@ public final class WeaponRanker
 		switch (style)
 		{
 			case MELEE:
-				score = melee(weapon, worn, boost, owned.getLevels(), target, effects, why);
+				score = melee(weapon, worn, boost, owned.getLevels(), target, usePotions, usePrayer, effects, why);
 				break;
 			case RANGED:
-				score = ranged(weapon, worn, boost, owned, target, weaponAmmo, bestDart, effects, why);
+				score = ranged(weapon, worn, boost, owned, target, weaponAmmo, bestDart, usePotions, usePrayer, effects, why);
 				break;
 			default:
-				score = magic(weapon, worn, boost, owned.getLevels(), target, castableSpells, effects, why);
+				score = magic(weapon, worn, boost, owned.getLevels(), target, castableSpells, usePotions, usePrayer, effects, why);
 				break;
 		}
 		if (score == null)
@@ -479,11 +635,19 @@ public final class WeaponRanker
 				gear.add(p.getName());
 			}
 		}
-		return score.withGear(Collections.unmodifiableList(gear));
+		Map<GearSlot, GearPiece> fullSlots = new EnumMap<>(GearSlot.class);
+		fullSlots.putAll(worn);
+		fullSlots.put(GearSlot.WEAPON, weapon);
+		if (weaponAmmo != null)
+		{
+			fullSlots.put(GearSlot.AMMO, weaponAmmo);
+		}
+		return score.withGear(Collections.unmodifiableList(gear))
+			.withSlots(Collections.unmodifiableMap(fullSlots));
 	}
 
 	private static WeaponScore melee(GearPiece weapon, Map<GearSlot, GearPiece> worn, SlayerBoost boost, Levels levels,
-		Target t, List<String> effects, String[] why)
+		Target t, boolean usePotions, boolean usePrayer, List<String> effects, String[] why)
 	{
 		String name = weapon.getName();
 		WeaponRules.Bane vampyrebane = WeaponRules.vampyrebane(name);
@@ -536,10 +700,10 @@ public final class WeaponRanker
 		}
 
 		int speed = speed(weapon);
-		int attack = CombatMath.superCombat(levels.getAttack());
-		int strength = CombatMath.superCombat(levels.getStrength());
-		int prayAtk = meleePrayerAttack(levels.getPrayer());
-		int prayStr = meleePrayerStrength(levels.getPrayer());
+		int attack = usePotions ? CombatMath.superCombat(levels.getAttack()) : levels.getAttack();
+		int strength = usePotions ? CombatMath.superCombat(levels.getStrength()) : levels.getStrength();
+		int prayAtk = usePrayer ? meleePrayerAttack(levels.getPrayer()) : PERCENT;
+		int prayStr = usePrayer ? meleePrayerStrength(levels.getPrayer()) : PERCENT;
 		WeaponScore best = null;
 		for (String type : attackTypes(name, weapon.getBonuses()))
 		{
@@ -639,7 +803,8 @@ public final class WeaponRanker
 	}
 
 	private static WeaponScore ranged(GearPiece weapon, Map<GearSlot, GearPiece> worn, SlayerBoost boost, OwnedGear owned,
-		Target t, GearPiece precomputedAmmo, GearPiece precomputedDart, List<String> effects, String[] why)
+		Target t, GearPiece precomputedAmmo, GearPiece precomputedDart, boolean usePotions, boolean usePrayer,
+		List<String> effects, String[] why)
 	{
 		String name = weapon.getName();
 		RangedAmmo.Kind kind = RangedAmmo.kind(name);
@@ -687,10 +852,10 @@ public final class WeaponRanker
 		}
 
 		Bonuses total = sum(worn.values(), weapon, ammo);
-		int ranged = CombatMath.rangingPotion(owned.getLevels().getRanged());
+		int ranged = usePotions ? CombatMath.rangingPotion(owned.getLevels().getRanged()) : owned.getLevels().getRanged();
 		int prayer = owned.getLevels().getPrayer();
-		int prayAtk = rangedPrayerAttack(prayer);
-		int prayStr = rangedPrayerStrength(prayer);
+		int prayAtk = usePrayer ? rangedPrayerAttack(prayer) : PERCENT;
+		int prayStr = usePrayer ? rangedPrayerStrength(prayer) : PERCENT;
 		// Rapid: no stance bonus, one tick faster
 		int effAttack = CombatMath.effectiveLevel(ranged, prayAtk, PERCENT, 0);
 		long roll = CombatMath.attackRoll(effAttack, total.getRange() + extraAttack);
@@ -699,7 +864,8 @@ public final class WeaponRanker
 		{
 			// "Eclipse atlatl": the boosted Strength level (a super combat potion) with Rigour's damage multiplier and
 			// the melee strength bonus; the slayer helmet's or salve's melee bonus is picked in score()
-			int strength = CombatMath.superCombat(owned.getLevels().getStrength());
+			int strength = usePotions ? CombatMath.superCombat(owned.getLevels().getStrength())
+				: owned.getLevels().getStrength();
 			max = CombatMath.baseMaxHit(CombatMath.effectiveLevel(strength, prayStr, PERCENT, 0), total.getStrength());
 		}
 		else
@@ -869,7 +1035,8 @@ public final class WeaponRanker
 	}
 
 	private static WeaponScore magic(GearPiece weapon, Map<GearSlot, GearPiece> worn, SlayerBoost boost, Levels levels,
-		Target t, List<StandardSpells.Spell> castableSpells, List<String> effects, String[] why)
+		Target t, List<StandardSpells.Spell> castableSpells, boolean usePotions, boolean usePrayer, List<String> effects,
+		String[] why)
 	{
 		String name = weapon.getName();
 		int tier = t.vampyreTier();
@@ -878,7 +1045,7 @@ public final class WeaponRanker
 			why[0] = tier == 3 ? VAMPYRE_3 : NO_MAGIC_VAMPYRE;
 			return null;
 		}
-		int magic = CombatMath.magicPotion(levels.getMagic());
+		int magic = usePotions ? CombatMath.magicPotion(levels.getMagic()) : levels.getMagic();
 		boolean isPowered = WeaponRules.isPoweredStaff(name);
 		int powered = isPowered ? WeaponRules.poweredStaffBase(name, magic) : 0;
 		boolean shadow = isPowered && WeaponRules.isTumekensShadow(name);
@@ -931,8 +1098,8 @@ public final class WeaponRanker
 		}
 
 		int prayer = levels.getPrayer();
-		int prayAcc = magicPrayerAccuracy(prayer);
-		int prayDmgPct = magicPrayerDamagePct(prayer);
+		int prayAcc = usePrayer ? magicPrayerAccuracy(prayer) : PERCENT;
+		int prayDmgPct = usePrayer ? magicPrayerDamagePct(prayer) : 0;
 		int dragonbaneDmgPct = dragonbane != null ? dragonbane.damage : 0;
 
 		WeaponScore best = null;

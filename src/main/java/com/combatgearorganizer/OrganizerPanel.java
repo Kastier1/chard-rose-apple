@@ -12,28 +12,28 @@ import net.runelite.client.ui.components.materialtabs.MaterialTab;
 import net.runelite.client.ui.components.materialtabs.MaterialTabGroup;
 
 /**
- * The plugin's one side panel: a Slayer / Goal / Combat tab switcher above the chosen section. Swing thread only.
+ * The plugin's one side panel: a Slayer / Goal / Loadout switcher above the chosen section. Swing thread only.
  */
 public class OrganizerPanel extends PluginPanel
 {
 	static final String SLAYER = "Slayer";
-	static final String COMBAT_TAB = "Combat tab";
+	static final String LOADOUT = "Loadout";
 	static final String GOAL = "Goal";
 	static final String SLAYER_OFF = "Turn on \"Slayer task panel\" in the plugin settings to see your task here.";
 
 	private final JPanel slayerHolder = new JPanel(new BorderLayout());
 	private final MaterialTab slayerTab;
-	private final MaterialTab combatTab;
+	private final MaterialTab loadoutTab;
 	private final MaterialTab goalTab;
 	private final MaterialTabGroup tabs;
 
-	public OrganizerPanel(CombatTabPanel combatTabPanel)
+	public OrganizerPanel(JComponent loadoutPanel)
 	{
-		this(combatTabPanel, null);
+		this(loadoutPanel, null);
 	}
 
 	/** {@code goalPanel}: the training goal section, or null for no Goal tab. */
-	public OrganizerPanel(CombatTabPanel combatTabPanel, JComponent goalPanel)
+	public OrganizerPanel(JComponent loadoutPanel, JComponent goalPanel)
 	{
 		setLayout(new BorderLayout());
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
@@ -45,7 +45,7 @@ public class OrganizerPanel extends PluginPanel
 		tabs.setBorder(new EmptyBorder(0, 0, 8, 0));
 		slayerHolder.setOpaque(false);
 		slayerTab = new MaterialTab(SLAYER, tabs, slayerHolder);
-		combatTab = new MaterialTab(COMBAT_TAB, tabs, combatTabPanel);
+		loadoutTab = new MaterialTab(LOADOUT, tabs, loadoutPanel);
 		tabs.addTab(slayerTab);
 		if (goalPanel != null)
 		{
@@ -56,7 +56,7 @@ public class OrganizerPanel extends PluginPanel
 		{
 			goalTab = null;
 		}
-		tabs.addTab(combatTab);
+		tabs.addTab(loadoutTab);
 
 		add(tabs, BorderLayout.NORTH);
 		add(display, BorderLayout.CENTER);
@@ -85,7 +85,7 @@ public class OrganizerPanel extends PluginPanel
 
 	public void showCombatTab()
 	{
-		tabs.select(combatTab);
+		tabs.select(loadoutTab);
 	}
 
 	public void showSlayer()
@@ -95,6 +95,6 @@ public class OrganizerPanel extends PluginPanel
 
 	boolean isCombatTabShown()
 	{
-		return combatTab.isSelected();
+		return loadoutTab.isSelected();
 	}
 }

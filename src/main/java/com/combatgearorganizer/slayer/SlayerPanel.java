@@ -181,8 +181,10 @@ public class SlayerPanel extends JPanel
 	private boolean shownShortestPath;
 	private TaskProgress.View shownProgress;
 
+	/** Told when the player picks a different monster variant in the table, so the Loadout tab stays in sync. */
+	private java.util.function.Consumer<String> onVariantPicked = v -> { };
 	/** The variant the player is looking at, by name, and the task (see {@link PanelMemory#taskKey}) it belongs to. */
-	private String selectedVariant;
+	private volatile String selectedVariant;
 	private String variantTaskKey;
 	private List<Variant> currentVariants = Collections.emptyList();
 	private CollectionLog.Snapshot currentClog = CollectionLog.Snapshot.EMPTY;
@@ -1786,6 +1788,7 @@ public class SlayerPanel extends JPanel
 			{
 				selectedVariant = here.get(0);
 				memory.setMonster(variantTaskKey, selectedVariant);
+				onVariantPicked.accept(selectedVariant);
 			}
 			// Marked "Last time" when this task comes up again (not for a preview: it isn't a real trip)
 			if (!previewing)
@@ -1948,6 +1951,7 @@ public class SlayerPanel extends JPanel
 			memory.setMonster(variantTaskKey, name);
 			onMemoryChanged.accept(memory);
 		}
+		onVariantPicked.accept(name);
 		redraw();
 	}
 
@@ -1957,6 +1961,12 @@ public class SlayerPanel extends JPanel
 		memory.toggle(title);
 		onMemoryChanged.accept(memory);
 		redraw();
+	}
+
+	/** Registers a listener notified on the Swing thread whenever the selected monster variant changes. */
+	public void setOnVariantPicked(java.util.function.Consumer<String> onVariantPicked)
+	{
+		this.onVariantPicked = onVariantPicked != null ? onVariantPicked : v -> { };
 	}
 
 	/** The monster whose details are shown. */

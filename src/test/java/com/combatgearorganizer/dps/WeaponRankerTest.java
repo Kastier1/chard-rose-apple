@@ -535,4 +535,43 @@ public class WeaponRankerTest
 		assertTrue(WeaponRanker.rank(highPrayer, PLAIN).best(GearStyle.MELEE).get(0).getDps()
 			> WeaponRanker.rank(lowPrayer, PLAIN).best(GearStyle.MELEE).get(0).getDps());
 	}
+
+	@Test
+	public void evaluateEquippedUsesOnlyWornGearHonorsTogglesAndPopulatesSlots()
+	{
+		GearPiece whip = WikiGear.all("Abyssal whip").get(0);
+		GearPiece helm = WikiGear.all("Slayer helmet (i)").get(0);
+		OwnedGear bank = new OwnedGear(true, Arrays.asList(whip, helm), Levels.MAXED);
+
+		// Wearing only Whip (Slayer helmet (i) is in the bank, NOT worn)
+		java.util.Map<com.combatgearorganizer.GearSlot, GearPiece> wornOnlyWhip = new java.util.EnumMap<>(
+			com.combatgearorganizer.GearSlot.class);
+		wornOnlyWhip.put(com.combatgearorganizer.GearSlot.WEAPON, whip);
+		WeaponRanker.EquippedResult eqWhip = WeaponRanker.evaluateEquipped(wornOnlyWhip, null, bank, PLAIN, true, true);
+		WeaponScore best = WeaponRanker.rank(bank, PLAIN, true, true).best(GearStyle.MELEE).get(0);
+		assertTrue("Recommended (with banked Slayer helm) beats worn-only whip", best.getDps() > eqWhip.getScore().getDps());
+		assertNull(eqWhip.getScore().getSlayerItem());
+		assertEquals(whip, best.getSlots().get(com.combatgearorganizer.GearSlot.WEAPON));
+		assertEquals(helm, best.getSlots().get(com.combatgearorganizer.GearSlot.HEAD));
+
+		// Potions and prayer toggles lower DPS when turned off
+		WeaponRanker.EquippedResult unbuffed = WeaponRanker.evaluateEquipped(wornOnlyWhip, null, bank, PLAIN, false, false);
+		assertTrue(eqWhip.getScore().getDps() > unbuffed.getScore().getDps());
+
+		// Unarmed fallback works cleanly
+		WeaponRanker.EquippedResult unarmed = WeaponRanker.evaluateEquipped(java.util.Collections.emptyMap(), null,
+			bank, PLAIN, true, true);
+		assertTrue(unarmed.getScore().getDps() > 0);
+		assertEquals("Unarmed", unarmed.getScore().getName());
+
+		// Basilisk without mirror shield warns clearly; Kraken with melee cannot harm
+		Target basilisk = PLAIN.toBuilder().name("Basilisk Knight").build();
+		WeaponRanker.EquippedResult basWarn = WeaponRanker.evaluateEquipped(wornOnlyWhip, null, bank, basilisk, true, true);
+		assertTrue(basWarn.getWarning() != null && basWarn.getWarning().contains("mirror shield"));
+
+		Target kraken = PLAIN.toBuilder().name("Kraken").defenceLevel(1).magicLevel(1).build();
+		WeaponRanker.EquippedResult krakenMelee = WeaponRanker.evaluateEquipped(wornOnlyWhip, null, bank, kraken, true, true);
+		assertNull(krakenMelee.getScore());
+		assertEquals(WeaponRanker.NO_MELEE_REACH, krakenMelee.getWarning());
+	}
 }
