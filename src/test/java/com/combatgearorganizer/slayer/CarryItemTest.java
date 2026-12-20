@@ -148,6 +148,35 @@ public class CarryItemTest
 	}
 
 	@Test
+	public void heavyBonesackSuggestedForValuableBonesOnly()
+	{
+		String[][] valuable = {
+			{"Blue dragons", "Blue dragon"}, {"Blue dragons", "Vorkath"}, {"Black dragons", "King Black Dragon"},
+			{"Skeletal wyverns", "Skeletal Wyvern"}, {"Fossil Island wyverns", "Ancient Wyvern"},
+			{"Dagannoth", "Dagannoth Rex"}, {"Hydras", "Alchemical Hydra"}, {"Frost dragons", "Frost dragon"},
+			{"Lava dragons", "Lava dragon"}, {"Drakes", "Drake"}, {"Wyrms", "Wyrm"}, {"Wyrms", "Lava Strykewyrm"},
+		};
+		for (String[] m : valuable)
+		{
+			assertTrue(m[1], suggested(variant(m[0], m[1]), false).contains(CarryItem.HEAVY_BONESACK));
+		}
+		String[][] cheap = {
+			{"Ankou", "Ankou"}, {"Bats", "Bat"}, {"Blue dragons", "Baby blue dragon"},
+			{"Wyrms", "Wyrmling"}, {"Gargoyles", "Gargoyle"},
+		};
+		for (String[] m : cheap)
+		{
+			assertFalse(m[1], suggested(variant(m[0], m[1]), false).contains(CarryItem.HEAVY_BONESACK));
+		}
+		// Both closed and open heavy bonesacks tick it; the cosmetic Rag and Bone Man II bonesack does not
+		assertEquals(EnumSet.of(CarryItem.HEAVY_BONESACK),
+			CarryItem.carried(Collections.singletonList(ItemID.HEAVY_BONESACK)));
+		assertEquals(EnumSet.of(CarryItem.HEAVY_BONESACK),
+			CarryItem.carried(Collections.singletonList(ItemID.HEAVY_BONESACK_OPEN)));
+		assertTrue(CarryItem.carried(Collections.singletonList(ItemID.RAG_BONESACK)).isEmpty());
+	}
+
+	@Test
 	public void carriedCountsEveryVersion()
 	{
 		assertEquals(EnumSet.of(CarryItem.BONECRUSHER, CarryItem.HERB_SACK),

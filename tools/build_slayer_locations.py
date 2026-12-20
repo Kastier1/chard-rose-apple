@@ -317,6 +317,12 @@ def chance(rarity):
 
 # Items worth carrying for a monster, from the OSRS Wiki's rules for each (see carry_for).
 DEMONIC_ASHES = {"fiendish ashes", "vile ashes", "malicious ashes", "abyssal ashes", "infernal ashes"}
+# Valuable bones worth banking with the Heavy bonesack (Rag and Bone Man III, holds 28 bones of any type; wiki
+# Heavy_bonesack highlights dragons, wyverns, Dagannoth Kings, Vorkath, Alchemical Hydra, plus similar high-value bones)
+VALUABLE_BONES = {
+    "dragon bones", "wyvern bones", "dagannoth bones", "superior dragon bones", "hydra bones",
+    "frost dragon bones", "lava dragon bones", "drake bones", "wyrm bones", "strykewyrm bones",
+}
 # The ash sanctifier works on every demon's ashes except Skotizo's
 NO_ASH_SANCTIFIER = {"Skotizo"}
 # The herb sack holds the fifteen grimy normal herbs only (not cleaned, noted or quest herbs)
@@ -338,7 +344,7 @@ CARRY_BY_DROP = [
 BREATH_CARRY = [("Dragonfire", "dragonfire"), ("Icy breath", "wyvernShield")]
 # Drakes' volcanic breath counts as dragonfire, but they don't need protection: a step aside dodges it (wiki Drake page)
 NO_BREATH_PROTECTION = {"Drake"}
-CARRY_KEYS = ({"bonecrusher", "ashSanctifier", "ectoplasmator"} | {k for _, k in BREATH_CARRY}
+CARRY_KEYS = ({"bonecrusher", "heavyBonesack", "ashSanctifier", "ectoplasmator"} | {k for _, k in BREATH_CARRY}
               | {k for k, _, _ in CARRY_BY_DROP})
 
 
@@ -379,6 +385,8 @@ def carry_for(pages, wiki):
         carry += [{"item": key} for style, key in BREATH_CARRY if style in styles]
     if any(i.endswith("bones") for i in always):
         carry.append({"item": "bonecrusher"})
+    if always & VALUABLE_BONES:
+        carry.append({"item": "heavyBonesack"})
     if always & DEMONIC_ASHES and not set(pages) & NO_ASH_SANCTIFIER:
         carry.append({"item": "ashSanctifier"})
     if any("spectral" in wiki.get("attributes", {}).get(p, []) for p in pages):

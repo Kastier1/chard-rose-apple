@@ -226,6 +226,7 @@ A side panel shows your current task, kills left, and every place you can do it.
   - **Icy breath** for wyverns: only an elemental, mind, dragonfire or ancient wyvern shield ticks it. An
     anti-dragon shield and antifire potions don't help against it.
   - **Bonecrusher** (or bonecrusher necklace) when it always drops bones
+  - **Heavy bonesack** (closed or open, in inventory or cape slot) when it always drops valuable bones (dragon, wyvern, dagannoth, hydra, wyrm, drake, frost/lava/superior dragon)
   - **Ash sanctifier** when it always drops demonic ashes (not Skotizo, whose ashes it doesn't take)
   - **Ectoplasmator** when it's spectral
   - **Herb sack** and **seed box** when herbs or seeds drop about once in 30 kills or more often
