@@ -166,9 +166,13 @@ public class GoalWatch
 			goal -> configManager.getConfiguration(CombatGearOrganizerConfig.GROUP,
 				GOAL_MASTER_KEY_PREFIX + goal.getKey()),
 			(goal, master) -> configManager.setConfiguration(CombatGearOrganizerConfig.GROUP,
-				GOAL_MASTER_KEY_PREFIX + goal.getKey(), master));
+				GOAL_MASTER_KEY_PREFIX + goal.getKey(), master),
+			target -> configManager.setConfiguration(CombatGearOrganizerConfig.GROUP,
+				CombatGearOrganizerConfig.HUNT_TARGET_KEY, target));
+		String savedTarget = advisor.normalizeTarget(configManager.getConfiguration(
+			CombatGearOrganizerConfig.GROUP, CombatGearOrganizerConfig.HUNT_TARGET_KEY));
 		built.update(new GoalPanel.State(config.trainingGoal(), PlayerLevels.UNKNOWN, config.blockSlots(), 0, 0, null,
-			null));
+			null, savedTarget));
 		panel = built;
 		return built;
 	}
@@ -217,8 +221,8 @@ public class GoalWatch
 		}
 		shown = state;
 		GoalAdvisor.Verdict verdict = state.getGoal() != TrainingGoal.NONE && state.getMasterId() > 0
-			? adv.verdict(state.getGoal(), state.getLevels(), state.getBlockSlots(), state.getMasterId(),
-				state.getTaskId(), state.getTaskName(), state.getKonarArea())
+			? adv.verdict(state.getGoal(), state.getTargetTask(), state.getLevels(), state.getBlockSlots(),
+				state.getMasterId(), state.getTaskId(), state.getTaskName(), state.getKonarArea())
 			: null;
 		SwingUtilities.invokeLater(() ->
 		{
@@ -235,6 +239,10 @@ public class GoalWatch
 	{
 		TrainingGoal goal = config.trainingGoal();
 		int slots = config.blockSlots();
+		String targetTask = goal == TrainingGoal.HUNT_TASK
+			? adv.normalizeTarget(configManager.getConfiguration(CombatGearOrganizerConfig.GROUP,
+				CombatGearOrganizerConfig.HUNT_TARGET_KEY))
+			: null;
 		GameState gs = client.getGameState();
 		if (gs != GameState.LOGGED_IN)
 		{
@@ -246,12 +254,12 @@ public class GoalWatch
 				questTicksLeft = 0;
 			}
 			lastGameState = gs;
-			return new GoalPanel.State(goal, PlayerLevels.UNKNOWN, slots, 0, 0, null, null);
+			return new GoalPanel.State(goal, PlayerLevels.UNKNOWN, slots, 0, 0, null, null, targetTask);
 		}
 		if (goal == TrainingGoal.NONE)
 		{
 			lastGameState = gs;
-			return new GoalPanel.State(goal, PlayerLevels.UNKNOWN, slots, 0, 0, null, null);
+			return new GoalPanel.State(goal, PlayerLevels.UNKNOWN, slots, 0, 0, null, null, null);
 		}
 		if (lastGameState != GameState.LOGGED_IN && lastGameState != GameState.LOADING)
 		{
@@ -295,7 +303,7 @@ public class GoalWatch
 
 		if (client.getVarpValue(VarPlayerID.SLAYER_COUNT) <= 0)
 		{
-			return new GoalPanel.State(goal, levels, slots, 0, 0, null, null);
+			return new GoalPanel.State(goal, levels, slots, 0, 0, null, null, targetTask);
 		}
 		int masterId = client.getVarbitValue(VarbitID.SLAYER_MASTER);
 		int taskId = client.getVarpValue(VarPlayerID.SLAYER_TARGET);
@@ -306,7 +314,7 @@ public class GoalWatch
 		}
 		String area = client.getVarpValue(VarPlayerID.SLAYER_AREA) > 0 ? slayerPluginService.getTaskLocation() : null;
 		return new GoalPanel.State(goal, levels, slots, masterId, taskId, name == null || name.isEmpty() ? null : name,
-			area == null || area.isEmpty() ? null : area);
+			area == null || area.isEmpty() ? null : area, targetTask);
 	}
 
 	private void refreshQuestsIfDue()

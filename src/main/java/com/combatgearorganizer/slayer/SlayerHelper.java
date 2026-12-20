@@ -29,6 +29,8 @@ import javax.swing.SwingUtilities;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
+import net.runelite.api.EnumComposition;
+import net.runelite.api.EnumID;
 import net.runelite.api.GameState;
 import net.runelite.api.Item;
 import net.runelite.api.ItemComposition;
@@ -47,6 +49,7 @@ import net.runelite.api.events.StatChanged;
 import net.runelite.api.events.WidgetLoaded;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.callback.ClientThread;
@@ -90,6 +93,15 @@ public class SlayerHelper
 	static final String PANEL_KEY = "slayerPanel";
 	/** The game message for a superior spawning, as in the core Slayer plugin. */
 	static final String SUPERIOR_MESSAGE = "A superior foe has appeared...";
+	/** Rune pouch slot varbits so runes stored inside a carried rune pouch count for Carry items (e.g. High Alchemy). */
+	private static final int[] RUNE_POUCH_TYPES = {
+		VarbitID.RUNE_POUCH_TYPE_1, VarbitID.RUNE_POUCH_TYPE_2, VarbitID.RUNE_POUCH_TYPE_3,
+		VarbitID.RUNE_POUCH_TYPE_4, VarbitID.RUNE_POUCH_TYPE_5, VarbitID.RUNE_POUCH_TYPE_6,
+	};
+	private static final int[] RUNE_POUCH_AMOUNTS = {
+		VarbitID.RUNE_POUCH_QUANTITY_1, VarbitID.RUNE_POUCH_QUANTITY_2, VarbitID.RUNE_POUCH_QUANTITY_3,
+		VarbitID.RUNE_POUCH_QUANTITY_4, VarbitID.RUNE_POUCH_QUANTITY_5, VarbitID.RUNE_POUCH_QUANTITY_6,
+	};
 	/** Task completion chat prefixes so cancelling/skipping a task with <= 15 left never fabricates completion. */
 	static final String TASK_DONE_PREFIX = "You have completed your task";
 	static final String TASK_DONE_STREAK_PREFIX = "You've completed ";
@@ -258,6 +270,7 @@ public class SlayerHelper
 		if (event.getContainerId() == InventoryID.BANK && event.getItemContainer() != null)
 		{
 			bankGear.onBank(event.getItemContainer().getItems());
+			updateCarried();
 		}
 		if (event.getContainerId() == InventoryID.INV || event.getContainerId() == InventoryID.WORN)
 		{
@@ -275,6 +288,7 @@ public class SlayerHelper
 		}
 		List<Integer> ids = new ArrayList<>();
 		List<Item[]> containers = new ArrayList<>();
+		boolean hasRunePouch = false;
 		for (int container : new int[]{InventoryID.INV, InventoryID.WORN})
 		{
 			ItemContainer items = client.getItemContainer(container);
@@ -283,7 +297,32 @@ public class SlayerHelper
 				containers.add(items.getItems());
 				for (Item item : items.getItems())
 				{
-					ids.add(item.getId());
+					int id = item.getId();
+					ids.add(id);
+					if (id == ItemID.BH_RUNE_POUCH || id == ItemID.BH_RUNE_POUCH_TROUVER
+						|| id == ItemID.DIVINE_RUNE_POUCH || id == ItemID.DIVINE_RUNE_POUCH_TROUVER)
+					{
+						hasRunePouch = true;
+					}
+				}
+			}
+		}
+		if (hasRunePouch)
+		{
+			EnumComposition runes = client.getEnum(EnumID.RUNEPOUCH_RUNE);
+			if (runes != null)
+			{
+				for (int i = 0; i < RUNE_POUCH_TYPES.length; i++)
+				{
+					int type = client.getVarbitValue(RUNE_POUCH_TYPES[i]);
+					if (type > 0 && client.getVarbitValue(RUNE_POUCH_AMOUNTS[i]) > 0)
+					{
+						int runeId = runes.getIntValue(type);
+						if (runeId > 0)
+						{
+							ids.add(runeId);
+						}
+					}
 				}
 			}
 		}

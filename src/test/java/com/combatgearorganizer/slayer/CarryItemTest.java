@@ -118,8 +118,44 @@ public class CarryItemTest
 	{
 		assertTrue(suggested(variant("Nechryael", "Nechryael"), false).contains(CarryItem.SEED_BOX));
 		assertTrue(suggested(variant("Aberrant spectres", "Aberrant spectre"), false).contains(CarryItem.HERB_SACK));
-		// Gargoyles drop no bones, ashes, herbs or seeds worth a slot
-		assertTrue(suggested(variant("Gargoyles", "Gargoyle"), false).isEmpty());
+		// Gargoyles drop frequent alchables, but no bones, ashes, herbs or seeds worth a slot
+		assertEquals(EnumSet.of(CarryItem.HIGH_ALCHEMY), suggested(variant("Gargoyles", "Gargoyle"), false));
+		// Giant spiders drop no bones, ashes, herbs, seeds or valuable alchables
+		assertTrue(suggested(variant("Spiders", "Giant spider"), false).isEmpty());
+	}
+
+	@Test
+	public void highAlchemySuggestedForAlchTasks()
+	{
+		String[][] alchTasks = {
+			{"Gargoyles", "Gargoyle"}, {"Nechryael", "Nechryael"}, {"Nechryael", "Greater Nechryael"},
+			{"Dust devils", "Dust devil"}, {"Kurask", "Kurask"}, {"Wyrms", "Wyrm"}, {"Drakes", "Drake"},
+			{"Lizardmen", "Lizardman shaman"}, {"Basilisks", "Basilisk Knight"}, {"Vampyres", "Vyrewatch Sentinel"},
+			{"Hydras", "Alchemical Hydra"}, {"Skeletal wyverns", "Skeletal Wyvern"}, {"Metal dragons", "Rune dragon"},
+			{"Black dragons", "Brutal black dragon"}, {"Smoke devils", "Smoke devil"}, {"Bloodveld", "Mutated Bloodveld"},
+		};
+		for (String[] m : alchTasks)
+		{
+			assertTrue(m[1], suggested(variant(m[0], m[1]), false).contains(CarryItem.HIGH_ALCHEMY));
+		}
+		String[][] nonAlch = {
+			{"Abyssal demons", "Abyssal demon"}, {"Hellhounds", "Hellhound"}, {"Ankou", "Ankou"},
+			{"Bloodveld", "Bloodveld"}, {"Fire giants", "Fire giant"}, {"Scorpions", "Scorpion"},
+		};
+		for (String[] m : nonAlch)
+		{
+			assertFalse(m[1], suggested(variant(m[0], m[1]), false).contains(CarryItem.HIGH_ALCHEMY));
+		}
+		// Nature runes, Explorer's ring 4 (free High Alchs) and charged Bryophyta's staff tick it
+		assertEquals(EnumSet.of(CarryItem.HIGH_ALCHEMY),
+			CarryItem.carried(Collections.singletonList(ItemID.NATURERUNE)));
+		assertEquals(EnumSet.of(CarryItem.HIGH_ALCHEMY),
+			CarryItem.carried(Collections.singletonList(ItemID.LUMBRIDGE_RING_ELITE)));
+		assertEquals(EnumSet.of(CarryItem.HIGH_ALCHEMY),
+			CarryItem.carried(Collections.singletonList(ItemID.NATURE_STAFF_CHARGED)));
+		// Explorer's ring 3 only casts Low Alch, and uncharged Bryophyta's staff holds no nature runes
+		assertTrue(CarryItem.carried(Collections.singletonList(ItemID.LUMBRIDGE_RING_HARD)).isEmpty());
+		assertTrue(CarryItem.carried(Collections.singletonList(ItemID.NATURE_STAFF_UNCHARGED)).isEmpty());
 	}
 
 	@Test

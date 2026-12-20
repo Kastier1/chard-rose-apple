@@ -6,9 +6,12 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import lombok.Data;
 
 /**
@@ -143,6 +146,23 @@ public class GoalData
 			}
 		}
 		return null;
+	}
+
+	/** Every distinct assignable task name across all masters, sorted alphabetically. */
+	public List<String> allTaskNames()
+	{
+		Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+		for (Master m : masters)
+		{
+			for (Task t : m.getTasks())
+			{
+				if (t.getTask() != null && !t.getTask().isEmpty())
+				{
+					names.add(t.getTask());
+				}
+			}
+		}
+		return Collections.unmodifiableList(new ArrayList<>(names));
 	}
 
 	/** Finds a task's name by game taskId across all masters, or null when unknown. */

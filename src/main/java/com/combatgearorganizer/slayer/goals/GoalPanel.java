@@ -60,7 +60,7 @@ public class GoalPanel extends JPanel
 	@Value
 	public static class State
 	{
-		public static final State NONE = new State(TrainingGoal.NONE, PlayerLevels.UNKNOWN, 0, 0, 0, null, null);
+		public static final State NONE = new State(TrainingGoal.NONE, PlayerLevels.UNKNOWN, 0, 0, 0, null, null, null);
 
 		TrainingGoal goal;
 		PlayerLevels levels;
@@ -72,12 +72,34 @@ public class GoalPanel extends JPanel
 		String taskName;
 		/** Where Konar sent the player, or null. */
 		String konarArea;
+		/** The hunted task name when {@link #goal} is {@link TrainingGoal#HUNT_TASK}, or null. */
+		String targetTask;
+
+		public State(TrainingGoal goal, PlayerLevels levels, int blockSlots, int masterId, int taskId,
+			String taskName, String konarArea)
+		{
+			this(goal, levels, blockSlots, masterId, taskId, taskName, konarArea, null);
+		}
+
+		public State(TrainingGoal goal, PlayerLevels levels, int blockSlots, int masterId, int taskId,
+			String taskName, String konarArea, String targetTask)
+		{
+			this.goal = goal;
+			this.levels = levels;
+			this.blockSlots = blockSlots;
+			this.masterId = masterId;
+			this.taskId = taskId;
+			this.taskName = taskName;
+			this.konarArea = konarArea;
+			this.targetTask = targetTask;
+		}
 	}
 
 	private final GoalAdvisor advisor;
 	private final Function<TrainingGoal, String> savedMasterLoader;
 	private final BiConsumer<TrainingGoal, String> onMasterPicked;
 	private final JComboBox<TrainingGoal> goalBox = new JComboBox<>(TrainingGoal.values());
+	private final JComboBox<String> targetTaskBox = new JComboBox<>();
 	private final JComboBox<String> masterBox = new JComboBox<>();
 	private final JPanel content = new JPanel();
 	private State state = State.NONE;
@@ -87,11 +109,18 @@ public class GoalPanel extends JPanel
 
 	public GoalPanel(GoalAdvisor advisor, Consumer<TrainingGoal> onGoalPicked)
 	{
-		this(advisor, onGoalPicked, g -> null, (g, m) -> { });
+		this(advisor, onGoalPicked, g -> null, (g, m) -> { }, t -> { });
 	}
 
 	public GoalPanel(GoalAdvisor advisor, Consumer<TrainingGoal> onGoalPicked,
 		Function<TrainingGoal, String> savedMasterLoader, BiConsumer<TrainingGoal, String> onMasterPicked)
+	{
+		this(advisor, onGoalPicked, savedMasterLoader, onMasterPicked, t -> { });
+	}
+
+	public GoalPanel(GoalAdvisor advisor, Consumer<TrainingGoal> onGoalPicked,
+		Function<TrainingGoal, String> savedMasterLoader, BiConsumer<TrainingGoal, String> onMasterPicked,
+		Consumer<String> onTargetTaskPicked)
 	{
 		this.advisor = advisor;
 		this.savedMasterLoader = savedMasterLoader;
@@ -104,7 +133,7 @@ public class GoalPanel extends JPanel
 		top.setOpaque(false);
 		top.add(title("Training goal"));
 		goalBox.setAlignmentX(LEFT_ALIGNMENT);
-		goalBox.setPrototypeDisplayValue(TrainingGoal.ICE_BARRAGE);
+		goalBox.setPrototypeDisplayValue(TrainingGoal.PROFIT);
 		goalBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, goalBox.getPreferredSize().height));
 		goalBox.setToolTipText(tip("What you want out of your slayer tasks. Also in the plugin settings."));
 		goalBox.addActionListener(e ->
@@ -118,6 +147,25 @@ public class GoalPanel extends JPanel
 		top.add(goalBox);
 		top.add(Box.createVerticalStrut(6));
 		add(top, BorderLayout.NORTH);
+
+		for (String taskName : advisor.getData().allTaskNames())
+		{
+			targetTaskBox.addItem(taskName);
+		}
+		targetTaskBox.setAlignmentX(LEFT_ALIGNMENT);
+		targetTaskBox.setPrototypeDisplayValue("Fossil Island wyverns");
+		targetTaskBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, targetTaskBox.getPreferredSize().height));
+		targetTaskBox.setToolTipText(tip("Pick the specific Slayer task you are hunting (e.g. Lizardmen or Hydras)."));
+		targetTaskBox.addActionListener(e ->
+		{
+			String picked = (String) targetTaskBox.getSelectedItem();
+			if (!updating && state.getGoal() == TrainingGoal.HUNT_TASK && picked != null
+				&& !picked.equals(advisor.normalizeTarget(state.getTargetTask())))
+			{
+				pickedMasters.remove(TrainingGoal.HUNT_TASK);
+				onTargetTaskPicked.accept(picked);
+			}
+		});
 
 		content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 		content.setOpaque(false);
@@ -184,7 +232,17 @@ public class GoalPanel extends JPanel
 				content.add(wrapped(PICK_A_GOAL, ColorScheme.LIGHT_GRAY_COLOR));
 				return;
 			}
-			List<GoalAdvisor.MasterPlan> plans = advisor.plans(state.getGoal(), state.getLevels(), state.getBlockSlots());
+			String huntTarget = state.getGoal() == TrainingGoal.HUNT_TASK
+				? advisor.normalizeTarget(state.getTargetTask()) : null;
+			if (huntTarget != null)
+			{
+				content.add(section("Target task"));
+				targetTaskBox.setSelectedItem(huntTarget);
+				content.add(targetTaskBox);
+				content.add(Box.createVerticalStrut(6));
+			}
+			List<GoalAdvisor.MasterPlan> plans = advisor.plans(state.getGoal(), huntTarget, state.getLevels(),
+				state.getBlockSlots());
 			if (plans.isEmpty())
 			{
 				content.add(wrapped("No data for this goal.", SKIP_COLOR));
@@ -192,8 +250,8 @@ public class GoalPanel extends JPanel
 			}
 			drawAccountSummary();
 			drawGoalWarnings();
-			drawCurrentTask();
-			drawRanking(plans);
+			drawCurrentTask(huntTarget);
+			drawRanking(plans, huntTarget);
 			String pickedMaster = pickedMasterFor(state.getGoal());
 			GoalAdvisor.MasterPlan shown = plans.get(0);
 			for (GoalAdvisor.MasterPlan p : plans)
@@ -214,7 +272,7 @@ public class GoalPanel extends JPanel
 			content.add(section("Plan for"));
 			content.add(masterBox);
 			content.add(Box.createVerticalStrut(4));
-			drawPlan(shown);
+			drawPlan(shown, huntTarget);
 			content.add(Box.createVerticalStrut(8));
 			String footer = state.getLevels().isUnlocksKnown()
 				? LIVE_DATA_NOTE
@@ -299,13 +357,13 @@ public class GoalPanel extends JPanel
 		}
 	}
 
-	private void drawCurrentTask()
+	private void drawCurrentTask(String huntTarget)
 	{
 		if (state.getMasterId() <= 0)
 		{
 			return;
 		}
-		GoalAdvisor.Verdict v = advisor.verdict(state.getGoal(), state.getLevels(), state.getBlockSlots(),
+		GoalAdvisor.Verdict v = advisor.verdict(state.getGoal(), huntTarget, state.getLevels(), state.getBlockSlots(),
 			state.getMasterId(), state.getTaskId(), state.getTaskName(), state.getKonarArea());
 		if (v == null)
 		{
@@ -322,15 +380,31 @@ public class GoalPanel extends JPanel
 		content.add(Box.createVerticalStrut(8));
 	}
 
-	private void drawRanking(List<GoalAdvisor.MasterPlan> plans)
+	private void drawRanking(List<GoalAdvisor.MasterPlan> plans, String huntTarget)
 	{
 		content.add(section("Masters, best first"));
-		content.add(wrapped(RANKING_NOTE, MUTED_COLOR));
+		String rankingNote = huntTarget != null
+			? "Chance to roll " + huntTarget + " after blocks, and net points per task."
+			: RANKING_NOTE;
+		content.add(wrapped(rankingNote, MUTED_COLOR));
 		int shown = 0;
 		for (GoalAdvisor.MasterPlan p : plans)
 		{
 			if (p.isUsable() && p.getDoChance() <= 0)
 			{
+				if (huntTarget == null)
+				{
+					continue;
+				}
+				if (shown++ >= 6)
+				{
+					break;
+				}
+				String reason = p.getLeftOut().stream()
+					.filter(l -> l.getTask().equals(huntTarget))
+					.map(l -> l.getWhy().replaceFirst("^Needs", "needs"))
+					.findFirst().orElse("can't assign yet");
+				content.add(wrapped(p.getMaster().getMaster() + ": " + reason, MUTED_COLOR));
 				continue;
 			}
 			if (shown++ >= 6)
@@ -345,7 +419,7 @@ public class GoalPanel extends JPanel
 			}
 			Color c = shown == 1 ? DO_COLOR : ColorScheme.LIGHT_GRAY_COLOR;
 			String right = GoalAdvisor.percent(p.getDoChance()) + pointsShort(p);
-			content.add(pairRow(name, right, c, rankingTip(p)));
+			content.add(pairRow(name, right, c, rankingTip(p, huntTarget)));
 		}
 	}
 
@@ -354,21 +428,48 @@ public class GoalPanel extends JPanel
 		return p.getNetPoints() == null ? "" : ", " + signed(p.getNetPoints()) + " pts";
 	}
 
-	private String rankingTip(GoalAdvisor.MasterPlan p)
+	private String rankingTip(GoalAdvisor.MasterPlan p, String huntTarget)
 	{
 		String choices = p.getChoices() > 1 ? " (best of " + p.getChoices() + " offered)" : "";
-		return tip("Chance a task" + choices + " suits " + state.getGoal().getLabel() + ": "
+		String goalName = huntTarget != null ? "Hunt " + huntTarget : state.getGoal().getLabel();
+		String unlockNote = p.getTargetUnlockNeeded() != null
+			? " Requires unlock: " + p.getTargetUnlockNeeded() + "." : "";
+		return tip("Chance a task" + choices + " suits " + goalName + ": "
 			+ GoalAdvisor.percent(p.getDoChance()) + " with " + p.getBlocks().size() + " blocks, "
-			+ GoalAdvisor.percent(p.getDoChanceNoBlocks()) + " without."
+			+ GoalAdvisor.percent(p.getDoChanceNoBlocks()) + " without." + unlockNote
 			+ (p.getNetPoints() == null ? "" : " Net points per task done after skips: " + signed(p.getNetPoints()) + "."));
 	}
 
-	private void drawPlan(GoalAdvisor.MasterPlan p)
+	private void drawPlan(GoalAdvisor.MasterPlan p, String huntTarget)
 	{
 		GoalData.Master m = p.getMaster();
 		if (!p.isUsable())
 		{
 			content.add(wrapped(p.getWhyNot() + " to get tasks from " + m.getMaster() + ".", SKIP_COLOR));
+		}
+		if (p.getTargetUnlockNeeded() != null)
+		{
+			String unlockText;
+			if (PlayerLevels.WILDY_MORE_SLAYER.equals(p.getTargetUnlockNeeded()))
+			{
+				unlockText = "Toggle \"I Wildy More Slayer\" ON (free) at Krystilia to roll " + huntTarget + ".";
+			}
+			else if (PlayerLevels.STOP_THE_WYVERN.equals(p.getTargetUnlockNeeded()))
+			{
+				unlockText = "Toggle \"Stop the Wyvern\" OFF at a Slayer master to roll " + huntTarget + ".";
+			}
+			else if (p.isLiveBlocksKnown())
+			{
+				unlockText = "Buy the \"" + p.getTargetUnlockNeeded() + "\" unlock to roll " + huntTarget
+					+ " at " + m.getMaster() + " (currently locked).";
+			}
+			else
+			{
+				unlockText = "Requires the \"" + p.getTargetUnlockNeeded() + "\" Slayer reward unlock at "
+					+ m.getMaster() + ".";
+			}
+			content.add(wrapped(unlockText, SKIP_COLOR));
+			content.add(Box.createVerticalStrut(4));
 		}
 		if (p.getNote() != null)
 		{
@@ -377,11 +478,12 @@ public class GoalPanel extends JPanel
 		}
 		String skipsText = Double.isInfinite(p.getSkipsPerTask()) ? "every task"
 			: String.format(Locale.ROOT, "%.1f", p.getSkipsPerTask()) + " skips";
+		String subject = huntTarget != null ? "chance to roll " + huntTarget : "of tasks suit the goal";
 		String summary;
 		if (p.isLiveBlocksKnown() && !p.getBlocks().isEmpty()
 			&& p.getMatchedBlocks() == p.getBlocks().size() && p.getBlockedDoTasks().isEmpty())
 		{
-			summary = GoalAdvisor.percent(p.getDoChance()) + " of tasks suit the goal - all "
+			summary = GoalAdvisor.percent(p.getDoChance()) + " " + subject + " - all "
 				+ p.getBlocks().size() + " recommended blocks are set! About " + skipsText + " for each task you do.";
 		}
 		else if (p.isLiveBlocksKnown() && !p.getCurrentBlockedIds().isEmpty())
@@ -392,7 +494,7 @@ public class GoalPanel extends JPanel
 		}
 		else
 		{
-			summary = GoalAdvisor.percent(p.getDoChance()) + " of tasks suit the goal after blocking ("
+			summary = GoalAdvisor.percent(p.getDoChance()) + " " + subject + " after blocking ("
 				+ GoalAdvisor.percent(p.getDoChanceNoBlocks()) + " before). About " + skipsText
 				+ " for each task you do.";
 		}
@@ -438,8 +540,9 @@ public class GoalPanel extends JPanel
 			content.add(section("Unblock for this goal"));
 			for (GoalAdvisor.TaskOdds t : p.getBlockedDoTasks())
 			{
+				String goalName = huntTarget != null ? "Hunt " + huntTarget : state.getGoal().getLabel();
 				String tooltip = tip("Currently blocked at " + m.getMaster() + ", but " + t.getTask()
-					+ " is a good task for " + state.getGoal().getLabel() + ". Unblock it to free a slot.");
+					+ " is a good task for " + goalName + ". Unblock it to free a slot.");
 				content.add(pairRow(t.getTask(), "blocked", BLOCK_COLOR, tooltip));
 			}
 		}

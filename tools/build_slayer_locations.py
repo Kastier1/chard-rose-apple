@@ -338,25 +338,42 @@ CARRY_BY_DROP = [
     ("gemBag", re.compile(r"^uncut (sapphire|emerald|ruby|diamond|dragonstone)$", re.IGNORECASE), 50),
     ("soulBearer", re.compile(r"^ensouled .* head$", re.IGNORECASE), 50),
 ]
+# Unstackable high-alch equipment drops (at least 2,000 GP High Alch value) worth bringing High Alchemy for
+ALCH_GEAR = re.compile(
+    r"^(?:(?:Rune|Adamant|Mithril|Dragon|Mystic|Granite|Lava|Splitbark|Black|Blue|Red)\s+"
+    r"(?:full helm|med helm|platebody|chainbody|platelegs|plateskirt|kiteshield|sq shield|scimitar|longsword|sword|"
+    r"2h sword|battleaxe|warhammer|mace|halberd|dagger|spear|hasta|axe|pickaxe|boots|gloves|shield|maul|legs|body|helm|"
+    r"hat|robe top|robe bottom|air staff|water staff|earth staff|fire staff|lava staff|mud staff|steam staff|"
+    r"smoke staff|dust staff|mist staff|d'hide body|d'hide chaps|d'hide vambs?|d'hide vambraces|crossbow)"
+    r"|(?:Air|Water|Earth|Fire|Lava|Mud|Steam|Smoke|Dust|Mist)?\s*battlestaff"
+    r"|Runite\s+limbs"
+    r"|Mystic\s+robe\s+(?:top|bottom)(?:\s+\([^)]+\))?)$",
+    re.IGNORECASE,
+)
+MIN_ALCH_VALUE = 2000
+ALCH_EVERY = 15
 # Breath attacks that a shield or potion protects against (wiki Dragonfire page). Dragonfire: an anti-dragon shield
 # (or dragonfire shield, ward, ancient wyvern shield) and/or an antifire potion. Wyverns' icy breath: only an elemental,
 # mind, dragonfire or ancient wyvern shield; an anti-dragon shield and antifire potions do nothing.
 BREATH_CARRY = [("Dragonfire", "dragonfire"), ("Icy breath", "wyvernShield")]
 # Drakes' volcanic breath counts as dragonfire, but they don't need protection: a step aside dodges it (wiki Drake page)
 NO_BREATH_PROTECTION = {"Drake"}
-CARRY_KEYS = ({"bonecrusher", "heavyBonesack", "ashSanctifier", "ectoplasmator"} | {k for _, k in BREATH_CARRY}
+CARRY_KEYS = ({"bonecrusher", "heavyBonesack", "ashSanctifier", "ectoplasmator", "highAlchemy"}
+              | {k for _, k in BREATH_CARRY}
               | {k for k, _, _ in CARRY_BY_DROP})
 
 
-def drop_rate(rows, pattern):
+def drop_rate(rows, pattern, min_ha=0):
     """About how many matching drops per kill, for the best version in one page's drop rows.
 
     A page with several versions (e.g. the Catacombs one) lists each version's table one after another, so a new table
     starts when the first matching item comes round again; the tables are rated on their own, not added together.
     """
     best, rate, seen, first = 0.0, 0.0, set(), None
-    for item, rarity, *_ in rows:
-        if not pattern.search(item) or item.lower() in NOT_SEEDS:
+    for row in rows:
+        item, rarity = row[0], row[1]
+        ha = row[3] if len(row) > 3 else 0
+        if ha < min_ha or not pattern.search(item) or item.lower() in NOT_SEEDS:
             continue
         if item == first:
             best, rate, seen = max(best, rate), 0.0, set()
@@ -374,8 +391,9 @@ def carry_for(pages, wiki):
     for drakes.
     Bonecrusher: always drops bones (the data counts no tertiary bones: long and curved bones aren't "...bones").
     Ash sanctifier: always drops demonic ashes, except Skotizo. Ectoplasmator: the monster is spectral. Sacks and bags:
-    the drop turns up often enough, counted per kill from the drop table. A monster with several pages or versions
-    counts its best one, so versions aren't added together.
+    the drop turns up often enough, counted per kill from the drop table. High Alchemy: equipment drops worth at least
+    2,000 GP high alch turn up at least 1 in 15 kills. A monster with several pages or versions counts its best one, so
+    versions aren't added together.
     """
     drops = [r for p in sorted(pages) for r in wiki.get("drops", {}).get(p, [])]
     always = {r[0].lower() for r in drops if r[1] == "Always"}
@@ -395,6 +413,9 @@ def carry_for(pages, wiki):
         best = max((drop_rate(wiki.get("drops", {}).get(p, []), pattern) for p in pages), default=0.0)
         if best >= 1 / every:
             carry.append({"item": key, "per": max(1, round(1 / best))})
+    alch_best = max((drop_rate(wiki.get("drops", {}).get(p, []), ALCH_GEAR, MIN_ALCH_VALUE) for p in pages), default=0.0)
+    if alch_best >= 1 / ALCH_EVERY:
+        carry.append({"item": "highAlchemy", "per": max(1, round(1 / alch_best))})
     return carry
 
 

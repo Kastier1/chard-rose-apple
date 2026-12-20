@@ -15,10 +15,17 @@ public enum TrainingGoal
 	ICE_BARRAGE("iceBarrage", "Magic: Burst / Barrage"),
 	SLAYER_XP("slayerXp", "Fast Slayer XP"),
 	SLAYER_POINTS("slayerPoints", "Slayer Points"),
-	PROFIT("profit", "Profit / Bossing");
+	PROFIT("profit", "Money Making / Bossing"),
+	HUNT_TASK("huntTask", "Hunt Specific Task");
 
 	private final String key;
 	private final String label;
+
+	/** True when this goal is built dynamically (e.g. hunting a user-chosen task) rather than read from slayer_goals.json. */
+	public boolean isDynamic()
+	{
+		return this == HUNT_TASK;
+	}
 
 	@Override
 	public String toString()

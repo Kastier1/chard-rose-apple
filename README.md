@@ -121,14 +121,17 @@ change your mind. Items you untag drop out of the layout on the next sort.
 - **Compact panel** – the slayer panel shows only the task, its progress, the route line and the places with their
   Go buttons; the monster details and drops are hidden (off by default).
 - **Training goal** – what you want out of your slayer tasks (default none): *Magic: Burst / Barrage*,
-  *Fast Slayer XP*, *Slayer Points*, or *Profit / Bossing*. See *Training goal* below.
+  *Fast Slayer XP*, *Slayer Points*, *Money Making / Bossing*, or *Hunt Specific Task*. See *Training goal* below.
 - **Block slots** – 0 (default) reads your real block slots automatically from Quest Points (1 per 50 up to 6) and
   the Elite Lumbridge & Draynor Diary (+1 = 7 max; Mortimer is always capped at 2). Set 1–7 to override for planning.
 
 ## Training goal
 
-Pick a goal (**Magic: Burst / Barrage**, **Fast Slayer XP**, **Slayer Points**, or **Profit / Bossing**) in the side
-panel's **Goal** tab or the settings. The tab then shows:
+Pick a goal (**Magic: Burst / Barrage**, **Fast Slayer XP**, **Slayer Points**, **Money Making / Bossing**, or
+**Hunt Specific Task**) in the side panel's **Goal** tab or the settings. In **Hunt Specific Task** mode, pick any
+assignable Slayer task (such as *Lizardmen*, *Hydras*, or *Basilisks*) to rank the masters that assign it by exact
+roll chance, generate an optimal block list, and see required Slayer unlocks (like *Reptile got ripped* or *Basilocked*).
+The tab then shows:
 
 - **Masters, best first** – for each master you can use (99 Slayer bypasses combat requirements), the share of tasks
   that suit the goal once you block the worst ones, and the net points per task done after skips (streak bonuses
@@ -234,6 +237,8 @@ A side panel shows your current task, kills left, and every place you can do it.
   - **Herb sack** and **seed box** when herbs or seeds drop about once in 30 kills or more often
   - **Gem bag** (or gem sack) and **soul bearer** when uncut gems or ensouled heads drop about once in 50 kills or
     more often
+  - **High Alchemy** when valuable alchable equipment (2,000+ GP high alch) drops about once in 15 kills or more often
+    (ticked by Nature runes in your inventory or Rune pouch, Explorer's ring 4, or a charged Bryophyta's staff)
   - **Looting bag** when every place shown is in the Wilderness
 
   Hover an item to see why, for example "Herb sack: Grimy herbs drop about 1 in 4 kills". The rules follow the

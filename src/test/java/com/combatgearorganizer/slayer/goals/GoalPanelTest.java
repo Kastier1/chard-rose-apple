@@ -182,6 +182,39 @@ public class GoalPanelTest
 	}
 
 	@Test
+	public void huntSpecificTaskShowsTargetPickerAndUnlockNotice() throws Exception
+	{
+		AtomicReference<String> pickedTarget = new AtomicReference<>();
+		SwingUtilities.invokeAndWait(() ->
+		{
+			GoalPanel p = new GoalPanel(advisor, g -> { }, g -> null, (g, m) -> { }, pickedTarget::set);
+			PlayerLevels locked = PlayerLevels.of(99, 126, 99, 99, 99, 99, true, 0, 500, 6, 50, 0, false,
+				Collections.emptySet(), Collections.emptySet(), true, Collections.emptySet(), Collections.emptyMap());
+			p.update(new GoalPanel.State(TrainingGoal.HUNT_TASK, locked, 0, SlayerMasters.DURADEL, 90,
+				"Lizardmen", null, "Lizardmen"));
+			String all = text(p);
+			assertTrue(all, all.contains("Target task"));
+			assertTrue(all, all.contains("Reptile got ripped"));
+			assertTrue(all, all.contains("Lizardmen: do it"));
+			assertTrue(all, all.contains("Metal dragons"));
+
+			// Switching target task reports it
+			@SuppressWarnings("unchecked")
+			javax.swing.JComboBox<String> targetBox = find(p, javax.swing.JComboBox.class).get(1);
+			targetBox.setSelectedItem("Hydras");
+			assertEquals("Hydras", pickedTarget.get());
+
+			// Once unlocked, the unlock warning disappears
+			PlayerLevels unlocked = PlayerLevels.of(99, 126, 99, 99, 99, 99, true, 0, 500, 6, 50, 0, false,
+				Collections.emptySet(), Collections.emptySet(), true,
+				Collections.singleton("Reptile got ripped"), Collections.emptyMap());
+			p.update(new GoalPanel.State(TrainingGoal.HUNT_TASK, unlocked, 0, SlayerMasters.DURADEL, 90,
+				"Lizardmen", null, "Lizardmen"));
+			assertFalse(text(p).contains("currently locked"));
+		});
+	}
+
+	@Test
 	public void everyGoalAndMasterRendersWithinSidebarWidthAndWrapsTooltips() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->
@@ -198,7 +231,9 @@ public class GoalPanelTest
 				p.setSize(new Dimension(PluginPanel.PANEL_WIDTH - 20, 2000));
 				p.doLayout();
 				@SuppressWarnings("unchecked")
-				javax.swing.JComboBox<String> masters = find(p, javax.swing.JComboBox.class).get(1);
+				List<javax.swing.JComboBox> boxes = find(p, javax.swing.JComboBox.class);
+				@SuppressWarnings("unchecked")
+				javax.swing.JComboBox<String> masters = boxes.get(boxes.size() - 1);
 				for (int i = 0; i < masters.getItemCount(); i++)
 				{
 					String name = masters.getItemAt(i).replaceFirst(" .*", "");

@@ -15,6 +15,7 @@ public interface CombatGearOrganizerConfig extends Config
 	String TAG_NAME_KEY = "tagName";
 	String GROUPING_KEY = "grouping";
 	String TRAINING_GOAL_KEY = "trainingGoal";
+	String HUNT_TARGET_KEY = "huntTargetTask";
 
 	@ConfigSection(
 		name = "Slayer",

@@ -102,7 +102,7 @@ public class GoalAdvisorTest
 		}
 		for (TrainingGoal goal : TrainingGoal.values())
 		{
-			if (goal != TrainingGoal.NONE)
+			if (goal != TrainingGoal.NONE && !goal.isDynamic())
 			{
 				assertNotNull(goal.name(), data.goal(goal));
 			}
@@ -382,6 +382,71 @@ public class GoalAdvisorTest
 		assertTrue(krystiliaOff.getDoTasks().stream().noneMatch(t -> t.getTask().equals("Dust devils")));
 		assertTrue(krystiliaOff.getLeftOut().stream()
 			.anyMatch(l -> l.getTask().equals("Dust devils") && l.getWhy().contains("free")));
+	}
+
+	@Test
+	public void huntSpecificTaskRanksMastersAndSurfacesUnlocks()
+	{
+		// 1. Hunting Lizardmen: only the 4 masters that assign Lizardmen are returned, ranked by target roll chance
+		List<GoalAdvisor.MasterPlan> lizardPlans = advisor.plans(TrainingGoal.HUNT_TASK, "Lizardmen", MAXED, 6);
+		assertEquals(4, lizardPlans.size());
+		Set<String> lizardMasters = lizardPlans.stream().map(p -> p.getMaster().getMaster()).collect(Collectors.toSet());
+		assertTrue(lizardMasters.contains("Konar"));
+		assertTrue(lizardMasters.contains("Duradel"));
+		assertTrue(lizardMasters.contains("Nieve"));
+		assertTrue(lizardMasters.contains("Chaeldar"));
+		for (int i = 1; i < lizardPlans.size(); i++)
+		{
+			assertTrue(lizardPlans.get(i - 1).getDoChance() >= lizardPlans.get(i).getDoChance());
+		}
+		GoalAdvisor.MasterPlan best = lizardPlans.get(0);
+		assertEquals(1, best.getDoTasks().size());
+		assertEquals("Lizardmen", best.getDoTasks().get(0).getTask());
+		assertEquals(6, best.getBlocks().size());
+		assertTrue(best.getBlocks().stream().noneMatch(b -> b.getTask().equals("Lizardmen")));
+		assertEquals("Reptile got ripped", best.getTargetUnlockNeeded());
+
+		// With Reptile got ripped unlocked, targetUnlockNeeded clears
+		PlayerLevels unlocked = PlayerLevels.of(99, 126, 99, 99, 99, 99, true, 0, 500, 7, 50, 0, false,
+			Collections.emptySet(), Collections.emptySet(), true,
+			Collections.singleton("Reptile got ripped"), Collections.emptyMap());
+		GoalAdvisor.MasterPlan duradelUnlocked = advisor.plan(TrainingGoal.HUNT_TASK, "Lizardmen",
+			SlayerMasters.DURADEL, unlocked, 0);
+		assertNull(duradelUnlocked.getTargetUnlockNeeded());
+		assertEquals(1, duradelUnlocked.getDoTasks().size());
+
+		// Live verdicts: target -> DO, heaviest skip -> BLOCK, other -> SKIP, wrong master -> switch master
+		GoalAdvisor.Verdict vDo = advisor.verdict(TrainingGoal.HUNT_TASK, "Lizardmen", unlocked, 0,
+			SlayerMasters.DURADEL, 90, "Lizardmen", null);
+		assertEquals(GoalAdvisor.Verdict.Kind.DO, vDo.getKind());
+		assertTrue(vDo.getText(), vDo.getText().contains("Hunt Lizardmen: do it"));
+
+		GoalAdvisor.Verdict vBlock = advisor.verdict(TrainingGoal.HUNT_TASK, "Lizardmen", unlocked, 0,
+			SlayerMasters.DURADEL, 127, "Metal dragons", null);
+		assertEquals(GoalAdvisor.Verdict.Kind.BLOCK, vBlock.getKind());
+
+		GoalAdvisor.Verdict vWrongMaster = advisor.verdict(TrainingGoal.HUNT_TASK, "Lizardmen", unlocked, 0,
+			SlayerMasters.TURAEL, 8, "Bats", null);
+		assertEquals(GoalAdvisor.Verdict.Kind.SKIP, vWrongMaster.getKind());
+		assertTrue(vWrongMaster.getText(), vWrongMaster.getText().contains("switch master"));
+		assertTrue(vWrongMaster.getTooltip(), vWrongMaster.getTooltip().contains("doesn't assign Lizardmen"));
+
+		// 2. Hunting Hydras: only Konar and Mortimer; low Slayer level marks Hydras as Can't get yet
+		List<GoalAdvisor.MasterPlan> hydraPlans = advisor.plans(TrainingGoal.HUNT_TASK, "Hydras",
+			PlayerLevels.of(80, 126, 99, 99, 99, 99), 6);
+		assertEquals(2, hydraPlans.size());
+		assertEquals(0.0, hydraPlans.get(0).getDoChance(), EPS);
+		assertTrue(hydraPlans.get(0).getLeftOut().stream()
+			.anyMatch(l -> l.getTask().equals("Hydras") && l.getWhy().equals("Needs 95 Slayer")));
+
+		// 3. Hunting Basilisks without Basilocked: masters that don't require Basilocked rank ahead when logged in
+		PlayerLevels noBasilocked = PlayerLevels.of(99, 126, 99, 99, 99, 99, true, 0, 500, 7, 50, 0, false,
+			Collections.emptySet(), Collections.emptySet(), true, Collections.emptySet(), Collections.emptyMap());
+		List<GoalAdvisor.MasterPlan> basiliskPlans = advisor.plans(TrainingGoal.HUNT_TASK, "Basilisks",
+			noBasilocked, 0);
+		assertNull("First master should not require Basilocked when player doesn't have it",
+			basiliskPlans.get(0).getTargetUnlockNeeded());
+		assertTrue(basiliskPlans.stream().anyMatch(p -> "Basilocked".equals(p.getTargetUnlockNeeded())));
 	}
 
 	@Test

@@ -60,6 +60,9 @@ public enum CarryItem
 		ItemID.GEM_BAG, ItemID.GEM_BAG, ItemID.GEM_BAG_OPEN, ItemID.GEM_SACK, ItemID.GEM_SACK_OPEN),
 	SOUL_BEARER("soulBearer", "Soul bearer", "Ensouled heads",
 		ItemID.ARCEUUS_SOULBEARER, ItemID.ARCEUUS_SOULBEARER),
+	// High Level Alchemy: Nature runes (including inside a rune pouch), Bryophyta's staff (charged), or Explorer's ring 4
+	HIGH_ALCHEMY("highAlchemy", "High Alchemy", "Valuable alchables",
+		ItemID.NATURERUNE, ItemID.NATURERUNE, ItemID.LUMBRIDGE_RING_ELITE, ItemID.NATURE_STAFF_CHARGED),
 	LOOTING_BAG(null, "Looting bag", "Holds loot in the Wilderness",
 		ItemID.LOOTING_BAG, ItemID.LOOTING_BAG, ItemID.LOOTING_BAG_OPEN);
 
@@ -167,6 +170,10 @@ public enum CarryItem
 					String why = c.getPer() != null
 						? item.reason + " drop about " + (c.getPer() <= 1 ? "every kill" : "1 in " + c.getPer() + " kills")
 						: item.reason;
+					if (item == HIGH_ALCHEMY)
+					{
+						why += "\nBring Nature runes (or Rune pouch / Explorer's ring 4) and fire runes";
+					}
 					out.add(new Suggestion(item, item.displayName + ": " + why));
 					break;
 				}

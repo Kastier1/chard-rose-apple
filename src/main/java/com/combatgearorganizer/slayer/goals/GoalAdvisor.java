@@ -4,10 +4,13 @@ import com.combatgearorganizer.slayer.SlayerMasters;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.Value;
 
 /**
@@ -32,6 +35,8 @@ public final class GoalAdvisor
 	static final int MORTIMER_THREE_CHOICES_TASKS = 50;
 	/** SLAYER_TARGET id for Fossil Island wyverns (removed by "Stop the Wyvern"). */
 	static final int FOSSIL_ISLAND_WYVERNS_TASK_ID = 106;
+	/** Default task pre-selected when switching to Hunt Specific Task. */
+	public static final String DEFAULT_HUNT_TASK = "Lizardmen";
 
 	public enum Rating
 	{
@@ -136,6 +141,12 @@ public final class GoalAdvisor
 		Double netPoints;
 		/** The goal's note for this master, or null. */
 		String note;
+		/**
+		 * When hunting a specific task that requires a Slayer reward unlock (or toggling off Stop the Wyvern) that
+		 * isn't currently enabled, names that unlock; null otherwise. The plan still models the odds assuming it is
+		 * unlocked so the player can compare masters and see the right block list.
+		 */
+		String targetUnlockNeeded;
 	}
 
 	/** What to do with the current task. */
@@ -193,29 +204,63 @@ public final class GoalAdvisor
 	 */
 	public List<MasterPlan> plans(TrainingGoal goal, PlayerLevels levels, int blockSlots)
 	{
+		return plans(goal, null, levels, blockSlots);
+	}
+
+	/**
+	 * Plans for every relevant master, best first. For {@link TrainingGoal#HUNT_TASK}, only masters that assign
+	 * {@code targetTask} are included, ranked by highest chance of rolling that task (with ready masters before
+	 * masters needing an unlock when live unlocks are known).
+	 */
+	public List<MasterPlan> plans(TrainingGoal goal, String targetTask, PlayerLevels levels, int blockSlots)
+	{
 		List<MasterPlan> out = new ArrayList<>();
-		GoalData.Goal g = data.goal(goal);
+		String huntTarget = goal == TrainingGoal.HUNT_TASK ? normalizeTarget(targetTask) : null;
+		GoalData.Goal g = resolveGoal(goal, huntTarget);
 		if (g == null)
 		{
 			return out;
 		}
 		for (GoalData.Master m : data.getMasters())
 		{
-			out.add(plan(g, m, levels, blockSlots));
+			if (huntTarget != null && !assignsTask(m, huntTarget))
+			{
+				continue;
+			}
+			out.add(plan(g, m, levels, blockSlots, huntTarget));
 		}
-		out.sort(Comparator.comparing((MasterPlan p) -> !p.isUsable())
-			.thenComparing(p -> p.getNetPoints() == null)
-			.thenComparing(Comparator.comparingDouble((MasterPlan p) -> p.getNetPoints() == null ? 0 : p.getNetPoints())
-				.reversed())
-			.thenComparing(Comparator.comparingDouble(MasterPlan::getDoChance).reversed()));
+		if (huntTarget != null)
+		{
+			boolean liveUnlocks = levels.isUnlocksKnown();
+			out.sort(Comparator.comparing((MasterPlan p) -> !p.isUsable())
+				.thenComparing(p -> p.getDoChance() <= 0)
+				.thenComparing(p -> liveUnlocks && p.getTargetUnlockNeeded() != null)
+				.thenComparing(Comparator.comparingDouble(MasterPlan::getDoChance).reversed())
+				.thenComparing(Comparator.comparingDouble((MasterPlan p) -> p.getNetPoints() == null
+					? Double.NEGATIVE_INFINITY : p.getNetPoints()).reversed()));
+		}
+		else
+		{
+			out.sort(Comparator.comparing((MasterPlan p) -> !p.isUsable())
+				.thenComparing(p -> p.getNetPoints() == null)
+				.thenComparing(Comparator.comparingDouble((MasterPlan p) -> p.getNetPoints() == null ? 0 : p.getNetPoints())
+					.reversed())
+				.thenComparing(Comparator.comparingDouble(MasterPlan::getDoChance).reversed()));
+		}
 		return out;
 	}
 
 	public MasterPlan plan(TrainingGoal goal, int masterId, PlayerLevels levels, int blockSlots)
 	{
-		GoalData.Goal g = data.goal(goal);
+		return plan(goal, null, masterId, levels, blockSlots);
+	}
+
+	public MasterPlan plan(TrainingGoal goal, String targetTask, int masterId, PlayerLevels levels, int blockSlots)
+	{
+		String huntTarget = goal == TrainingGoal.HUNT_TASK ? normalizeTarget(targetTask) : null;
+		GoalData.Goal g = resolveGoal(goal, huntTarget);
 		GoalData.Master m = data.master(masterId);
-		return g == null || m == null ? null : plan(g, m, levels, blockSlots);
+		return g == null || m == null ? null : plan(g, m, levels, blockSlots, huntTarget);
 	}
 
 	/**
@@ -225,29 +270,47 @@ public final class GoalAdvisor
 	public Verdict verdict(TrainingGoal goal, PlayerLevels levels, int blockSlots, int masterId, int taskId,
 		String taskName)
 	{
-		return verdict(goal, levels, blockSlots, masterId, taskId, taskName, null);
+		return verdict(goal, null, levels, blockSlots, masterId, taskId, taskName, null);
 	}
 
 	/** As above; {@code konarArea} is where Konar sent the player, or null. */
 	public Verdict verdict(TrainingGoal goal, PlayerLevels levels, int blockSlots, int masterId, int taskId,
 		String taskName, String konarArea)
 	{
-		MasterPlan plan = plan(goal, masterId, levels, blockSlots);
-		if (plan == null)
+		return verdict(goal, null, levels, blockSlots, masterId, taskId, taskName, konarArea);
+	}
+
+	/** As above; {@code targetTask} is the hunted task when {@code goal == TrainingGoal.HUNT_TASK}, or null. */
+	public Verdict verdict(TrainingGoal goal, String targetTask, PlayerLevels levels, int blockSlots, int masterId,
+		int taskId, String taskName, String konarArea)
+	{
+		String huntTarget = goal == TrainingGoal.HUNT_TASK ? normalizeTarget(targetTask) : null;
+		GoalData.Goal resolved = resolveGoal(goal, huntTarget);
+		MasterPlan plan = plan(goal, huntTarget, masterId, levels, blockSlots);
+		if (plan == null || resolved == null)
 		{
 			return null;
 		}
-		GoalData.Task task = find(plan.getMaster(), taskId, taskName);
+		GoalData.Master m = plan.getMaster();
+		String label = huntTarget != null ? "Hunt " + huntTarget : goal.getLabel().replaceFirst("^[^:]*: ", "");
+		if (huntTarget != null && !assignsTask(m, huntTarget))
+		{
+			List<MasterPlan> alternatives = plans(goal, huntTarget, levels, blockSlots);
+			String tryMasters = alternatives.stream().limit(3).map(p -> p.getMaster().getMaster())
+				.collect(Collectors.joining(", "));
+			String tip = m.getMaster() + " doesn't assign " + huntTarget + "."
+				+ (tryMasters.isEmpty() ? "" : " Try " + tryMasters + ".");
+			return new Verdict(Verdict.Kind.SKIP, label + ": switch master", tip);
+		}
+		GoalData.Task task = find(m, taskId, taskName);
 		if (task == null)
 		{
 			return null;
 		}
-		GoalData.Rated rated = rated(data.goal(goal), plan.getMaster(), task.getTask());
+		GoalData.Rated rated = rated(resolved, m, task.getTask());
 		Rating rating = Rating.of(rated == null ? null : rated.getRating());
-		String label = goal.getLabel().replaceFirst("^[^:]*: ", "");
 		String note = rated == null ? null : rated.getNote();
 		String xp = rated == null || rated.getXpHour() == null ? "" : " (" + rated.getXpHour() + " XP/h)";
-		GoalData.Master m = plan.getMaster();
 		String ptsNote = levels.getSlayerPoints() >= 0
 			? " You have " + levels.getSlayerPoints() + " Slayer points." : "";
 		GoalData.KonarPlaces places = rated == null || m.getId() != SlayerMasters.KONAR ? null : rated.getKonarPlaces();
@@ -258,10 +321,11 @@ public final class GoalAdvisor
 					+ String.join(", ", places.getGood()) + "." + ptsNote);
 		}
 		boolean block = plan.getBlocks().stream().anyMatch(b -> b.getTask().equals(task.getTask()));
+		String notTarget = huntTarget != null ? "Not " + huntTarget + ". " : "Not " + article(label) + " task. ";
 		if (block)
 		{
 			String skip = "skip (" + m.getSkipCost() + " pts)";
-			String tip = (rating.isDo() ? "Most places for this task are skips. " : "Not " + article(label) + " task. ")
+			String tip = (rating.isDo() ? "Most places for this task are skips. " : notTarget)
 				+ "Worth blocking at " + m.getMaster() + " (" + m.getBlockCost() + " points) if you have a slot."
 				+ ptsNote;
 			return new Verdict(Verdict.Kind.BLOCK, label + ": " + skip + ", or block", tip);
@@ -276,8 +340,76 @@ public final class GoalAdvisor
 			default:
 				String skip = "skip (" + m.getSkipCost() + " pts)";
 				return new Verdict(Verdict.Kind.SKIP, label + ": " + skip,
-					"Not " + article(label) + " task." + ptsNote);
+					notTarget.trim() + ptsNote);
 		}
+	}
+
+	/** Normalizes a hunt target task name to a valid assignable task (falling back to {@link #DEFAULT_HUNT_TASK}). */
+	public String normalizeTarget(String targetTask)
+	{
+		if (targetTask != null && !targetTask.trim().isEmpty())
+		{
+			String trimmed = targetTask.trim();
+			for (String name : data.allTaskNames())
+			{
+				if (name.equalsIgnoreCase(trimmed))
+				{
+					return name;
+				}
+			}
+		}
+		for (String name : data.allTaskNames())
+		{
+			if (name.equalsIgnoreCase(DEFAULT_HUNT_TASK))
+			{
+				return name;
+			}
+		}
+		List<String> all = data.allTaskNames();
+		return all.isEmpty() ? DEFAULT_HUNT_TASK : all.get(0);
+	}
+
+	private GoalData.Goal resolveGoal(TrainingGoal goal, String huntTarget)
+	{
+		if (goal == null || goal == TrainingGoal.NONE)
+		{
+			return null;
+		}
+		if (goal == TrainingGoal.HUNT_TASK)
+		{
+			return huntGoal(huntTarget != null ? huntTarget : normalizeTarget(null));
+		}
+		return data.goal(goal);
+	}
+
+	private static GoalData.Goal huntGoal(String targetTask)
+	{
+		GoalData.Goal g = new GoalData.Goal();
+		g.setKey(TrainingGoal.HUNT_TASK.getKey());
+		g.setName("Hunt " + targetTask);
+		GoalData.Rated r = new GoalData.Rated();
+		r.setTask(targetTask);
+		r.setRating("best");
+		r.setNote("Your target task. Block the heaviest other tasks and skip or Turael-skip the rest.");
+		g.setTasks(Collections.singletonList(r));
+		Map<String, String> notes = new HashMap<>();
+		notes.put("Konar", "Konar assigns a specific location on every task (plus Brimstone keys).");
+		notes.put("Krystilia", "Wilderness tasks only. Swapping a Krystilia task at Turael resets only your Wilderness streak (normal streak stays intact).");
+		notes.put("Mortimer", "Offers 2 task choices (3 after 50 tasks), which boosts target odds, but skips cost 100 pts and Turael cannot swap.");
+		g.setMasterNotes(notes);
+		return g;
+	}
+
+	private static boolean assignsTask(GoalData.Master m, String taskName)
+	{
+		for (GoalData.Task t : m.getTasks())
+		{
+			if (t.getTask().equalsIgnoreCase(taskName))
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static String article(String phrase)
@@ -324,7 +456,8 @@ public final class GoalAdvisor
 		return null;
 	}
 
-	private MasterPlan plan(GoalData.Goal g, GoalData.Master m, PlayerLevels levels, int configuredSlots)
+	private MasterPlan plan(GoalData.Goal g, GoalData.Master m, PlayerLevels levels, int configuredSlots,
+		String huntTarget)
 	{
 		// In OSRS, 99 Slayer bypasses combat level requirements for all Slayer masters
 		boolean ninetyNineSlayer = levels.isKnown() && levels.get("slayer") >= 99;
@@ -335,20 +468,38 @@ public final class GoalAdvisor
 		List<GoalData.Task> pool = new ArrayList<>();
 		List<LeftOut> leftOut = new ArrayList<>();
 		boolean krystilia = m.getId() == SlayerMasters.KRYSTILIA;
+		String targetUnlockNeeded = null;
 		for (GoalData.Task t : m.getTasks())
 		{
 			Rating rating = Rating.of(ratingOf(g, m, t.getTask()));
+			boolean isHuntTarget = huntTarget != null && t.getTask().equals(huntTarget);
 			if (t.getTaskId() == FOSSIL_ISLAND_WYVERNS_TASK_ID && levels.isStopTheWyvern())
 			{
-				continue;
+				if (isHuntTarget)
+				{
+					targetUnlockNeeded = PlayerLevels.STOP_THE_WYVERN;
+				}
+				else
+				{
+					continue;
+				}
 			}
 			if (t.getUnlock() != null && !levels.hasUnlock(t.getUnlock()))
 			{
-				String unlockWhy = PlayerLevels.WILDY_MORE_SLAYER.equals(t.getUnlock())
-					? "Toggle \"I Wildy More Slayer\" ON (free)"
-					: "Needs the " + t.getUnlock() + " unlock";
-				leftOut.add(new LeftOut(t.getTask(), unlockWhy, rating, true));
-				continue;
+				if (isHuntTarget)
+				{
+					// Include the hunted task in odds calculations so the player can still compare masters and see
+					// the optimal block list, while surfacing the required unlock clearly in the UI.
+					targetUnlockNeeded = t.getUnlock();
+				}
+				else
+				{
+					String unlockWhy = PlayerLevels.WILDY_MORE_SLAYER.equals(t.getUnlock())
+						? "Toggle \"I Wildy More Slayer\" ON (free)"
+						: "Needs the " + t.getUnlock() + " unlock";
+					leftOut.add(new LeftOut(t.getTask(), unlockWhy, rating, true));
+					continue;
+				}
 			}
 			// Krystilia ignores combat level (wiki "Slayer master")
 			String why = missingTask(levels, krystilia ? 0 : t.getCombat(), t.getSlayer(), t.getSailing(),
@@ -465,7 +616,7 @@ public final class GoalAdvisor
 			Collections.unmodifiableList(blockedDoTasks),
 			Collections.unmodifiableList(blocks), Collections.unmodifiableList(doTasks),
 			Collections.unmodifiableList(skips), Collections.unmodifiableList(leftOut), skipsPerTask, net,
-			g.getMasterNotes().get(m.getMaster()));
+			g.getMasterNotes().get(m.getMaster()), targetUnlockNeeded);
 	}
 
 	/**

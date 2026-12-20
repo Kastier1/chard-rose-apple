@@ -3671,7 +3671,7 @@
 		},
 		{
 			"key": "profit",
-			"name": "Profit / Bossing",
+			"name": "Money Making / Bossing",
 			"tasks": [
 				{
 					"task": "Hydras",
@@ -3752,32 +3752,32 @@
 				{
 					"task": "Gargoyles",
 					"rating": "good",
-					"note": "High alchables or Grotesque Guardians."
+					"note": "Consistent high alchs (~600k-1M/h), or Grotesque Guardians."
 				},
 				{
 					"task": "Nechryael",
 					"rating": "good",
-					"note": "Catacombs Greater nechryael: strong alchs and seeds."
+					"note": "Catacombs Greater nechryael: strong high alchs, runes and seeds (~800k+/h)."
 				},
 				{
 					"task": "Dust devils",
 					"rating": "good",
-					"note": "Profitable barrage task with alchs and runes."
+					"note": "Profitable burst/barrage task with steady high alchs and runes."
 				},
 				{
 					"task": "Cave kraken",
 					"rating": "good",
-					"note": "Kraken boss: very AFK profit."
+					"note": "Kraken boss: very AFK profit and alchs."
 				},
 				{
 					"task": "Smoke devils",
 					"rating": "good",
-					"note": "Thermonuclear smoke devil or barrage for Occult necklaces."
+					"note": "Thermonuclear smoke devil or barrage for Occult necklaces and alchs."
 				},
 				{
 					"task": "Dagannoth",
 					"rating": "good",
-					"note": "Dagannoth Kings: Berserker/Archer/Seers rings."
+					"note": "Dagannoth Kings: Berserker/Archer/Seers rings and noted bones."
 				},
 				{
 					"task": "Kalphite",
@@ -3787,47 +3787,57 @@
 				{
 					"task": "Lizardmen",
 					"rating": "good",
-					"note": "Lizardman shamans: Dragon warhammer (needs Reptile got ripped)."
+					"note": "Lizardman shamans: Dragon warhammer + alchs (needs Reptile got ripped)."
 				},
 				{
 					"task": "Vampyres",
 					"rating": "good",
-					"note": "Vyrewatch Sentinels: AFK Blood shards (needs Actual Vampyre Slayer)."
+					"note": "Vyrewatch Sentinels: AFK Blood shards + alchs (needs Actual Vampyre Slayer)."
 				},
 				{
 					"task": "Basilisks",
 					"rating": "good",
-					"note": "Basilisk Knights: Basilisk jaw (needs Basilocked)."
+					"note": "Basilisk Knights: Basilisk jaw + alchs (needs Basilocked)."
 				},
 				{
 					"task": "Black dragons",
 					"rating": "ok",
-					"note": "Brutal black dragons (Catacombs) or King Black Dragon."
+					"note": "Brutal black dragons (Catacombs, strong alchs/hides) or King Black Dragon."
+				},
+				{
+					"task": "Metal dragons",
+					"rating": "ok",
+					"note": "Rune / Adamant dragons: steady high alchs, dragon limbs and metal lumps."
 				},
 				{
 					"task": "Skeletal wyverns",
 					"rating": "ok",
-					"note": "Steady alchs and Draconic visage chance."
+					"note": "Steady high alchs, bones and Draconic visage chance."
 				},
 				{
 					"task": "Wyrms",
 					"rating": "ok",
-					"note": "Consistent bones and alchs."
+					"note": "Consistent bones and high alchs (bring alch runes)."
 				},
 				{
 					"task": "Drakes",
 					"rating": "ok",
-					"note": "Drake tooth/claw and steady alchs."
+					"note": "Drake tooth/claw and steady high alchs."
 				},
 				{
 					"task": "Kurask",
 					"rating": "ok",
-					"note": "Steady herbs, seeds and alchs."
+					"note": "Steady high alchs, herbs, seeds and Leaf-bladed battleaxe."
+				},
+				{
+					"task": "Warped creatures",
+					"rating": "ok",
+					"note": "Warped tortoises/terrorbirds: Warped sceptre and steady alchs."
 				},
 				{
 					"task": "Frost dragons",
 					"rating": "ok",
-					"note": "High-value dragon bones and drops (87 Sailing)."
+					"note": "High-value dragon bones and alchs (87 Sailing)."
 				},
 				{
 					"task": "Bosses",
@@ -3837,7 +3847,8 @@
 			],
 			"masterNotes": {
 				"Konar": "Only master who assigns Hydras (Alchemical Hydra, 95 Slayer) plus Brimstone keys on every task.",
-				"Duradel": "Best weights for Araxxor, Vorkath, Tormented Demons, Demonic Gorillas, Cerberus and Sire.",
+				"Duradel": "Best weights for Araxxor, Vorkath, Tormented Demons, Demonic Gorillas, Cerberus, Sire and Rune dragons.",
+				"Nieve": "Strong mid-level money makers (Gargoyles, Nechryael, Dust devils, Kurask, Wyrms, Demonic gorillas).",
 				"Krystilia": "Best for Revenants, Wilderness bosses (Voidwaker pieces) and Larran keys."
 			},
 			"sources": [
