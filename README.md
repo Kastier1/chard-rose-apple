@@ -131,10 +131,11 @@ change your mind. Items you untag drop out of the layout on the next sort.
 ## Training goal
 
 Pick a goal (**Magic: Burst / Barrage**, **Fast Slayer XP**, **Slayer Points**, **Money Making / Bossing**, or
-**Hunt Specific Task**) in the side panel's **Goal** tab or the settings. In **Hunt Specific Task** mode, pick any
-assignable Slayer task (such as *Lizardmen*, *Hydras*, or *Basilisks*) to rank the masters that assign it by exact
-roll chance, generate an optimal block list, and see required Slayer unlocks (like *Reptile got ripped* or *Basilocked*).
-The tab then shows:
+**Hunt Specific Task**) in the side panel's **Goal** tab or the settings. In **Hunt Specific Task** mode, search for
+any assignable Slayer task (such as *Lizardmen*, *Hydras*, or *Basilisks*) to rank the masters that assign it by exact
+roll chance, generate an optimal block list, see required Slayer unlocks (like *Reptile got ripped* or *Basilocked*),
+and choose whether to **do fast tasks for points** (keep your streak and fund skips with quick filler tasks) or
+skip/Turael-skip everything else. The tab then shows:
 
 - **Masters, best first** – for each master you can use (99 Slayer bypasses combat requirements), the share of tasks
   that suit the goal once you block the worst ones, and the net points per task done after skips (streak bonuses

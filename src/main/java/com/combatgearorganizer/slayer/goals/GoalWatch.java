@@ -168,11 +168,14 @@ public class GoalWatch
 			(goal, master) -> configManager.setConfiguration(CombatGearOrganizerConfig.GROUP,
 				GOAL_MASTER_KEY_PREFIX + goal.getKey(), master),
 			target -> configManager.setConfiguration(CombatGearOrganizerConfig.GROUP,
-				CombatGearOrganizerConfig.HUNT_TARGET_KEY, target));
+				CombatGearOrganizerConfig.HUNT_TARGET_KEY, target),
+			sustain -> configManager.setConfiguration(CombatGearOrganizerConfig.GROUP,
+				CombatGearOrganizerConfig.HUNT_SUSTAIN_KEY, Boolean.toString(sustain)));
 		String savedTarget = advisor.normalizeTarget(configManager.getConfiguration(
 			CombatGearOrganizerConfig.GROUP, CombatGearOrganizerConfig.HUNT_TARGET_KEY));
+		boolean sustain = readHuntSustain();
 		built.update(new GoalPanel.State(config.trainingGoal(), PlayerLevels.UNKNOWN, config.blockSlots(), 0, 0, null,
-			null, savedTarget));
+			null, savedTarget, sustain));
 		panel = built;
 		return built;
 	}
@@ -221,8 +224,9 @@ public class GoalWatch
 		}
 		shown = state;
 		GoalAdvisor.Verdict verdict = state.getGoal() != TrainingGoal.NONE && state.getMasterId() > 0
-			? adv.verdict(state.getGoal(), state.getTargetTask(), state.getLevels(), state.getBlockSlots(),
-				state.getMasterId(), state.getTaskId(), state.getTaskName(), state.getKonarArea())
+			? adv.verdict(state.getGoal(), state.getTargetTask(), state.isHuntSustainPoints(), state.getLevels(),
+				state.getBlockSlots(), state.getMasterId(), state.getTaskId(), state.getTaskName(),
+				state.getKonarArea())
 			: null;
 		SwingUtilities.invokeLater(() ->
 		{
@@ -235,6 +239,13 @@ public class GoalWatch
 		});
 	}
 
+	private boolean readHuntSustain()
+	{
+		String raw = configManager.getConfiguration(CombatGearOrganizerConfig.GROUP,
+			CombatGearOrganizerConfig.HUNT_SUSTAIN_KEY);
+		return raw == null || !"false".equalsIgnoreCase(raw.trim());
+	}
+
 	private GoalPanel.State read(GoalAdvisor adv)
 	{
 		TrainingGoal goal = config.trainingGoal();
@@ -243,6 +254,7 @@ public class GoalWatch
 			? adv.normalizeTarget(configManager.getConfiguration(CombatGearOrganizerConfig.GROUP,
 				CombatGearOrganizerConfig.HUNT_TARGET_KEY))
 			: null;
+		boolean huntSustain = readHuntSustain();
 		GameState gs = client.getGameState();
 		if (gs != GameState.LOGGED_IN)
 		{
@@ -254,12 +266,12 @@ public class GoalWatch
 				questTicksLeft = 0;
 			}
 			lastGameState = gs;
-			return new GoalPanel.State(goal, PlayerLevels.UNKNOWN, slots, 0, 0, null, null, targetTask);
+			return new GoalPanel.State(goal, PlayerLevels.UNKNOWN, slots, 0, 0, null, null, targetTask, huntSustain);
 		}
 		if (goal == TrainingGoal.NONE)
 		{
 			lastGameState = gs;
-			return new GoalPanel.State(goal, PlayerLevels.UNKNOWN, slots, 0, 0, null, null, null);
+			return new GoalPanel.State(goal, PlayerLevels.UNKNOWN, slots, 0, 0, null, null, null, huntSustain);
 		}
 		if (lastGameState != GameState.LOGGED_IN && lastGameState != GameState.LOADING)
 		{
@@ -303,7 +315,7 @@ public class GoalWatch
 
 		if (client.getVarpValue(VarPlayerID.SLAYER_COUNT) <= 0)
 		{
-			return new GoalPanel.State(goal, levels, slots, 0, 0, null, null, targetTask);
+			return new GoalPanel.State(goal, levels, slots, 0, 0, null, null, targetTask, huntSustain);
 		}
 		int masterId = client.getVarbitValue(VarbitID.SLAYER_MASTER);
 		int taskId = client.getVarpValue(VarPlayerID.SLAYER_TARGET);
@@ -314,7 +326,7 @@ public class GoalWatch
 		}
 		String area = client.getVarpValue(VarPlayerID.SLAYER_AREA) > 0 ? slayerPluginService.getTaskLocation() : null;
 		return new GoalPanel.State(goal, levels, slots, masterId, taskId, name == null || name.isEmpty() ? null : name,
-			area == null || area.isEmpty() ? null : area, targetTask);
+			area == null || area.isEmpty() ? null : area, targetTask, huntSustain);
 	}
 
 	private void refreshQuestsIfDue()

@@ -204,19 +204,28 @@ public final class GoalAdvisor
 	 */
 	public List<MasterPlan> plans(TrainingGoal goal, PlayerLevels levels, int blockSlots)
 	{
-		return plans(goal, null, levels, blockSlots);
+		return plans(goal, null, true, levels, blockSlots);
+	}
+
+	public List<MasterPlan> plans(TrainingGoal goal, String targetTask, PlayerLevels levels, int blockSlots)
+	{
+		return plans(goal, targetTask, true, levels, blockSlots);
 	}
 
 	/**
 	 * Plans for every relevant master, best first. For {@link TrainingGoal#HUNT_TASK}, only masters that assign
-	 * {@code targetTask} are included, ranked by highest chance of rolling that task (with ready masters before
-	 * masters needing an unlock when live unlocks are known).
+	 * {@code targetTask} are included, ranked by highest chance of rolling that target task ({@code idealChance}),
+	 * with ready masters before masters needing an unlock when live unlocks are known.
+	 *
+	 * @param sustainPoints for {@link TrainingGoal#HUNT_TASK}: when true, fast point-earning tasks are rated OK as
+	 *                      quick fillers to sustain Slayer points; when false, everything except the target is skipped.
 	 */
-	public List<MasterPlan> plans(TrainingGoal goal, String targetTask, PlayerLevels levels, int blockSlots)
+	public List<MasterPlan> plans(TrainingGoal goal, String targetTask, boolean sustainPoints, PlayerLevels levels,
+		int blockSlots)
 	{
 		List<MasterPlan> out = new ArrayList<>();
 		String huntTarget = goal == TrainingGoal.HUNT_TASK ? normalizeTarget(targetTask) : null;
-		GoalData.Goal g = resolveGoal(goal, huntTarget);
+		GoalData.Goal g = resolveGoal(goal, huntTarget, sustainPoints);
 		if (g == null)
 		{
 			return out;
@@ -233,9 +242,9 @@ public final class GoalAdvisor
 		{
 			boolean liveUnlocks = levels.isUnlocksKnown();
 			out.sort(Comparator.comparing((MasterPlan p) -> !p.isUsable())
-				.thenComparing(p -> p.getDoChance() <= 0)
+				.thenComparing(p -> p.getIdealChance() <= 0)
 				.thenComparing(p -> liveUnlocks && p.getTargetUnlockNeeded() != null)
-				.thenComparing(Comparator.comparingDouble(MasterPlan::getDoChance).reversed())
+				.thenComparing(Comparator.comparingDouble(MasterPlan::getIdealChance).reversed())
 				.thenComparing(Comparator.comparingDouble((MasterPlan p) -> p.getNetPoints() == null
 					? Double.NEGATIVE_INFINITY : p.getNetPoints()).reversed()));
 		}
@@ -252,13 +261,19 @@ public final class GoalAdvisor
 
 	public MasterPlan plan(TrainingGoal goal, int masterId, PlayerLevels levels, int blockSlots)
 	{
-		return plan(goal, null, masterId, levels, blockSlots);
+		return plan(goal, null, true, masterId, levels, blockSlots);
 	}
 
 	public MasterPlan plan(TrainingGoal goal, String targetTask, int masterId, PlayerLevels levels, int blockSlots)
 	{
+		return plan(goal, targetTask, true, masterId, levels, blockSlots);
+	}
+
+	public MasterPlan plan(TrainingGoal goal, String targetTask, boolean sustainPoints, int masterId,
+		PlayerLevels levels, int blockSlots)
+	{
 		String huntTarget = goal == TrainingGoal.HUNT_TASK ? normalizeTarget(targetTask) : null;
-		GoalData.Goal g = resolveGoal(goal, huntTarget);
+		GoalData.Goal g = resolveGoal(goal, huntTarget, sustainPoints);
 		GoalData.Master m = data.master(masterId);
 		return g == null || m == null ? null : plan(g, m, levels, blockSlots, huntTarget);
 	}
@@ -270,23 +285,30 @@ public final class GoalAdvisor
 	public Verdict verdict(TrainingGoal goal, PlayerLevels levels, int blockSlots, int masterId, int taskId,
 		String taskName)
 	{
-		return verdict(goal, null, levels, blockSlots, masterId, taskId, taskName, null);
+		return verdict(goal, null, true, levels, blockSlots, masterId, taskId, taskName, null);
 	}
 
 	/** As above; {@code konarArea} is where Konar sent the player, or null. */
 	public Verdict verdict(TrainingGoal goal, PlayerLevels levels, int blockSlots, int masterId, int taskId,
 		String taskName, String konarArea)
 	{
-		return verdict(goal, null, levels, blockSlots, masterId, taskId, taskName, konarArea);
+		return verdict(goal, null, true, levels, blockSlots, masterId, taskId, taskName, konarArea);
 	}
 
 	/** As above; {@code targetTask} is the hunted task when {@code goal == TrainingGoal.HUNT_TASK}, or null. */
 	public Verdict verdict(TrainingGoal goal, String targetTask, PlayerLevels levels, int blockSlots, int masterId,
 		int taskId, String taskName, String konarArea)
 	{
+		return verdict(goal, targetTask, true, levels, blockSlots, masterId, taskId, taskName, konarArea);
+	}
+
+	/** As above, with {@code sustainPoints} controlling whether quick filler tasks count as FINE while hunting. */
+	public Verdict verdict(TrainingGoal goal, String targetTask, boolean sustainPoints, PlayerLevels levels,
+		int blockSlots, int masterId, int taskId, String taskName, String konarArea)
+	{
 		String huntTarget = goal == TrainingGoal.HUNT_TASK ? normalizeTarget(targetTask) : null;
-		GoalData.Goal resolved = resolveGoal(goal, huntTarget);
-		MasterPlan plan = plan(goal, huntTarget, masterId, levels, blockSlots);
+		GoalData.Goal resolved = resolveGoal(goal, huntTarget, sustainPoints);
+		MasterPlan plan = plan(goal, huntTarget, sustainPoints, masterId, levels, blockSlots);
 		if (plan == null || resolved == null)
 		{
 			return null;
@@ -295,7 +317,7 @@ public final class GoalAdvisor
 		String label = huntTarget != null ? "Hunt " + huntTarget : goal.getLabel().replaceFirst("^[^:]*: ", "");
 		if (huntTarget != null && !assignsTask(m, huntTarget))
 		{
-			List<MasterPlan> alternatives = plans(goal, huntTarget, levels, blockSlots);
+			List<MasterPlan> alternatives = plans(goal, huntTarget, sustainPoints, levels, blockSlots);
 			String tryMasters = alternatives.stream().limit(3).map(p -> p.getMaster().getMaster())
 				.collect(Collectors.joining(", "));
 			String tip = m.getMaster() + " doesn't assign " + huntTarget + "."
@@ -336,6 +358,10 @@ public final class GoalAdvisor
 			case GOOD:
 				return new Verdict(Verdict.Kind.DO, label + ": do it" + xp, note);
 			case OK:
+				if (huntTarget != null)
+				{
+					return new Verdict(Verdict.Kind.FINE, label + ": quick filler", note);
+				}
 				return new Verdict(Verdict.Kind.FINE, label + ": fine, not ideal" + xp, note);
 			default:
 				String skip = "skip (" + m.getSkipCost() + " pts)";
@@ -369,7 +395,7 @@ public final class GoalAdvisor
 		return all.isEmpty() ? DEFAULT_HUNT_TASK : all.get(0);
 	}
 
-	private GoalData.Goal resolveGoal(TrainingGoal goal, String huntTarget)
+	private GoalData.Goal resolveGoal(TrainingGoal goal, String huntTarget, boolean sustainPoints)
 	{
 		if (goal == null || goal == TrainingGoal.NONE)
 		{
@@ -377,21 +403,46 @@ public final class GoalAdvisor
 		}
 		if (goal == TrainingGoal.HUNT_TASK)
 		{
-			return huntGoal(huntTarget != null ? huntTarget : normalizeTarget(null));
+			return huntGoal(huntTarget != null ? huntTarget : normalizeTarget(null), sustainPoints);
 		}
 		return data.goal(goal);
 	}
 
-	private static GoalData.Goal huntGoal(String targetTask)
+	private GoalData.Goal huntGoal(String targetTask, boolean sustainPoints)
 	{
 		GoalData.Goal g = new GoalData.Goal();
 		g.setKey(TrainingGoal.HUNT_TASK.getKey());
 		g.setName("Hunt " + targetTask);
-		GoalData.Rated r = new GoalData.Rated();
-		r.setTask(targetTask);
-		r.setRating("best");
-		r.setNote("Your target task. Block the heaviest other tasks and skip or Turael-skip the rest.");
-		g.setTasks(Collections.singletonList(r));
+		List<GoalData.Rated> tasks = new ArrayList<>();
+		GoalData.Rated target = new GoalData.Rated();
+		target.setTask(targetTask);
+		target.setRating("best");
+		target.setNote(sustainPoints
+			? "Your target task. Do quick filler tasks to sustain Slayer points, block the heaviest slow tasks, and skip the rest."
+			: "Your target task. Block the heaviest other tasks and skip or Turael-skip the rest.");
+		tasks.add(target);
+		if (sustainPoints)
+		{
+			GoalData.Goal pointsGoal = data.goal(TrainingGoal.SLAYER_POINTS);
+			if (pointsGoal != null)
+			{
+				for (GoalData.Rated r : pointsGoal.getTasks())
+				{
+					Rating rr = Rating.of(r.getRating());
+					if ((rr == Rating.BEST || rr == Rating.GOOD) && !r.getTask().equalsIgnoreCase(targetTask))
+					{
+						GoalData.Rated filler = new GoalData.Rated();
+						filler.setTask(r.getTask());
+						filler.setRating("ok");
+						filler.setMasters(r.getMasters());
+						filler.setNote("Quick filler for points while hunting " + targetTask
+							+ (r.getNote() != null ? ". " + r.getNote() : "."));
+						tasks.add(filler);
+					}
+				}
+			}
+		}
+		g.setTasks(Collections.unmodifiableList(tasks));
 		Map<String, String> notes = new HashMap<>();
 		notes.put("Konar", "Konar assigns a specific location on every task (plus Brimstone keys).");
 		notes.put("Krystilia", "Wilderness tasks only. Swapping a Krystilia task at Turael resets only your Wilderness streak (normal streak stays intact).");

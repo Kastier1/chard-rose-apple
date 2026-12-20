@@ -7,6 +7,9 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -18,11 +21,16 @@ import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import lombok.Value;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
@@ -60,7 +68,8 @@ public class GoalPanel extends JPanel
 	@Value
 	public static class State
 	{
-		public static final State NONE = new State(TrainingGoal.NONE, PlayerLevels.UNKNOWN, 0, 0, 0, null, null, null);
+		public static final State NONE = new State(TrainingGoal.NONE, PlayerLevels.UNKNOWN, 0, 0, 0, null, null, null,
+			true);
 
 		TrainingGoal goal;
 		PlayerLevels levels;
@@ -74,15 +83,23 @@ public class GoalPanel extends JPanel
 		String konarArea;
 		/** The hunted task name when {@link #goal} is {@link TrainingGoal#HUNT_TASK}, or null. */
 		String targetTask;
+		/** For {@link TrainingGoal#HUNT_TASK}: whether fast Slayer Points tasks count as quick fillers. */
+		boolean huntSustainPoints;
 
 		public State(TrainingGoal goal, PlayerLevels levels, int blockSlots, int masterId, int taskId,
 			String taskName, String konarArea)
 		{
-			this(goal, levels, blockSlots, masterId, taskId, taskName, konarArea, null);
+			this(goal, levels, blockSlots, masterId, taskId, taskName, konarArea, null, true);
 		}
 
 		public State(TrainingGoal goal, PlayerLevels levels, int blockSlots, int masterId, int taskId,
 			String taskName, String konarArea, String targetTask)
+		{
+			this(goal, levels, blockSlots, masterId, taskId, taskName, konarArea, targetTask, true);
+		}
+
+		public State(TrainingGoal goal, PlayerLevels levels, int blockSlots, int masterId, int taskId,
+			String taskName, String konarArea, String targetTask, boolean huntSustainPoints)
 		{
 			this.goal = goal;
 			this.levels = levels;
@@ -92,14 +109,25 @@ public class GoalPanel extends JPanel
 			this.taskName = taskName;
 			this.konarArea = konarArea;
 			this.targetTask = targetTask;
+			this.huntSustainPoints = huntSustainPoints;
 		}
 	}
+
+	private static final int MAX_SEARCH_MATCHES = 6;
 
 	private final GoalAdvisor advisor;
 	private final Function<TrainingGoal, String> savedMasterLoader;
 	private final BiConsumer<TrainingGoal, String> onMasterPicked;
+	private final Consumer<String> onTargetTaskPicked;
+	private final Consumer<Boolean> onHuntSustainPicked;
+	private final List<String> allTasks;
 	private final JComboBox<TrainingGoal> goalBox = new JComboBox<>(TrainingGoal.values());
+	private final JPanel huntControls = new JPanel();
+	private final JTextField targetSearchField = new JTextField();
+	private final JButton clearSearchButton = new JButton("x");
+	private final JPanel targetResults = new JPanel();
 	private final JComboBox<String> targetTaskBox = new JComboBox<>();
+	private final JCheckBox sustainBox = new JCheckBox("Do fast tasks for points", true);
 	private final JComboBox<String> masterBox = new JComboBox<>();
 	private final JPanel content = new JPanel();
 	private State state = State.NONE;
@@ -109,22 +137,32 @@ public class GoalPanel extends JPanel
 
 	public GoalPanel(GoalAdvisor advisor, Consumer<TrainingGoal> onGoalPicked)
 	{
-		this(advisor, onGoalPicked, g -> null, (g, m) -> { }, t -> { });
+		this(advisor, onGoalPicked, g -> null, (g, m) -> { }, t -> { }, s -> { });
 	}
 
 	public GoalPanel(GoalAdvisor advisor, Consumer<TrainingGoal> onGoalPicked,
 		Function<TrainingGoal, String> savedMasterLoader, BiConsumer<TrainingGoal, String> onMasterPicked)
 	{
-		this(advisor, onGoalPicked, savedMasterLoader, onMasterPicked, t -> { });
+		this(advisor, onGoalPicked, savedMasterLoader, onMasterPicked, t -> { }, s -> { });
 	}
 
 	public GoalPanel(GoalAdvisor advisor, Consumer<TrainingGoal> onGoalPicked,
 		Function<TrainingGoal, String> savedMasterLoader, BiConsumer<TrainingGoal, String> onMasterPicked,
 		Consumer<String> onTargetTaskPicked)
 	{
+		this(advisor, onGoalPicked, savedMasterLoader, onMasterPicked, onTargetTaskPicked, s -> { });
+	}
+
+	public GoalPanel(GoalAdvisor advisor, Consumer<TrainingGoal> onGoalPicked,
+		Function<TrainingGoal, String> savedMasterLoader, BiConsumer<TrainingGoal, String> onMasterPicked,
+		Consumer<String> onTargetTaskPicked, Consumer<Boolean> onHuntSustainPicked)
+	{
 		this.advisor = advisor;
 		this.savedMasterLoader = savedMasterLoader;
 		this.onMasterPicked = onMasterPicked;
+		this.onTargetTaskPicked = onTargetTaskPicked;
+		this.onHuntSustainPicked = onHuntSustainPicked;
+		this.allTasks = advisor.getData().allTaskNames();
 		setLayout(new BorderLayout());
 		setOpaque(false);
 
@@ -146,26 +184,11 @@ public class GoalPanel extends JPanel
 		});
 		top.add(goalBox);
 		top.add(Box.createVerticalStrut(6));
-		add(top, BorderLayout.NORTH);
 
-		for (String taskName : advisor.getData().allTaskNames())
-		{
-			targetTaskBox.addItem(taskName);
-		}
-		targetTaskBox.setAlignmentX(LEFT_ALIGNMENT);
-		targetTaskBox.setPrototypeDisplayValue("Fossil Island wyverns");
-		targetTaskBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, targetTaskBox.getPreferredSize().height));
-		targetTaskBox.setToolTipText(tip("Pick the specific Slayer task you are hunting (e.g. Lizardmen or Hydras)."));
-		targetTaskBox.addActionListener(e ->
-		{
-			String picked = (String) targetTaskBox.getSelectedItem();
-			if (!updating && state.getGoal() == TrainingGoal.HUNT_TASK && picked != null
-				&& !picked.equals(advisor.normalizeTarget(state.getTargetTask())))
-			{
-				pickedMasters.remove(TrainingGoal.HUNT_TASK);
-				onTargetTaskPicked.accept(picked);
-			}
-		});
+		// Hunt Specific Task controls stay in top (not content) so typing in the search box never loses focus
+		buildHuntControls();
+		top.add(huntControls);
+		add(top, BorderLayout.NORTH);
 
 		content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 		content.setOpaque(false);
@@ -220,29 +243,202 @@ public class GoalPanel extends JPanel
 		return state;
 	}
 
+	private void buildHuntControls()
+	{
+		huntControls.setLayout(new BoxLayout(huntControls, BoxLayout.Y_AXIS));
+		huntControls.setOpaque(false);
+		huntControls.setAlignmentX(LEFT_ALIGNMENT);
+		huntControls.add(section("Target task"));
+
+		JPanel searchBar = new JPanel(new BorderLayout(2, 0));
+		searchBar.setOpaque(false);
+		searchBar.setAlignmentX(LEFT_ALIGNMENT);
+		targetSearchField.setFont(FontManager.getRunescapeSmallFont());
+		targetSearchField.setToolTipText(tip("Type to filter Slayer tasks (e.g. lizard, hydra, basilisk), then click a match or press Enter."));
+		targetSearchField.getDocument().addDocumentListener(new DocumentListener()
+		{
+			@Override
+			public void insertUpdate(DocumentEvent e)
+			{
+				refreshSearchMatches();
+			}
+
+			@Override
+			public void removeUpdate(DocumentEvent e)
+			{
+				refreshSearchMatches();
+			}
+
+			@Override
+			public void changedUpdate(DocumentEvent e)
+			{
+				refreshSearchMatches();
+			}
+		});
+		targetSearchField.addActionListener(e ->
+		{
+			List<String> matches = filterTasks(targetSearchField.getText());
+			if (!matches.isEmpty())
+			{
+				chooseTarget(matches.get(0));
+			}
+		});
+		searchBar.add(targetSearchField, BorderLayout.CENTER);
+
+		clearSearchButton.setFont(FontManager.getRunescapeSmallFont());
+		clearSearchButton.setMargin(new Insets(1, 5, 1, 5));
+		clearSearchButton.setFocusPainted(false);
+		clearSearchButton.setVisible(false);
+		clearSearchButton.setToolTipText(tip("Clear search"));
+		clearSearchButton.addActionListener(e -> targetSearchField.setText(""));
+		searchBar.add(clearSearchButton, BorderLayout.EAST);
+		searchBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, targetSearchField.getPreferredSize().height + 2));
+		huntControls.add(searchBar);
+		huntControls.add(Box.createVerticalStrut(3));
+
+		targetResults.setLayout(new BoxLayout(targetResults, BoxLayout.Y_AXIS));
+		targetResults.setOpaque(false);
+		targetResults.setAlignmentX(LEFT_ALIGNMENT);
+		targetResults.setVisible(false);
+		huntControls.add(targetResults);
+
+		for (String taskName : allTasks)
+		{
+			targetTaskBox.addItem(taskName);
+		}
+		targetTaskBox.setAlignmentX(LEFT_ALIGNMENT);
+		targetTaskBox.setPrototypeDisplayValue("Fossil Island wyverns");
+		targetTaskBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, targetTaskBox.getPreferredSize().height));
+		targetTaskBox.setToolTipText(tip("Selected target task (or use the search bar above to find one quickly)."));
+		targetTaskBox.addActionListener(e ->
+		{
+			String picked = (String) targetTaskBox.getSelectedItem();
+			if (!updating && state.getGoal() == TrainingGoal.HUNT_TASK && picked != null
+				&& !picked.equals(advisor.normalizeTarget(state.getTargetTask())))
+			{
+				chooseTarget(picked);
+			}
+		});
+		huntControls.add(targetTaskBox);
+		huntControls.add(Box.createVerticalStrut(3));
+
+		sustainBox.setOpaque(false);
+		sustainBox.setAlignmentX(LEFT_ALIGNMENT);
+		sustainBox.setFont(FontManager.getRunescapeSmallFont());
+		sustainBox.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
+		sustainBox.setFocusPainted(false);
+		sustainBox.setToolTipText(tip("Also do fast Slayer Points tasks (e.g. baby dragons, dark beasts, ankou, kalphite) "
+			+ "so you earn Slayer points to pay for skips instead of burning points or Turael-skipping."));
+		sustainBox.addActionListener(e ->
+		{
+			if (!updating && state.getGoal() == TrainingGoal.HUNT_TASK)
+			{
+				onHuntSustainPicked.accept(sustainBox.isSelected());
+			}
+		});
+		huntControls.add(sustainBox);
+		huntControls.add(Box.createVerticalStrut(6));
+		huntControls.setVisible(false);
+	}
+
+	private void chooseTarget(String taskName)
+	{
+		pickedMasters.remove(TrainingGoal.HUNT_TASK);
+		targetSearchField.setText("");
+		onTargetTaskPicked.accept(taskName);
+	}
+
+	private void refreshSearchMatches()
+	{
+		String q = targetSearchField.getText();
+		String trimmed = q == null ? "" : q.trim();
+		clearSearchButton.setVisible(!trimmed.isEmpty());
+		targetResults.removeAll();
+		if (trimmed.isEmpty())
+		{
+			targetResults.setVisible(false);
+			huntControls.revalidate();
+			huntControls.repaint();
+			return;
+		}
+		List<String> matches = filterTasks(trimmed);
+		if (matches.isEmpty())
+		{
+			targetResults.add(wrapped("No matching tasks.", MUTED_COLOR));
+		}
+		else
+		{
+			int limit = Math.min(MAX_SEARCH_MATCHES, matches.size());
+			for (int i = 0; i < limit; i++)
+			{
+				final String name = matches.get(i);
+				JButton b = new JButton(name);
+				b.setFont(FontManager.getRunescapeSmallFont());
+				b.setHorizontalAlignment(SwingConstants.LEFT);
+				b.setAlignmentX(LEFT_ALIGNMENT);
+				b.setMargin(new Insets(2, 6, 2, 6));
+				b.setFocusPainted(false);
+				b.setMaximumSize(new Dimension(Integer.MAX_VALUE, b.getPreferredSize().height));
+				b.addActionListener(e -> chooseTarget(name));
+				targetResults.add(b);
+			}
+			if (matches.size() > limit)
+			{
+				targetResults.add(wrapped("+" + (matches.size() - limit) + " more - keep typing", MUTED_COLOR));
+			}
+		}
+		targetResults.setVisible(true);
+		huntControls.revalidate();
+		huntControls.repaint();
+	}
+
+	List<String> filterTasks(String query)
+	{
+		String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+		if (q.isEmpty())
+		{
+			return Collections.emptyList();
+		}
+		List<String> starts = new ArrayList<>();
+		List<String> contains = new ArrayList<>();
+		for (String name : allTasks)
+		{
+			String lower = name.toLowerCase(Locale.ROOT);
+			if (lower.startsWith(q))
+			{
+				starts.add(name);
+			}
+			else if (lower.contains(q))
+			{
+				contains.add(name);
+			}
+		}
+		starts.addAll(contains);
+		return starts;
+	}
+
 	private void draw()
 	{
 		updating = true;
 		try
 		{
 			goalBox.setSelectedItem(state.getGoal());
+			boolean hunting = state.getGoal() == TrainingGoal.HUNT_TASK;
+			huntControls.setVisible(hunting);
 			content.removeAll();
 			if (state.getGoal() == TrainingGoal.NONE)
 			{
 				content.add(wrapped(PICK_A_GOAL, ColorScheme.LIGHT_GRAY_COLOR));
 				return;
 			}
-			String huntTarget = state.getGoal() == TrainingGoal.HUNT_TASK
-				? advisor.normalizeTarget(state.getTargetTask()) : null;
-			if (huntTarget != null)
+			String huntTarget = hunting ? advisor.normalizeTarget(state.getTargetTask()) : null;
+			if (hunting)
 			{
-				content.add(section("Target task"));
 				targetTaskBox.setSelectedItem(huntTarget);
-				content.add(targetTaskBox);
-				content.add(Box.createVerticalStrut(6));
+				sustainBox.setSelected(state.isHuntSustainPoints());
 			}
-			List<GoalAdvisor.MasterPlan> plans = advisor.plans(state.getGoal(), huntTarget, state.getLevels(),
-				state.getBlockSlots());
+			List<GoalAdvisor.MasterPlan> plans = advisor.plans(state.getGoal(), huntTarget,
+				state.isHuntSustainPoints(), state.getLevels(), state.getBlockSlots());
 			if (plans.isEmpty())
 			{
 				content.add(wrapped("No data for this goal.", SKIP_COLOR));
@@ -363,8 +559,9 @@ public class GoalPanel extends JPanel
 		{
 			return;
 		}
-		GoalAdvisor.Verdict v = advisor.verdict(state.getGoal(), huntTarget, state.getLevels(), state.getBlockSlots(),
-			state.getMasterId(), state.getTaskId(), state.getTaskName(), state.getKonarArea());
+		GoalAdvisor.Verdict v = advisor.verdict(state.getGoal(), huntTarget, state.isHuntSustainPoints(),
+			state.getLevels(), state.getBlockSlots(), state.getMasterId(), state.getTaskId(), state.getTaskName(),
+			state.getKonarArea());
 		if (v == null)
 		{
 			return;
@@ -384,13 +581,14 @@ public class GoalPanel extends JPanel
 	{
 		content.add(section("Masters, best first"));
 		String rankingNote = huntTarget != null
-			? "Chance to roll " + huntTarget + " after blocks, and net points per task."
+			? "Chance to roll " + huntTarget + ", and net points per task."
 			: RANKING_NOTE;
 		content.add(wrapped(rankingNote, MUTED_COLOR));
 		int shown = 0;
 		for (GoalAdvisor.MasterPlan p : plans)
 		{
-			if (p.isUsable() && p.getDoChance() <= 0)
+			double shownChance = huntTarget != null ? p.getIdealChance() : p.getDoChance();
+			if (p.isUsable() && shownChance <= 0)
 			{
 				if (huntTarget == null)
 				{
@@ -418,7 +616,7 @@ public class GoalPanel extends JPanel
 				continue;
 			}
 			Color c = shown == 1 ? DO_COLOR : ColorScheme.LIGHT_GRAY_COLOR;
-			String right = GoalAdvisor.percent(p.getDoChance()) + pointsShort(p);
+			String right = GoalAdvisor.percent(shownChance) + pointsShort(p);
 			content.add(pairRow(name, right, c, rankingTip(p, huntTarget)));
 		}
 	}
@@ -431,10 +629,19 @@ public class GoalPanel extends JPanel
 	private String rankingTip(GoalAdvisor.MasterPlan p, String huntTarget)
 	{
 		String choices = p.getChoices() > 1 ? " (best of " + p.getChoices() + " offered)" : "";
-		String goalName = huntTarget != null ? "Hunt " + huntTarget : state.getGoal().getLabel();
 		String unlockNote = p.getTargetUnlockNeeded() != null
 			? " Requires unlock: " + p.getTargetUnlockNeeded() + "." : "";
-		return tip("Chance a task" + choices + " suits " + goalName + ": "
+		if (huntTarget != null)
+		{
+			String fillers = state.isHuntSustainPoints()
+				? " Total do rate with quick fillers: " + GoalAdvisor.percent(p.getDoChance()) + "."
+				: "";
+			return tip("Chance a task" + choices + " rolls " + huntTarget + ": "
+				+ GoalAdvisor.percent(p.getIdealChance()) + " with " + p.getBlocks().size() + " blocks."
+				+ fillers + unlockNote
+				+ (p.getNetPoints() == null ? "" : " Net points per task done after skips: " + signed(p.getNetPoints()) + "."));
+		}
+		return tip("Chance a task" + choices + " suits " + state.getGoal().getLabel() + ": "
 			+ GoalAdvisor.percent(p.getDoChance()) + " with " + p.getBlocks().size() + " blocks, "
 			+ GoalAdvisor.percent(p.getDoChanceNoBlocks()) + " without." + unlockNote
 			+ (p.getNetPoints() == null ? "" : " Net points per task done after skips: " + signed(p.getNetPoints()) + "."));
@@ -478,12 +685,28 @@ public class GoalPanel extends JPanel
 		}
 		String skipsText = Double.isInfinite(p.getSkipsPerTask()) ? "every task"
 			: String.format(Locale.ROOT, "%.1f", p.getSkipsPerTask()) + " skips";
-		String subject = huntTarget != null ? "chance to roll " + huntTarget : "of tasks suit the goal";
 		String summary;
-		if (p.isLiveBlocksKnown() && !p.getBlocks().isEmpty()
+		if (huntTarget != null)
+		{
+			String avgRolls = p.getIdealChance() > 0
+				? " (~" + Math.max(1, Math.round(1.0 / p.getIdealChance())) + " tasks avg)"
+				: "";
+			if (state.isHuntSustainPoints())
+			{
+				summary = GoalAdvisor.percent(p.getIdealChance()) + " chance to roll " + huntTarget + avgRolls
+					+ ". " + GoalAdvisor.percent(p.getDoChance()) + " total do rate with quick fillers (about "
+					+ skipsText + " per task done).";
+			}
+			else
+			{
+				summary = GoalAdvisor.percent(p.getIdealChance()) + " chance to roll " + huntTarget + avgRolls
+					+ " after blocking. Skipping everything else (~" + skipsText + " per target).";
+			}
+		}
+		else if (p.isLiveBlocksKnown() && !p.getBlocks().isEmpty()
 			&& p.getMatchedBlocks() == p.getBlocks().size() && p.getBlockedDoTasks().isEmpty())
 		{
-			summary = GoalAdvisor.percent(p.getDoChance()) + " " + subject + " - all "
+			summary = GoalAdvisor.percent(p.getDoChance()) + " of tasks suit the goal - all "
 				+ p.getBlocks().size() + " recommended blocks are set! About " + skipsText + " for each task you do.";
 		}
 		else if (p.isLiveBlocksKnown() && !p.getCurrentBlockedIds().isEmpty())
@@ -494,7 +717,7 @@ public class GoalPanel extends JPanel
 		}
 		else
 		{
-			summary = GoalAdvisor.percent(p.getDoChance()) + " " + subject + " after blocking ("
+			summary = GoalAdvisor.percent(p.getDoChance()) + " of tasks suit the goal after blocking ("
 				+ GoalAdvisor.percent(p.getDoChanceNoBlocks()) + " before). About " + skipsText
 				+ " for each task you do.";
 		}
