@@ -1143,4 +1143,25 @@ public class SlayerPanelCardsTest
 			assertTrue(all(host.root, JLabel.class, SlayerPanel.GOAL_HINT).isEmpty());
 		});
 	}
+
+	@Test
+	public void longFoundAtListsCollapseIntoADrawer() throws Exception
+	{
+		inClient(() ->
+		{
+			Host host = new Host();
+			// Wolves have many places -> collapses into a drawer showing the count until opened
+			TaskEntry wolves = data.getTasks().stream().filter(t -> t.getName().equals("Wolves")).findFirst().get();
+			host.show(wolves, SlayerMasters.MAZCHNA, 50, LocationPicker.pick(wolves, SlayerMasters.MAZCHNA, 0, false));
+			List<String> wolfTexts = texts(host.root);
+			assertTrue("Expected Found at drawer summary in " + wolfTexts,
+				wolfTexts.stream().anyMatch(s -> s.startsWith("Found at") && s.contains("places")));
+
+			// Wyrms only have 2 places -> stays inline (not a drawer)
+			TaskEntry wyrms = data.getTasks().stream().filter(t -> t.getName().equals("Wyrms")).findFirst().get();
+			host.show(wyrms, SlayerMasters.DURADEL, 120, LocationPicker.pick(wyrms, SlayerMasters.DURADEL, 0, false));
+			List<String> wyrmTexts = texts(host.root);
+			assertTrue("Expected inline Found at label in " + wyrmTexts, wyrmTexts.contains("Found at"));
+		});
+	}
 }
