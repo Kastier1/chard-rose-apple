@@ -35,6 +35,7 @@ public class GoalWatch
 {
 	/** Refresh CS2 Quest.getState checks at most once every 25 ticks (and right after login). */
 	private static final int QUEST_CHECK_INTERVAL = 25;
+	private static final String GOAL_MASTER_KEY_PREFIX = "goalMaster_";
 
 	/** Slayer reward unlock name (matching slayer_goals.json) -> RuneLite VarbitID. */
 	private static final Map<String, Integer> UNLOCK_VARBITS = new LinkedHashMap<>();
@@ -158,9 +159,14 @@ public class GoalWatch
 			active = false;
 			return null;
 		}
-		GoalPanel built = new GoalPanel(advisor, goal ->
-			configManager.setConfiguration(CombatGearOrganizerConfig.GROUP, CombatGearOrganizerConfig.TRAINING_GOAL_KEY,
-				goal));
+		GoalPanel built = new GoalPanel(
+			advisor,
+			goal -> configManager.setConfiguration(CombatGearOrganizerConfig.GROUP,
+				CombatGearOrganizerConfig.TRAINING_GOAL_KEY, goal),
+			goal -> configManager.getConfiguration(CombatGearOrganizerConfig.GROUP,
+				GOAL_MASTER_KEY_PREFIX + goal.getKey()),
+			(goal, master) -> configManager.setConfiguration(CombatGearOrganizerConfig.GROUP,
+				GOAL_MASTER_KEY_PREFIX + goal.getKey(), master));
 		built.update(new GoalPanel.State(config.trainingGoal(), PlayerLevels.UNKNOWN, config.blockSlots(), 0, 0, null,
 			null));
 		panel = built;

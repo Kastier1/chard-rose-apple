@@ -7,9 +7,13 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -71,17 +75,27 @@ public class GoalPanel extends JPanel
 	}
 
 	private final GoalAdvisor advisor;
+	private final Function<TrainingGoal, String> savedMasterLoader;
+	private final BiConsumer<TrainingGoal, String> onMasterPicked;
 	private final JComboBox<TrainingGoal> goalBox = new JComboBox<>(TrainingGoal.values());
 	private final JComboBox<String> masterBox = new JComboBox<>();
 	private final JPanel content = new JPanel();
 	private State state = State.NONE;
-	/** The master the player picked to look at, or null for the best one. */
-	private String pickedMaster;
+	/** The master the player picked to look at for each goal, or null for the best one. */
+	private final Map<TrainingGoal, String> pickedMasters = new EnumMap<>(TrainingGoal.class);
 	private boolean updating;
 
 	public GoalPanel(GoalAdvisor advisor, Consumer<TrainingGoal> onGoalPicked)
 	{
+		this(advisor, onGoalPicked, g -> null, (g, m) -> { });
+	}
+
+	public GoalPanel(GoalAdvisor advisor, Consumer<TrainingGoal> onGoalPicked,
+		Function<TrainingGoal, String> savedMasterLoader, BiConsumer<TrainingGoal, String> onMasterPicked)
+	{
 		this.advisor = advisor;
+		this.savedMasterLoader = savedMasterLoader;
+		this.onMasterPicked = onMasterPicked;
 		setLayout(new BorderLayout());
 		setOpaque(false);
 
@@ -111,13 +125,18 @@ public class GoalPanel extends JPanel
 
 		masterBox.setAlignmentX(LEFT_ALIGNMENT);
 		masterBox.setPrototypeDisplayValue("Krystilia (best)");
-		masterBox.setToolTipText(tip("Look at another master's plan"));
+		masterBox.setToolTipText(tip("Look at another master's plan (remembered per goal)"));
 		masterBox.addActionListener(e ->
 		{
-			if (!updating)
+			if (!updating && state.getGoal() != TrainingGoal.NONE)
 			{
 				String picked = (String) masterBox.getSelectedItem();
-				pickedMaster = picked == null ? null : picked.replaceFirst(" .*", "");
+				String masterName = picked == null ? null : picked.replaceFirst(" .*", "");
+				if (masterName != null)
+				{
+					pickedMasters.put(state.getGoal(), masterName);
+					onMasterPicked.accept(state.getGoal(), masterName);
+				}
 				draw();
 			}
 		});
@@ -130,12 +149,22 @@ public class GoalPanel extends JPanel
 		{
 			return;
 		}
-		if (state.getGoal() != this.state.getGoal())
-		{
-			pickedMaster = null;
-		}
 		this.state = state;
 		draw();
+	}
+
+	private String pickedMasterFor(TrainingGoal goal)
+	{
+		if (goal == TrainingGoal.NONE)
+		{
+			return null;
+		}
+		if (!pickedMasters.containsKey(goal))
+		{
+			String saved = savedMasterLoader.apply(goal);
+			pickedMasters.put(goal, saved == null || saved.isEmpty() ? null : saved);
+		}
+		return pickedMasters.get(goal);
 	}
 
 	State getState()
@@ -165,6 +194,7 @@ public class GoalPanel extends JPanel
 			drawGoalWarnings();
 			drawCurrentTask();
 			drawRanking(plans);
+			String pickedMaster = pickedMasterFor(state.getGoal());
 			GoalAdvisor.MasterPlan shown = plans.get(0);
 			for (GoalAdvisor.MasterPlan p : plans)
 			{

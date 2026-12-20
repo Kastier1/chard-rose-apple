@@ -62,6 +62,41 @@ public class GoalPanelTest
 	}
 
 	@Test
+	public void remembersPickedMasterPerGoalAcrossSwitchesAndRestarts() throws Exception
+	{
+		java.util.Map<TrainingGoal, String> saved = new java.util.EnumMap<>(TrainingGoal.class);
+		SwingUtilities.invokeAndWait(() ->
+		{
+			GoalPanel p = new GoalPanel(advisor, g -> { }, saved::get, saved::put);
+			PlayerLevels lvls = PlayerLevels.of(99, 126, 99, 99, 99, 99);
+			p.update(new GoalPanel.State(TrainingGoal.SLAYER_POINTS, lvls, 7, 0, 0, null, null));
+			@SuppressWarnings("unchecked")
+			javax.swing.JComboBox<String> masters = find(p, javax.swing.JComboBox.class).get(1);
+			for (int i = 0; i < masters.getItemCount(); i++)
+			{
+				if (masters.getItemAt(i).startsWith("Mazchna"))
+				{
+					masters.setSelectedIndex(i);
+					break;
+				}
+			}
+			assertEquals("Mazchna", saved.get(TrainingGoal.SLAYER_POINTS));
+
+			// Switch to another goal and back -> Mazchna stays selected for Slayer Points
+			p.update(new GoalPanel.State(TrainingGoal.ICE_BARRAGE, lvls, 7, 0, 0, null, null));
+			p.update(new GoalPanel.State(TrainingGoal.SLAYER_POINTS, lvls, 7, 0, 0, null, null));
+			assertTrue(masters.getSelectedItem().toString().startsWith("Mazchna"));
+
+			// Fresh panel (simulating RuneLite restart) restores Mazchna from saved config
+			GoalPanel restarted = new GoalPanel(advisor, g -> { }, saved::get, saved::put);
+			restarted.update(new GoalPanel.State(TrainingGoal.SLAYER_POINTS, lvls, 7, 0, 0, null, null));
+			@SuppressWarnings("unchecked")
+			javax.swing.JComboBox<String> restartedMasters = find(restarted, javax.swing.JComboBox.class).get(1);
+			assertTrue(restartedMasters.getSelectedItem().toString().startsWith("Mazchna"));
+		});
+	}
+
+	@Test
 	public void showsLiveBlockProgressAndUnblockAlerts() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->
