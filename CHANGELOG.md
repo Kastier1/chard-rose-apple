@@ -2,7 +2,9 @@
 
 All notable changes to **Slayer Atlas** are documented in this file.
 
-## [Unreleased] (v1.1)
+## [Unreleased]
+
+## [1.1.0] - 2026-12-20
 
 ### Added
 - **Loadout tab** replacing the dedicated Combat tab ([`58bd2d9`](https://github.com/Kastier1/chard-rose-apple/commit/58bd2d9)):
@@ -11,13 +13,18 @@ All notable changes to **Slayer Atlas** are documented in this file.
   - **Pin to compare** button to snapshot your currently worn gear and compare DPS live as you swap setups at the bank.
   - **Recommended (your gear)** 11-slot equipment grid across **Best**, **Melee**, **Ranged**, and **Magic**, outlining already-equipped slots in green and pieces to swap in from your bank in orange.
   - **Bank tab organizer** tucked into a collapsible drawer at the bottom of the Loadout tab (collapsed by default; all tag & layout settings also live in the plugin settings).
-- **Hunt Specific Task** training goal ([`bc6ff21`](https://github.com/Kastier1/chard-rose-apple/commit/bc6ff21)): pick any assignable Slayer task (e.g., *Lizardmen*, *Hydras*, *Basilisks*) to rank masters that assign it by exact roll chance, compute the optimal block list, surface required Slayer reward unlocks (such as *Reptile got ripped* or *Basilocked*), and show live Do / Skip / Block / Switch master verdicts on the Slayer tab.
+- **Hunt Specific Task** training goal ([`bc6ff21`](https://github.com/Kastier1/chard-rose-apple/commit/bc6ff21), [`#39`](https://github.com/Kastier1/chard-rose-apple/pull/39)):
+  - Instant search bar to filter and pick any assignable Slayer task (e.g., *Lizardmen*, *Hydras*, *Basilisks*).
+  - Ranks masters that assign your target by exact roll chance, generates an optimal block list, surfaces required Slayer reward unlocks (such as *Reptile got ripped* or *Basilocked*), and shows live Do / Quick filler / Skip / Block / Switch master verdicts on the Slayer tab.
+  - **Do fast tasks for points** toggle (on by default) mixes in quick Slayer Points filler tasks so you sustain points and keep your streak, or uncheck for pure target-only / Turael-skipping mode.
 - **High Alchemy** Carry suggestion ([`bc6ff21`](https://github.com/Kastier1/chard-rose-apple/commit/bc6ff21)): suggests bringing alchs when a monster frequently drops high-alch gear (2,000+ GP HA, >= 1/15 kills) and ticks automatically for Nature runes in your inventory or Rune pouch / Divine rune pouch, Explorer's ring 4, or a charged Bryophyta's staff.
 - **Heavy bonesack** Carry suggestion ([`0c99922`](https://github.com/Kastier1/chard-rose-apple/commit/0c99922)): suggests the Heavy bonesack (closed or open, inventory or cape slot) for monsters that always drop valuable bones (dragons, wyverns, Dagannoth Kings, Vorkath, Hydras, Wyrms, Drakes, Frost/Lava dragons).
 - **Live Slayer reward unlocks & per-master block lists** in the Goal tab ([`0371af7`](https://github.com/Kastier1/chard-rose-apple/commit/0371af7)): reads all Slayer task unlocks (including *I Wildy More Slayer* and *Stop the Wyvern*) and each master's real block slots, marks already-set blocks `set`, compares current vs planned odds, and flags good tasks to **Unblock for this goal**.
 - **Persisted Slayer master selection per goal** ([`e4d275e`](https://github.com/Kastier1/chard-rose-apple/commit/e4d275e)): remembers which master you selected under *Plan for* for each training goal across goal switches, relogs, and client restarts.
+- Added **CHANGELOG.md** ([`#38`](https://github.com/Kastier1/chard-rose-apple/pull/38)).
 
 ### Changed
+- **Collapsible `Found at` drawer** ([`#40`](https://github.com/Kastier1/chard-rose-apple/pull/40)): collapses long location lists (4+ places or > 80 characters, such as Wolves) into a 1-line clickable drawer (`Found at  13 places (...)`) so **Go to recommended** and **Go to nearest** stay in view.
 - Upgraded **Profit / Bossing** to **Money Making / Bossing** ([`bc6ff21`](https://github.com/Kastier1/chard-rose-apple/commit/bc6ff21)): added `Metal dragons` (Rune/Adamant dragons) and `Warped creatures`, plus expanded steady GP/alch notes and Nieve mid-level guidance.
 
 ## [1.0.0] - 2026-12-20
