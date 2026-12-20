@@ -71,7 +71,9 @@ public class GoalPanelTest
 			PlayerLevels lvls = PlayerLevels.of(99, 126, 99, 99, 99, 99);
 			p.update(new GoalPanel.State(TrainingGoal.SLAYER_POINTS, lvls, 7, 0, 0, null, null));
 			@SuppressWarnings("unchecked")
-			javax.swing.JComboBox<String> masters = find(p, javax.swing.JComboBox.class).get(1);
+			List<javax.swing.JComboBox> boxes = find(p, javax.swing.JComboBox.class);
+			@SuppressWarnings("unchecked")
+			javax.swing.JComboBox<String> masters = boxes.get(boxes.size() - 1);
 			for (int i = 0; i < masters.getItemCount(); i++)
 			{
 				if (masters.getItemAt(i).startsWith("Mazchna"))
@@ -91,7 +93,9 @@ public class GoalPanelTest
 			GoalPanel restarted = new GoalPanel(advisor, g -> { }, saved::get, saved::put);
 			restarted.update(new GoalPanel.State(TrainingGoal.SLAYER_POINTS, lvls, 7, 0, 0, null, null));
 			@SuppressWarnings("unchecked")
-			javax.swing.JComboBox<String> restartedMasters = find(restarted, javax.swing.JComboBox.class).get(1);
+			List<javax.swing.JComboBox> rBoxes = find(restarted, javax.swing.JComboBox.class);
+			@SuppressWarnings("unchecked")
+			javax.swing.JComboBox<String> restartedMasters = rBoxes.get(rBoxes.size() - 1);
 			assertTrue(restartedMasters.getSelectedItem().toString().startsWith("Mazchna"));
 		});
 	}
@@ -111,7 +115,9 @@ public class GoalPanelTest
 				"Metal dragons", null));
 			// Switch master box to Duradel
 			@SuppressWarnings("unchecked")
-			javax.swing.JComboBox<String> masters = find(p, javax.swing.JComboBox.class).get(1);
+			List<javax.swing.JComboBox> dBoxes = find(p, javax.swing.JComboBox.class);
+			@SuppressWarnings("unchecked")
+			javax.swing.JComboBox<String> masters = dBoxes.get(dBoxes.size() - 1);
 			for (int i = 0; i < masters.getItemCount(); i++)
 			{
 				if (masters.getItemAt(i).startsWith("Duradel"))
@@ -185,31 +191,44 @@ public class GoalPanelTest
 	public void huntSpecificTaskShowsTargetPickerAndUnlockNotice() throws Exception
 	{
 		AtomicReference<String> pickedTarget = new AtomicReference<>();
+		AtomicReference<Boolean> pickedSustain = new AtomicReference<>();
 		SwingUtilities.invokeAndWait(() ->
 		{
-			GoalPanel p = new GoalPanel(advisor, g -> { }, g -> null, (g, m) -> { }, pickedTarget::set);
+			GoalPanel p = new GoalPanel(advisor, g -> { }, g -> null, (g, m) -> { }, pickedTarget::set,
+				pickedSustain::set);
 			PlayerLevels locked = PlayerLevels.of(99, 126, 99, 99, 99, 99, true, 0, 500, 6, 50, 0, false,
 				Collections.emptySet(), Collections.emptySet(), true, Collections.emptySet(), Collections.emptyMap());
 			p.update(new GoalPanel.State(TrainingGoal.HUNT_TASK, locked, 0, SlayerMasters.DURADEL, 90,
-				"Lizardmen", null, "Lizardmen"));
+				"Lizardmen", null, "Lizardmen", true));
 			String all = text(p);
 			assertTrue(all, all.contains("Target task"));
 			assertTrue(all, all.contains("Reptile got ripped"));
 			assertTrue(all, all.contains("Lizardmen: do it"));
+			assertTrue(all, all.contains("quick fillers"));
 			assertTrue(all, all.contains("Metal dragons"));
 
-			// Switching target task reports it
-			@SuppressWarnings("unchecked")
-			javax.swing.JComboBox<String> targetBox = find(p, javax.swing.JComboBox.class).get(1);
-			targetBox.setSelectedItem("Hydras");
+			// Typing into the search bar filters tasks and clicking a match picks it
+			javax.swing.JTextField search = find(p, javax.swing.JTextField.class).get(0);
+			search.setText("hyd");
+			List<javax.swing.JButton> matchButtons = find(p, javax.swing.JButton.class);
+			javax.swing.JButton hydrasBtn = matchButtons.stream().filter(b -> "Hydras".equals(b.getText()))
+				.findFirst().orElseThrow(() -> new AssertionError("Missing Hydras search match"));
+			hydrasBtn.doClick(0);
 			assertEquals("Hydras", pickedTarget.get());
+			assertEquals("", search.getText());
+
+			// Toggling "Do fast tasks for points" reports the change
+			javax.swing.JCheckBox sustain = find(p, javax.swing.JCheckBox.class).get(0);
+			assertTrue(sustain.isSelected());
+			sustain.doClick(0);
+			assertEquals(Boolean.FALSE, pickedSustain.get());
 
 			// Once unlocked, the unlock warning disappears
 			PlayerLevels unlocked = PlayerLevels.of(99, 126, 99, 99, 99, 99, true, 0, 500, 6, 50, 0, false,
 				Collections.emptySet(), Collections.emptySet(), true,
 				Collections.singleton("Reptile got ripped"), Collections.emptyMap());
 			p.update(new GoalPanel.State(TrainingGoal.HUNT_TASK, unlocked, 0, SlayerMasters.DURADEL, 90,
-				"Lizardmen", null, "Lizardmen"));
+				"Lizardmen", null, "Lizardmen", true));
 			assertFalse(text(p).contains("currently locked"));
 		});
 	}
