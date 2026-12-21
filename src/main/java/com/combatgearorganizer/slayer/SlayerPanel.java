@@ -20,6 +20,7 @@ import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -159,6 +160,12 @@ public class SlayerPanel extends JPanel
 	private final SlayerIcons icons;
 	/** Open drawers, the monster picked per task and the last place per task, for this account. */
 	private PanelMemory memory = new PanelMemory();
+	/** Completed task history for this account, for personal task averages and the collapsible history drawer. */
+	private TaskHistory history = new TaskHistory();
+	private ItemValueMode historyValueMode = ItemValueMode.GRAND_EXCHANGE;
+	private boolean historyDrawerOpen;
+	private boolean showingNoTask;
+	private String lastNoTaskSummary;
 	/** Only the header, progress, route line and places. */
 	private boolean compact;
 	private boolean previewing;
@@ -349,15 +356,43 @@ public class SlayerPanel extends JPanel
 		showNoTask(null);
 	}
 
+	/** Updates the account's completed task history for personal averages and the history drawer. */
+	public void setHistory(TaskHistory history, ItemValueMode valueMode)
+	{
+		this.history = history != null ? history : new TaskHistory();
+		this.historyValueMode = valueMode != null ? valueMode : ItemValueMode.GRAND_EXCHANGE;
+		if (showingTask)
+		{
+			drawTask();
+		}
+		else if (showingNoTask)
+		{
+			showNoTask(lastNoTaskSummary);
+		}
+	}
+
 	/** No task; {@code summary} is how the last task went, or null. */
 	public void showNoTask(String summary)
 	{
+		showingNoTask = true;
+		lastNoTaskSummary = summary;
 		showMessage(NO_TASK_TITLE, summary != null ? summary + "." : null, NO_TASK);
+		if (!history.isEmpty())
+		{
+			content.add(Box.createVerticalStrut(4));
+			content.add(buildHistoryDrawer());
+			refresh();
+		}
 	}
 
 	private void showMessage(String heading, String summary, String text)
 	{
 		showingTask = false;
+		if (!NO_TASK_TITLE.equals(heading))
+		{
+			showingNoTask = false;
+			lastNoTaskSummary = null;
+		}
 		content.removeAll();
 		content.add(title(heading));
 		content.add(Box.createVerticalStrut(8));
@@ -391,6 +426,7 @@ public class SlayerPanel extends JPanel
 		DropItems items, TaskProgress.View progress)
 	{
 		showingTask = true;
+		showingNoTask = false;
 		shownTask = task;
 		shownInfo = info;
 		currentVariants = variants;
@@ -474,6 +510,18 @@ public class SlayerPanel extends JPanel
 		content.add(countLabel);
 		fillProgress();
 		content.add(progressBox);
+		if (!previewing && !history.isEmpty())
+		{
+			TaskHistory.Stats personal = history.statsFor(task.getTaskId(), task.getName(), historyValueMode);
+			String avgLine = personal.personalAvgLine();
+			if (avgLine != null)
+			{
+				JLabel avgLabel = wrapped(avgLine, ColorScheme.LIGHT_GRAY_COLOR,
+					FontManager.getRunescapeSmallFont(), FULL_TEXT_WIDTH);
+				avgLabel.setToolTipText(wrappedTooltip(personal.personalTooltip()));
+				content.add(avgLabel);
+			}
+		}
 
 		String master = SlayerMasters.name(task.getMasterId());
 		if (task.getKonarArea() != null)
@@ -595,7 +643,111 @@ public class SlayerPanel extends JPanel
 			content.add(card(location, lastPlace != null && lastPlace.equals(location.getKey())));
 			content.add(Box.createVerticalStrut(4));
 		}
+		if (!history.isEmpty())
+		{
+			content.add(Box.createVerticalStrut(4));
+			content.add(buildHistoryDrawer());
+		}
 		refresh();
+	}
+
+	/** Collapsible drawer listing this account's recently completed Slayer tasks and totals. */
+	private JPanel buildHistoryDrawer()
+	{
+		final int recentLimit = 15;
+		List<TaskHistory.Entry> entries = history.getEntries();
+		TaskHistory.Stats overall = history.overall(historyValueMode);
+
+		JPanel wrapper = new JPanel();
+		wrapper.setLayout(new BoxLayout(wrapper, BoxLayout.Y_AXIS));
+		wrapper.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		wrapper.setBorder(new EmptyBorder(6, 8, 6, 8));
+		wrapper.setAlignmentX(LEFT_ALIGNMENT);
+
+		JLabel toggle = new JLabel((historyDrawerOpen ? "v " : "> ") + "Task history (" + entries.size() + ")");
+		toggle.setFont(FontManager.getRunescapeBoldFont());
+		toggle.setForeground(ColorScheme.LIGHT_GRAY_COLOR);
+		toggle.setAlignmentX(LEFT_ALIGNMENT);
+		toggle.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		toggle.setToolTipText(wrappedTooltip("Your last " + entries.size()
+			+ " completed Slayer tasks on this account (up to " + TaskHistory.MAX_ENTRIES + " stored)."));
+
+		JPanel list = new JPanel();
+		list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
+		list.setOpaque(false);
+		list.setAlignmentX(LEFT_ALIGNMENT);
+		list.setVisible(historyDrawerOpen);
+
+		list.add(Box.createVerticalStrut(4));
+		list.add(wrapped(overall.overallSummary(), ColorScheme.BRAND_ORANGE,
+			FontManager.getRunescapeSmallFont(), INFO_TEXT_WIDTH));
+		list.add(Box.createVerticalStrut(4));
+
+		int shown = Math.min(entries.size(), recentLimit);
+		for (int i = 0; i < shown; i++)
+		{
+			TaskHistory.Entry e = entries.get(i);
+			List<String> details = new ArrayList<>();
+			details.add(e.getKills() + " kills");
+			if (e.getActiveMillis() > 0)
+			{
+				details.add(TaskProgress.duration(e.getActiveMillis()));
+			}
+			long loot = e.loot(historyValueMode);
+			if (loot > 0)
+			{
+				details.add(ItemValues.format(loot) + " GP");
+			}
+			JLabel row = wrapped(e.getTaskName() + " - " + String.join(" \u00b7 ", details),
+				ColorScheme.LIGHT_GRAY_COLOR, FontManager.getRunescapeSmallFont(), INFO_TEXT_WIDTH);
+			StringBuilder tip = new StringBuilder(e.getTaskName()).append(": ").append(e.getKills()).append(" kills");
+			String master = SlayerMasters.name(e.getMasterId());
+			if (master != null)
+			{
+				tip.append(" (").append(master).append(')');
+			}
+			if (e.getActiveMillis() > 0)
+			{
+				tip.append("\nTime: ").append(TaskProgress.duration(e.getActiveMillis()));
+			}
+			if (e.getXp() > 0)
+			{
+				tip.append("\nSlayer XP: ").append(NumberFormat.getIntegerInstance(Locale.ENGLISH).format(e.getXp()));
+			}
+			if (e.getSuperiors() > 0)
+			{
+				tip.append("\nSuperiors: ").append(e.getSuperiors());
+			}
+			if (loot > 0)
+			{
+				tip.append("\nLoot: ").append(ItemValues.format(loot)).append(" GP");
+			}
+			row.setToolTipText(wrappedTooltip(tip.toString()));
+			row.setBorder(new EmptyBorder(1, 0, 1, 0));
+			list.add(row);
+		}
+		if (entries.size() > recentLimit)
+		{
+			list.add(wrapped("Showing newest " + recentLimit + " of " + entries.size() + " tasks.",
+				ColorScheme.MEDIUM_GRAY_COLOR, FontManager.getRunescapeSmallFont(), INFO_TEXT_WIDTH));
+		}
+
+		toggle.addMouseListener(new MouseAdapter()
+		{
+			@Override
+			public void mouseClicked(MouseEvent e)
+			{
+				historyDrawerOpen = !historyDrawerOpen;
+				toggle.setText((historyDrawerOpen ? "v " : "> ") + "Task history (" + entries.size() + ")");
+				list.setVisible(historyDrawerOpen);
+				refresh();
+			}
+		});
+
+		wrapper.add(toggle);
+		wrapper.add(list);
+		wrapper.setMaximumSize(new Dimension(Integer.MAX_VALUE, wrapper.getPreferredSize().height));
+		return wrapper;
 	}
 
 	/** The route line: where Go is taking the player, with a button to stop. Hidden when there is no route. */

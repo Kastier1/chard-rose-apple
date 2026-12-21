@@ -92,6 +92,8 @@ public class SlayerHelper
 	static final String PROGRESS_KEY = "slayerProgress";
 	/** What the panel remembers (open drawers, picked monsters, last places), in the same group. */
 	static final String PANEL_KEY = "slayerPanel";
+	/** Completed task history per account (last 100 tasks), in the same group. */
+	static final String HISTORY_KEY = "slayerHistory";
 	/** The game message for a superior spawning, as in the core Slayer plugin. */
 	static final String SUPERIOR_MESSAGE = "A superior foe has appeared...";
 	/** Rune pouch slot varbits so runes stored inside a carried rune pouch count for Carry items (e.g. High Alchemy). */
@@ -188,6 +190,7 @@ public class SlayerHelper
 	private ItemNameResolver itemNames;
 	private boolean lastItemNamesDone;
 	private final TaskProgressTracker progress = new TaskProgressTracker();
+	private TaskHistory history = new TaskHistory();
 	/** The account (RS profile key) the progress in memory belongs to; null until loaded. */
 	private String progressProfile;
 	private boolean progressDirty;
@@ -474,15 +477,19 @@ public class SlayerHelper
 		shortestPath.onGameTick(at);
 		updateRoute(at);
 		refresh(false);
-		if (progress.onTick() && config.taskSummaryChat() && progress.getProgress() != null)
+		if (progress.onTick() && progress.getProgress() != null)
 		{
-			chatMessageManager.queue(QueuedMessage.builder()
-				.type(ChatMessageType.GAMEMESSAGE)
-				.runeLiteFormattedMessage(new ChatMessageBuilder()
-					.append(ChatColorType.HIGHLIGHT)
-					.append("[Slayer] " + progress.getProgress().summary(itemValues.mode()) + ".")
-					.build())
-				.build());
+			recordCompletedTask(progress.getProgress());
+			if (config.taskSummaryChat())
+			{
+				chatMessageManager.queue(QueuedMessage.builder()
+					.type(ChatMessageType.GAMEMESSAGE)
+					.runeLiteFormattedMessage(new ChatMessageBuilder()
+						.append(ChatColorType.HIGHLIGHT)
+						.append("[Slayer] " + progress.getProgress().summary(itemValues.mode()) + ".")
+						.build())
+					.build());
+			}
 		}
 		saveProgress();
 	}
@@ -621,6 +628,7 @@ public class SlayerHelper
 				{
 					bankGear.onLogout();
 					progress.load(null, false, 0);
+					history = new TaskHistory();
 				}
 				lastSlayerXp = -1;
 				killConfirmed = false;
@@ -740,8 +748,13 @@ public class SlayerHelper
 			lastVariants = Collections.emptyList();
 			boostWatch = new BoostWatch(Collections.<String>emptySet());
 			String summary = tp != null && tp.isDone() ? tp.summary(valueMode) : null;
+			TaskHistory historySnapshot = history.snapshot();
 			pushLoadout();
-			SwingUtilities.invokeLater(() -> p.showNoTask(summary));
+			SwingUtilities.invokeLater(() ->
+			{
+				p.setHistory(historySnapshot, valueMode);
+				p.showNoTask(summary);
+			});
 			return;
 		}
 
@@ -769,10 +782,12 @@ public class SlayerHelper
 		final Map<GearSlot, GearPiece> wornSnapshot = wornGear;
 		final GearPiece quiverSnapshot = quiverAmmo;
 		final LoadoutPanel lp = loadoutPanel;
+		final TaskHistory historySnapshot = history.snapshot();
 		SwingUtilities.invokeLater(() ->
 		{
 			p.setCompact(compact);
 			p.setGear(gear);
+			p.setHistory(historySnapshot, valueMode);
 			p.setPreview(shownPreview != null, this::stopPreview);
 			p.showTask(state, info, variants, locations, task != null, spAvailable, clog, items, view);
 			if (lp != null)
@@ -971,7 +986,39 @@ public class SlayerHelper
 		progress.load(saved, client.getGameState() == GameState.LOGGED_IN, System.currentTimeMillis());
 		progressVersion++;
 		loadMemory(profile);
+		loadHistory(profile);
 		return true;
+	}
+
+	/** Loads the account's completed Slayer task history and hands it to the panel. Client thread. */
+	private void loadHistory(String profile)
+	{
+		history = TaskHistory.fromJson(gson, configManager.getConfiguration(PROGRESS_GROUP, profile, HISTORY_KEY));
+		final SlayerPanel p = panel;
+		if (p != null)
+		{
+			final TaskHistory snapshot = history.snapshot();
+			final ItemValueMode mode = itemValues.mode();
+			SwingUtilities.invokeLater(() -> p.setHistory(snapshot, mode));
+		}
+	}
+
+	/** Records a completed task in this account's history and persists it. Client thread. */
+	private void recordCompletedTask(TaskProgress completed)
+	{
+		if (completed == null || !completed.isDone() || completed.getKills() <= 0 || progressProfile == null)
+		{
+			return;
+		}
+		history.record(TaskHistory.Entry.from(completed, lastActiveMasterId, System.currentTimeMillis()));
+		configManager.setConfiguration(PROGRESS_GROUP, progressProfile, HISTORY_KEY, history.toJson(gson));
+		final SlayerPanel p = panel;
+		if (p != null)
+		{
+			final TaskHistory snapshot = history.snapshot();
+			final ItemValueMode mode = itemValues.mode();
+			SwingUtilities.invokeLater(() -> p.setHistory(snapshot, mode));
+		}
 	}
 
 	/** Hands the panel this account's open drawers, picked monsters and last places. Client thread. */
