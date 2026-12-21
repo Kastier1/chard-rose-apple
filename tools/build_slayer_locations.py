@@ -65,9 +65,21 @@ def requirements(*accesses):
     return out or None
 
 
+# Walkable entrance tiles for guide places whose upstream entrance sits on a blocked object/wall tile
+# (verified against Shortest Path's CollisionMap and transports.tsv).
+ENTRANCE_FIXES = {
+    "karuulm_slayer_dungeon": [1311, 3808, 0],   # Activate Elevator 34359 (Mount Karuulm)
+    "ancient_cavern": [2512, 3511, 0],           # Jump-into Whirlpool 25274 (Baxtorian Falls)
+    "isle_of_souls": [2310, 2919, 0],            # Enter Cave 40736
+    "waterbirth_island": [2523, 3740, 0],        # Enter Cave entrance 8929
+    "kalphite_cave": [3321, 3122, 0],            # Enter Cave 30180
+    "western_gryphon_dungeon": [3122, 2490, 0],  # Enter Cave entrance 57908
+}
+
+
 def place(label, key, points, entrance, extra, entrance_routable=True):
     # Some entrances can't be pathed to by Shortest Path; leave those without a point so Go is greyed out
-    usable_entrance = entrance if entrance and entrance_routable is not False else None
+    usable_entrance = (ENTRANCE_FIXES.get(key) or entrance) if entrance and entrance_routable is not False else None
     pts = points or ([usable_entrance] if usable_entrance else [])
     out = {
         "key": key,
@@ -185,6 +197,31 @@ SPAWNS_OVER_ENTRANCE = {
     # Shamans" (the entrance is at Corsair Cove, 2523,2861)
     ("Ogres", "myths_guild_dungeon"): "the ogresses live in the eastern side, reached from Corsair Cove, not through "
                                       "the Myths' Guild",
+    # Upstream entrance (1636,3673) is inside the solid 3x3 Kourend Castle statue (unreachable in Shortest Path);
+    # Skeletons spawn inside the Catacombs at 1638-1642, 10045-10054 (just like every other Catacombs task)
+    ("Skeletons", "catacombs_of_kourend"): "entrance tile is inside the Kourend statue; use Catacombs skeleton spawns",
+    # Bottom-floor Karuulm tasks (plane 0): use inside dungeon spawns; upper-floor tasks use ENTRANCE_FIXES elevator
+    ("Hellhounds", "karuulm_slayer_dungeon"): "entrance tile is inside the Karuulm elevator; use plane-0 dungeon spawns",
+    ("Hydras", "karuulm_slayer_dungeon"): "entrance tile is inside the Karuulm elevator; use plane-0 dungeon spawns",
+    ("Wyrms", "karuulm_slayer_dungeon"): "entrance tile is inside the Karuulm elevator; use plane-0 dungeon spawns",
+    # Upstream Uzer Mastaba entrance (3490,3021) is inside the solid mastaba; Shortest Path routes through 3485,3023
+    ("Scabarites", "uzer_mastaba"): "entrance tile is inside the mastaba; use inside Uzer Mastaba spawns",
+    # Upstream Iorwerth Dungeon entrance (3224,6044) is blocked; Shortest Path routes through 3225,6046 -> 3225,12445
+    ("Bloodveld", "iorwerth_dungeon"): "entrance tile is blocked; use inside Iorwerth Dungeon spawns",
+    ("Dark beasts", "iorwerth_dungeon"): "entrance tile is blocked; use inside Iorwerth Dungeon spawns",
+    ("Elves", "iorwerth_dungeon"): "entrance tile is blocked; use inside Iorwerth Dungeon spawns",
+    ("Kurask", "iorwerth_dungeon"): "entrance tile is blocked; use inside Iorwerth Dungeon spawns",
+    ("Moss giants", "iorwerth_dungeon"): "entrance tile is blocked; use inside Iorwerth Dungeon spawns",
+    ("Nechryael", "iorwerth_dungeon"): "entrance tile is blocked; use inside Iorwerth Dungeon spawns",
+    ("Waterfiends", "iorwerth_dungeon"): "entrance tile is blocked; use inside Iorwerth Dungeon spawns",
+    # Upstream Charred Dungeon entrance (2637,2416) is blocked; Shortest Path routes through 2637,2414 -> 2683,8877
+    ("Black demons", "charred_dungeon"): "entrance tile is blocked; use inside Charred Dungeon spawns",
+    ("Black dragons", "charred_dungeon"): "entrance tile is blocked; use inside Charred Dungeon spawns",
+    ("Fire giants", "charred_dungeon"): "entrance tile is blocked; use inside Charred Dungeon spawns",
+    ("Hellhounds", "charred_dungeon"): "entrance tile is blocked; use inside Charred Dungeon spawns",
+    ("Nechryael", "charred_dungeon"): "entrance tile is blocked; use inside Charred Dungeon spawns",
+    ("Red dragons", "charred_dungeon"): "entrance tile is blocked; use inside Charred Dungeon spawns",
+    ("Wyrms", "charred_dungeon"): "entrance tile is blocked; use inside Charred Dungeon spawns",
 }
 MELEE_WORDS = {"melee", "stab", "slash", "crush"}
 
@@ -722,7 +759,7 @@ BOSS_LAIRS = {
     # bypass the diary requirement". Point: RuneLite world map DungeonLocation.CALLISTOS_DEN (wiki 3292,3849).
     "callistos_den": {
         "label": "Callisto's Den",
-        "points": [[3292, 3850, 0]],
+        "points": [[3294, 3848, 0]],
         "requirements": {"diaries": ["WILDERNESS_MEDIUM"]},
         "note": "Needs the medium Wilderness Diary (or a Callisto boss task; a bear task doesn't let you in). "
                 "A 50,000 coin fee, taken from the bank, opens all the Wilderness boss lairs at once; it is paid again only "
@@ -777,7 +814,7 @@ BOSS_LAIRS = {
     # spider Slayer task does not bypass the diary requirement)". Point: RuneLite DungeonLocation.WEB_CHASM.
     "web_chasm": {
         "label": "Web Chasm (eastern ruins)",
-        "points": [[3184, 3745, 0]],
+        "points": [[3186, 3747, 0]],
         "requirements": {"diaries": ["WILDERNESS_HARD"]},
         "note": "Needs the hard Wilderness Diary (or a Venenatis boss task; a spider task doesn't let you in). "
                 "A 50,000 coin fee, taken from the bank, opens all the Wilderness boss lairs at once; it is paid again only "
@@ -850,7 +887,7 @@ BOSS_LAIRS = {
     # hydra Slayer task". The lair door has no wiki coordinate, so Go takes the player to the dungeon's entrance.
     "alchemical_hydra": {
         "label": "Alchemical Hydra's lair (Karuulm Slayer Dungeon)",
-        "points": [[1308, 3807, 0]],
+        "points": [[1311, 3808, 0]],
         "requirements": {"skills": {"SLAYER": 95}, "boostable": ["SLAYER"]},
         "note": "Go takes you to the dungeon's entrance; the lair is at the north side of the bottom level. Wear boots "
                 "of stone, boots of brimstone or granite boots for the hot floor (not needed with the elite Kourend & "
@@ -871,7 +908,7 @@ BOSS_LAIRS = {
     # dungeon's doors).
     "dagannoth_kings": {
         "label": "Dagannoth Kings' lair (Waterbirth Island Dungeon)",
-        "points": [[2520, 3740, 0]],
+        "points": [[2523, 3740, 0]],
         "note": "Go takes you to the dungeon entrance. Take the Kings' ladder at the bottom of the dungeon and pick "
                 "\"Slayer\" for the task-only lair. The doors need a rune thrownaxe and a pet rock (or a friend), or "
                 "85 Agility for the shortcut.",
