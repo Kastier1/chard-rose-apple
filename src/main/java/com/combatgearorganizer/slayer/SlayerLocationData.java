@@ -73,6 +73,8 @@ public class SlayerLocationData
 		 * finished where the others only need it started). Null when nothing more. Its places' notes say it too.
 		 */
 		private Requirements requirements;
+		/** Monster-specific "Bring" drawer text when this variant differs from the task-wide note, or null. */
+		private String bring;
 
 		public boolean isRegular()
 		{

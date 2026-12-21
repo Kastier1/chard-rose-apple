@@ -21,6 +21,7 @@ All notable changes to **Slayer Atlas** are documented in this file.
 - **Repo & docs cleanup** ([`#47`](https://github.com/Kastier1/chard-rose-apple/pull/47)): removed obsolete pre-release docs, renamed Gradle `rootProject.name` to `slayer-atlas`, added verified Gradle 8.10 wrapper SHA-256 checksum, and refreshed `README.md` with v1.2 screenshots and documentation.
 
 ### Fixed
+- **Variant-specific `Bring` drawer**: selecting a specific monster variant (e.g., *Sulphur Lizard* or *Grimy Lizard* without ice coolers, *Feral Vampyre* without a flail, *Baby dragons* without dragonfire protection, *Lizardman shaman*, *Demonic gorilla*, *Tormented Demon*, *Rune/Adamant dragons*, *Warped Tortoise* vs *Warped Terrorbird*) now shows that variant's own item/gear requirements instead of generic task-wide text.
 - **Unreachable Shortest Path dungeon routes**: replaced unwalkable solid-object entrance tiles with walkable inside-dungeon spawn points (`Skeletons` in Catacombs of Kourend, bottom-floor Karuulm Slayer Dungeon tasks, Iorwerth Dungeon, Charred Dungeon, Uzer Mastaba) and exact walkable transport tiles (Mount Karuulm elevator, Baxtorian Falls whirlpool, Isle of Souls Dungeon, Waterbirth Island Dungeon, Kalphite Cave, Western Gryphon Dungeon, Callisto's Den, Web Chasm) so Shortest Path routes cleanly instead of reporting "Destination could not be reached".
 
 ## [1.1.0] - 2026-12-20

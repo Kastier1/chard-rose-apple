@@ -1547,7 +1547,8 @@ public class SlayerPanel extends JPanel
 			addDrawer(card, "Prayer", info.getProtectionPrayer());
 		}
 		addDrawer(card, "They attack with", info.getMonsterAttackStyle());
-		addDrawer(card, "Bring", info.getRequiredItems());
+		String bring = selected != null && notBlank(selected.getBring()) ? selected.getBring() : info.getRequiredItems();
+		addDrawer(card, "Bring", bring);
 		if (showDrops)
 		{
 			addDrawer(card, "Drops", info.getNotableDrops());

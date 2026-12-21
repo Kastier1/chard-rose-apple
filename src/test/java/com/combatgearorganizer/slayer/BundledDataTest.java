@@ -1825,7 +1825,9 @@ public class BundledDataTest
 		{
 			SlayerPanel panel = new SlayerPanel(new NoIcons(), l -> { }, l -> { }, () -> { }, m -> saved.add(m.toJson(gson)));
 			panel.showTask(state, t.getInfo(), t.getVariants(), locations, true, true, CollectionLog.Snapshot.EMPTY, DropItems.EMPTY);
-			String bring = t.getInfo().getRequiredItems();
+			SlayerLocationData.Variant initialVariant = Variants.byName(t.getVariants(), panel.getSelectedVariant());
+			String bring = initialVariant != null && initialVariant.getBring() != null
+				? initialVariant.getBring() : t.getInfo().getRequiredItems();
 			String weakness = t.getInfo().getWeakness();
 			assertTrue(bring != null || weakness != null);
 			String drawer = bring != null ? "Bring" : "Weakness";
@@ -1845,10 +1847,13 @@ public class BundledDataTest
 			assertNotNull(picked);
 			panel.selectVariant(picked);
 			assertEquals(picked, panel.getSelectedVariant());
+			SlayerLocationData.Variant pickedVariant = Variants.byName(t.getVariants(), picked);
+			String pickedBody = pickedVariant != null && pickedVariant.getBring() != null
+				? pickedVariant.getBring() : (t.getInfo().getRequiredItems() != null ? t.getInfo().getRequiredItems() : weakness);
 
 			// A kill keeps it open
 			panel.updateCount(new SlayerTaskState(t.getTaskId(), t.getName(), 49, 120, 5, 0, null), null);
-			assertTrue(containsText(panel, body));
+			assertTrue(containsText(panel, pickedBody));
 			assertTrue(containsText(panel, "49 of 120 left"));
 
 			// Go somewhere the picked monster lives, so the pick stays

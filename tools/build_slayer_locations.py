@@ -1951,6 +1951,83 @@ VARIANT_REQUIREMENTS = {
     ("Custodian stalkers", "Elder custodian stalker"): {"skills": {"SLAYER": 76}, "boostable": ["SLAYER"]},
     ("Vampyres", "Vyrewatch Sentinel"): {"questsFinished": ["SINS_OF_THE_FATHER"]},
 }
+# Variant-specific "Bring" drawer text when a task's monsters have different item/gear requirements (e.g. Sulphur
+# Lizards in Karuulm don't use ice coolers, Baby dragons don't breathe dragonfire, Feral Vampyres don't need a flail):
+# (task, monster) -> text shown in the Bring drawer when that monster is selected.
+_SILVER_VAMPYRE_BRING = ("Mandatory: a silver weapon (e.g. Wolfbane, Silverlight, silver bolts, or Ivandis/Blisterwood "
+                         "flail), or any weapon at half damage with Efaritay's aid.")
+_TIER3_VAMPYRE_BRING = ("Mandatory: a tier 3 vampyre weapon (Ivandis flail, Blisterwood flail/sickle/stakes, Hallowed "
+                        "flail, or Sunspear). Efaritay's aid and a Slayer helmet do not cover them.")
+_ICE_TROLL_BRING = "Neitiznot shield recommended to reduce ranged damage from ice troll females; cannon recommended."
+_REVENANT_BRING = ("Strongly recommended: charged bracelet of ethereum to reduce revenant damage, plus Wilderness "
+                   "escape supplies.")
+_GORILLA_BRING = ("Gear switch (2 combat styles, e.g. melee + ranged) since they switch protection prayers; demonbane "
+                  "weapons (Arclight/Emberlight, Scorching bow) shine here.")
+VARIANT_BRING = {
+    ("Lizards", "Sulphur Lizard"): "No ice coolers needed. Wear boots of stone, boots of brimstone, or granite boots "
+                                   "for the hot Karuulm floor (not needed with the Elite Kourend & Kebos Diary).",
+    ("Lizards", "Grimy Lizard"): "No ice coolers or desert heat protection needed (found in Neypotzli / Tonali Cavern; "
+                                 "requires 44 Slayer).",
+    ("Vampyres", "Feral Vampyre"): "No special weapon needed - Feral vampyres take normal damage from any weapon.",
+    ("Vampyres", "Vampyre Juvenile"): _SILVER_VAMPYRE_BRING,
+    ("Vampyres", "Vampyre Juvinate"): _SILVER_VAMPYRE_BRING,
+    ("Vampyres", "Vyrewatch"): _TIER3_VAMPYRE_BRING,
+    ("Vampyres", "Vyrewatch Sentinel"): _TIER3_VAMPYRE_BRING + " Vyre noble outfit needed to enter Darkmeyer.",
+    ("Vampyres", "Venator"): _TIER3_VAMPYRE_BRING,
+    ("Black dragons", "Baby black dragon"): "None - baby dragons do not breathe dragonfire.",
+    ("Blue dragons", "Baby blue dragon"): "None - baby dragons do not breathe dragonfire.",
+    ("Red dragons", "Baby red dragon"): "None - baby dragons do not breathe dragonfire.",
+    ("Metal dragons", "Adamant dragon"): "Mandatory: dragonfire protection (super antifire + anti-dragon/dragonfire "
+                                         "shield) and antipoison/anti-venom for their poison attack.",
+    ("Metal dragons", "Rune dragon"): "Mandatory: dragonfire protection (super antifire + anti-dragon/dragonfire "
+                                      "shield) and insulated boots to reduce their lightning attack.",
+    ("Wyrms", "Wyrm"): "Wear boots of stone, boots of brimstone, or granite boots in Karuulm Slayer Dungeon (not "
+                       "needed with the Elite Kourend & Kebos Diary or in Wyrmscraig Cavern).",
+    ("Wyrms", "Wyrmling"): "None - no hot-floor hazard in Neypotzli or Wyrmscraig.",
+    ("Lizardmen", "Lizardman shaman"): "Mandatory: Shayzien armour tier 5 (or Slayer helmet (i) after the Hard Kourend "
+                                       "& Kebos Diary) to block acid spits, plus antipoison.",
+    ("Lizardmen", "Lizardman"): "None required; antipoison useful. Xeric's talisman speeds travel to Kebos.",
+    ("Lizardmen", "Lizardman brute"): "None required; antipoison useful. Xeric's talisman speeds travel to Kebos.",
+    ("Warped creatures", "Warped Terrorbird"): "Mandatory: a crystal chime in your inventory to hurt them, plus "
+                                               "earmuffs or a Slayer helmet to halve their max hit.",
+    ("Warped creatures", "Warped Tortoise"): "Mandatory: a crystal chime in your inventory to hurt them (earmuffs are "
+                                             "only needed for Warped Terrorbirds).",
+    ("Ogres", "Mogre"): "Mandatory: fishing explosives to lure mogres from ominous fishing spots.",
+    ("Ogres", "Zogre"): "Brutal arrows or Crumble Undead / Magic recommended (normal weapons deal reduced damage); "
+                        "bring Relicym's balm or antipoison for disease.",
+    ("Ogres", "Skogre"): "Brutal arrows or Crumble Undead / Magic recommended (normal weapons deal reduced damage); "
+                         "bring Relicym's balm or antipoison for disease.",
+    ("Rats", "Brine rat"): "Mandatory: spade to dig into the Brine Rat Cavern (after Olaf's Quest).",
+    ("Black demons", "Demonic gorilla"): _GORILLA_BRING,
+    ("Monkeys", "Demonic gorilla"): _GORILLA_BRING,
+    ("Greater demons", "Tormented Demon"): "Gear switch (2 combat styles) since they switch protection prayers; "
+                                           "demonbane weapons (Emberlight, Scorching bow, Purging staff) and a heavy "
+                                           "slow weapon for shield-drop punishes shine here.",
+    ("Trolls", "Mountain troll"): "None mandatory; cannon recommended.",
+    ("Trolls", "Ice troll"): _ICE_TROLL_BRING,
+    ("Trolls", "Ice troll runt"): _ICE_TROLL_BRING,
+    ("Trolls", "Ice troll female"): _ICE_TROLL_BRING,
+    ("Trolls", "Ice troll male"): _ICE_TROLL_BRING,
+    ("Trolls", "Ice troll grunt"): _ICE_TROLL_BRING,
+    ("Trolls", "Frenzied ice troll runt"): _ICE_TROLL_BRING,
+    ("Trolls", "Frenzied ice troll female"): _ICE_TROLL_BRING,
+    ("Trolls", "Frenzied ice troll male"): _ICE_TROLL_BRING,
+    ("Trolls", "Frenzied ice troll grunt"): _ICE_TROLL_BRING,
+    ("Ghosts", "Ghost"): "None mandatory (Ectoplasmator gives Prayer XP on kills).",
+    ("Ghosts", "Forgotten Soul"): "None mandatory (Ectoplasmator gives Prayer XP on kills).",
+    ("Ghosts", "Tortured soul"): "None mandatory (Ectoplasmator gives Prayer XP on kills).",
+    ("Ghosts", "Revenant imp"): _REVENANT_BRING,
+    ("Ghosts", "Revenant goblin"): _REVENANT_BRING,
+    ("Ghosts", "Revenant pyrefiend"): _REVENANT_BRING,
+    ("Ghosts", "Revenant hobgoblin"): _REVENANT_BRING,
+    ("Ghosts", "Revenant cyclops"): _REVENANT_BRING,
+    ("Ghosts", "Revenant hellhound"): _REVENANT_BRING,
+    ("Ghosts", "Revenant demon"): _REVENANT_BRING,
+    ("Ghosts", "Revenant ork"): _REVENANT_BRING,
+    ("Ghosts", "Revenant dark beast"): _REVENANT_BRING,
+    ("Ghosts", "Revenant knight"): _REVENANT_BRING,
+    ("Ghosts", "Revenant dragon"): _REVENANT_BRING,
+}
 # A place split in two by which monsters are where: (task, place key) -> the new place's key, label, the monsters that
 # move to it, what it needs beyond the place, and its note
 SPLIT_PLACES = {
@@ -2108,13 +2185,16 @@ def apply_place_overrides(task_name, places):
 
 
 def variant_fixes(task_name, variants):
-    """VARIANT_REQUIREMENTS and SUPERIOR_OF, and a superior's base named as the task names it (the wiki's "Lava
-    strykewyrm" is the task's "Lava Strykewyrm"). Changes variants in place."""
+    """VARIANT_REQUIREMENTS, VARIANT_BRING and SUPERIOR_OF, and a superior's base named as the task names it (the
+    wiki's "Lava strykewyrm" is the task's "Lava Strykewyrm"). Changes variants in place."""
     names = {v["name"].lower(): v["name"] for v in variants}
     for v in variants:
         req = VARIANT_REQUIREMENTS.get((task_name, v["name"]))
         if req:
             v["requirements"] = requirements(req)
+        bring = VARIANT_BRING.get((task_name, v["name"]))
+        if bring:
+            v["bring"] = bring
         if v.get("superiorOf"):
             base = SUPERIOR_OF.get(v["name"], v["superiorOf"])
             v["superiorOf"] = names.get(base.lower(), base)
@@ -2306,7 +2386,7 @@ def stale_overrides(tasks, wiki):
             problems.append(f"DROP_PLACES / {task}: no such task")
         elif key in keys[task]:
             problems.append(f"DROP_PLACES / {task} / {key}: still on the task")
-    for table, entries in (("VARIANT_REQUIREMENTS", VARIANT_REQUIREMENTS),):
+    for table, entries in (("VARIANT_REQUIREMENTS", VARIANT_REQUIREMENTS), ("VARIANT_BRING", VARIANT_BRING)):
         problems += [f"{table} / {task} / {name}: no such monster on the task" for task, name in entries
                      if name not in monsters.get(task, ())]
     for (task, key), (name, *_) in PIN_PLACES.items():

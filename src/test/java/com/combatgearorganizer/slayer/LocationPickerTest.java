@@ -398,4 +398,38 @@ public class LocationPickerTest
 			assertFalse(Arrays.equals(new int[]{2511, 3508, 0}, ancient.getPoints().get(0)));
 		}
 	}
+
+	@Test
+	public void variantSpecificBringOverridesTaskWideBringText() throws Exception
+	{
+		try (Reader r = new InputStreamReader(SlayerHelper.class.getResourceAsStream("slayer_locations.json"),
+			StandardCharsets.UTF_8))
+		{
+			SlayerLocationData data = new Gson().fromJson(r, SlayerLocationData.class);
+			TaskEntry lizards = data.findTask(-1, "Lizards");
+			assertNotNull(lizards);
+			SlayerLocationData.Variant sulphur = lizards.getVariants().stream()
+				.filter(v -> "Sulphur Lizard".equals(v.getName())).findFirst().orElse(null);
+			SlayerLocationData.Variant desert = lizards.getVariants().stream()
+				.filter(v -> "Desert Lizard".equals(v.getName())).findFirst().orElse(null);
+			assertNotNull(sulphur);
+			assertNotNull(desert);
+			assertNotNull(sulphur.getBring());
+			assertTrue(sulphur.getBring().contains("No ice coolers"));
+			assertTrue(sulphur.getBring().contains("boots of stone"));
+			assertNull("Desert Lizard uses the task-wide ice cooler note", desert.getBring());
+
+			TaskEntry vampyres = data.findTask(-1, "Vampyres");
+			SlayerLocationData.Variant feral = vampyres.getVariants().stream()
+				.filter(v -> "Feral Vampyre".equals(v.getName())).findFirst().orElse(null);
+			assertNotNull(feral);
+			assertTrue(feral.getBring().contains("any weapon"));
+
+			TaskEntry blackDragons = data.findTask(-1, "Black dragons");
+			SlayerLocationData.Variant baby = blackDragons.getVariants().stream()
+				.filter(v -> "Baby black dragon".equals(v.getName())).findFirst().orElse(null);
+			assertNotNull(baby);
+			assertTrue(baby.getBring().contains("do not breathe dragonfire"));
+		}
+	}
 }
