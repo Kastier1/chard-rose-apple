@@ -159,6 +159,42 @@ public class CarryItemTest
 	}
 
 	@Test
+	public void slayerBraceletsMatchGoalVerdict()
+	{
+		com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict barrageDo =
+			new com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict(
+				com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict.Kind.DO, "Burst / Barrage: do it", null);
+		com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict huntDo =
+			new com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict(
+				com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict.Kind.DO, "Hunt Lizardmen: do it", null);
+		com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict pointsDo =
+			new com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict(
+				com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict.Kind.DO, "Slayer Points: do it", null);
+		com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict huntFiller =
+			new com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict(
+				com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict.Kind.FINE, "Hunt Lizardmen: quick filler", null);
+		com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict skip =
+			new com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict(
+				com.combatgearorganizer.slayer.goals.GoalAdvisor.Verdict.Kind.SKIP, "Fast Slayer XP: skip (30 pts)", null);
+
+		assertEquals(CarryItem.BRACELET_OF_SLAUGHTER, CarryItem.braceletFor(barrageDo));
+		assertEquals(CarryItem.BRACELET_OF_SLAUGHTER, CarryItem.braceletFor(huntDo));
+		assertEquals(CarryItem.EXPEDITIOUS_BRACELET, CarryItem.braceletFor(pointsDo));
+		assertEquals(CarryItem.EXPEDITIOUS_BRACELET, CarryItem.braceletFor(huntFiller));
+		assertNull(CarryItem.braceletFor(skip));
+		assertNull(CarryItem.braceletFor(null));
+
+		assertTrue(CarryItem.suggest(Collections.emptyList(), false, barrageDo).stream()
+			.anyMatch(s -> s.getItem() == CarryItem.BRACELET_OF_SLAUGHTER));
+		assertTrue(CarryItem.suggest(Collections.emptyList(), false, pointsDo).stream()
+			.anyMatch(s -> s.getItem() == CarryItem.EXPEDITIOUS_BRACELET));
+		assertEquals(EnumSet.of(CarryItem.EXPEDITIOUS_BRACELET),
+			CarryItem.carried(Collections.singletonList(ItemID.EXPEDITIOUS_BRACELET)));
+		assertEquals(EnumSet.of(CarryItem.BRACELET_OF_SLAUGHTER),
+			CarryItem.carried(Collections.singletonList(ItemID.BRACELET_OF_SLAUGHTER)));
+	}
+
+	@Test
 	public void lootingBagOnlyForWildernessPlaces()
 	{
 		SlayerLocationData.Variant demon = variant("Abyssal demons", "Abyssal demon");

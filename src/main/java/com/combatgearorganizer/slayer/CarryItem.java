@@ -1,5 +1,6 @@
 package com.combatgearorganizer.slayer;
 
+import com.combatgearorganizer.slayer.goals.GoalAdvisor;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumSet;
@@ -63,6 +64,10 @@ public enum CarryItem
 	// High Level Alchemy: Nature runes (including inside a rune pouch), Bryophyta's staff (charged), or Explorer's ring 4
 	HIGH_ALCHEMY("highAlchemy", "High Alchemy", "Valuable alchables",
 		ItemID.NATURERUNE, ItemID.NATURERUNE, ItemID.LUMBRIDGE_RING_ELITE, ItemID.NATURE_STAFF_CHARGED),
+	BRACELET_OF_SLAUGHTER(null, "Bracelet of slaughter", "25% chance a kill doesn't count — extends top tasks for your goal",
+		ItemID.BRACELET_OF_SLAUGHTER, ItemID.BRACELET_OF_SLAUGHTER),
+	EXPEDITIOUS_BRACELET(null, "Expeditious bracelet", "25% chance a kill counts as two — finishes point/filler tasks faster",
+		ItemID.EXPEDITIOUS_BRACELET, ItemID.EXPEDITIOUS_BRACELET),
 	LOOTING_BAG(null, "Looting bag", "Holds loot in the Wilderness",
 		ItemID.LOOTING_BAG, ItemID.LOOTING_BAG, ItemID.LOOTING_BAG_OPEN);
 
@@ -148,12 +153,31 @@ public enum CarryItem
 	 */
 	public static List<Suggestion> suggest(List<SlayerLocationData.Carry> carry, boolean wildernessOnly)
 	{
+		return suggest(carry, wildernessOnly, null);
+	}
+
+	/**
+	 * What to bring for this monster, in a stable order. Also suggests a Bracelet of slaughter (for top DO tasks) or
+	 * Expeditious bracelet (for Slayer Points tasks and FINE/filler tasks) when a training goal verdict is active.
+	 */
+	public static List<Suggestion> suggest(List<SlayerLocationData.Carry> carry, boolean wildernessOnly,
+		GoalAdvisor.Verdict verdict)
+	{
+		CarryItem bracelet = braceletFor(verdict);
 		List<Suggestion> out = new ArrayList<>();
 		for (CarryItem item : values())
 		{
 			if (item == LOOTING_BAG)
 			{
 				if (wildernessOnly)
+				{
+					out.add(new Suggestion(item, item.displayName + ": " + item.reason));
+				}
+				continue;
+			}
+			if (item == BRACELET_OF_SLAUGHTER || item == EXPEDITIOUS_BRACELET)
+			{
+				if (item == bracelet)
 				{
 					out.add(new Suggestion(item, item.displayName + ": " + item.reason));
 				}
@@ -180,5 +204,21 @@ public enum CarryItem
 			}
 		}
 		return out;
+	}
+
+	/** Which Slayer bracelet suits the active training goal verdict, or null when none applies. */
+	public static CarryItem braceletFor(GoalAdvisor.Verdict verdict)
+	{
+		if (verdict == null || verdict.getKind() == GoalAdvisor.Verdict.Kind.SKIP
+			|| verdict.getKind() == GoalAdvisor.Verdict.Kind.BLOCK)
+		{
+			return null;
+		}
+		String text = verdict.getText() == null ? "" : verdict.getText();
+		if (text.startsWith("Slayer Points:") || verdict.getKind() == GoalAdvisor.Verdict.Kind.FINE)
+		{
+			return EXPEDITIOUS_BRACELET;
+		}
+		return BRACELET_OF_SLAUGHTER;
 	}
 }
