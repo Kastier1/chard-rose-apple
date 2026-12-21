@@ -466,6 +466,31 @@ public class GoalAdvisorTest
 	}
 
 	@Test
+	public void profitGoalGatesVariantDependentTasksByQuestAndSlayerLevel()
+	{
+		// 75 Slayer with Shilo Village + DS1 + Priest in Peril, but NO MM2, DS2, WGS, SotF, or 91 Slayer
+		Set<String> basicQuests = new HashSet<>(java.util.Arrays.asList("SHILO_VILLAGE", "DRAGON_SLAYER_I", "PRIEST_IN_PERIL"));
+		PlayerLevels midLevel = PlayerLevels.of(75, 105, 1, 75, 80, 70, false, 0, 300, 6, 30, 0, true,
+			basicQuests, basicQuests);
+		GoalAdvisor.MasterPlan duradel = advisor.plan(TrainingGoal.PROFIT, SlayerMasters.DURADEL, midLevel, 0);
+		// Hellhounds (91 Slayer Cerberus), Black demons (MM2), Greater demons (WGS), Blue/Metal dragons (DS2)
+		// should NOT be recommended as DO tasks for this mid-level account; they appear under Can't get yet!
+		assertTrue(duradel.getDoTasks().stream().noneMatch(t -> t.getTask().equals("Hellhounds")));
+		assertTrue(duradel.getDoTasks().stream().noneMatch(t -> t.getTask().equals("Black demons")));
+		assertTrue(duradel.getDoTasks().stream().noneMatch(t -> t.getTask().equals("Greater demons")));
+		assertTrue(duradel.getDoTasks().stream().noneMatch(t -> t.getTask().equals("Blue dragons")));
+		assertTrue(duradel.getDoTasks().stream().noneMatch(t -> t.getTask().equals("Metal dragons")));
+		// Gargoyles (75 Slayer, no quest lock) SHOULD still be recommended!
+		assertTrue(duradel.getDoTasks().stream().anyMatch(t -> t.getTask().equals("Gargoyles")));
+		assertTrue(duradel.getLeftOut().stream().anyMatch(l -> l.getTask().equals("Hellhounds")
+			&& l.getWhy().contains("91 Slayer")));
+		assertTrue(duradel.getLeftOut().stream().anyMatch(l -> l.getTask().equals("Black demons")
+			&& l.getWhy().contains("Monkey Madness II")));
+		assertTrue(duradel.getLeftOut().stream().anyMatch(l -> l.getTask().equals("Blue dragons")
+			&& l.getWhy().contains("Dragon Slayer II")));
+	}
+
+	@Test
 	public void percentFormatting()
 	{
 		assertEquals("31%", GoalAdvisor.percent(0.314));

@@ -393,6 +393,16 @@ public class GoalWatch
 				}
 			}
 		}
+		for (GoalData.Goal g : data.getGoals())
+		{
+			for (GoalData.Rated r : g.getTasks())
+			{
+				if (r.getRequiresQuest() != null && !r.getRequiresQuest().isEmpty())
+				{
+					quests.add(r.getRequiresQuest());
+				}
+			}
+		}
 		return Collections.unmodifiableSet(quests);
 	}
 

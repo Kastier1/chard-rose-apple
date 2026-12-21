@@ -188,7 +188,9 @@ konar_barrage = {
 
 def build_goal(key, name, rows, master_notes, sources, konar_map=None):
     tasks = []
-    for t, r, xp, n, ms in rows:
+    for row in rows:
+        t, r, xp, n, ms = row[:5]
+        extra = row[5] if len(row) > 5 else None
         e = {'task': t, 'rating': r, 'note': n}
         if xp:
             e['xpHour'] = xp
@@ -196,6 +198,8 @@ def build_goal(key, name, rows, master_notes, sources, konar_map=None):
             e['masters'] = ms
         if konar_map and t in konar_map:
             e['konarPlaces'] = {'good': konar_map[t][0], 'total': konar_map[t][1]}
+        if extra:
+            e.update(extra)
         tasks.append(e)
     return {'key': key, 'name': name, 'tasks': tasks, 'masterNotes': master_notes, 'sources': sources}
 
@@ -302,10 +306,10 @@ points_rows = [
 profit_rows = [
     ('Hydras', best, None, 'Alchemical Hydra: top Slayer GP/h (~3M+/h).', ['Konar', 'Mortimer']),
     ('Araxytes', best, None, 'Araxxor: Noxious halberd pieces and Araxyte fang.', None),
-    ('Blue dragons', best, None, 'Vorkath: consistent ~3M+/h GP.', None),
-    ('Black demons', best, None, 'Demonic gorillas: Zenyte shards.', None),
-    ('Greater demons', best, None, 'Tormented Demons (Synapses / Burning claws) or Kril Tsutsaroth.', None),
-    ('Hellhounds', best, None, 'Cerberus: Primordial/Pegasian/Eternal crystals.', None),
+    ('Blue dragons', best, None, 'Vorkath: consistent ~3M+/h GP.', None, {'requiresQuest': 'DRAGON_SLAYER_II'}),
+    ('Black demons', best, None, 'Demonic gorillas: Zenyte shards.', None, {'requiresQuest': 'MONKEY_MADNESS_II'}),
+    ('Greater demons', best, None, 'Tormented Demons (Synapses / Burning claws) or Kril Tsutsaroth.', None, {'requiresQuest': 'WHILE_GUTHIX_SLEEPS'}),
+    ('Hellhounds', best, None, 'Cerberus: Primordial/Pegasian/Eternal crystals.', None, {'requiresSlayer': 91}),
     ('Revenants', best, None, 'Revenant Caves: high GP/h + Wildy weapons (Wilderness risk).', ['Krystilia']),
     ('Bears', best, None, 'Callisto / Artio: Voidwaker hilt & drops.', ['Krystilia']),
     ('Spiders', best, None, 'Venenatis / Spindel: Voidwaker gem & drops.', ['Krystilia']),
@@ -320,10 +324,10 @@ profit_rows = [
     ('Dagannoth', good, None, 'Dagannoth Kings: Berserker/Archer/Seers rings and noted bones.', None),
     ('Kalphite', good, None, 'Kalphite Queen: decent alchs and head/pet.', None),
     ('Lizardmen', good, None, 'Lizardman shamans: Dragon warhammer + alchs (needs Reptile got ripped).', None),
-    ('Vampyres', good, None, 'Vyrewatch Sentinels: AFK Blood shards + alchs (needs Actual Vampyre Slayer).', None),
-    ('Basilisks', good, None, 'Basilisk Knights: Basilisk jaw + alchs (needs Basilocked).', None),
+    ('Vampyres', good, None, 'Vyrewatch Sentinels: AFK Blood shards + alchs (needs Actual Vampyre Slayer).', None, {'requiresQuest': 'SINS_OF_THE_FATHER'}),
+    ('Basilisks', good, None, 'Basilisk Knights: Basilisk jaw + alchs (needs Basilocked).', None, {'requiresQuest': 'THE_FREMENNIK_EXILES'}),
     ('Black dragons', ok, None, 'Brutal black dragons (Catacombs, strong alchs/hides) or King Black Dragon.', None),
-    ('Metal dragons', ok, None, 'Rune / Adamant dragons: steady high alchs, dragon limbs and metal lumps.', None),
+    ('Metal dragons', ok, None, 'Rune & Adamant dragons: steady high alchs, dragon limbs and metal lumps.', None, {'requiresQuest': 'DRAGON_SLAYER_II'}),
     ('Skeletal wyverns', ok, None, 'Steady high alchs, bones and Draconic visage chance.', None),
     ('Wyrms', ok, None, 'Consistent bones and high alchs (bring alch runes).', None),
     ('Drakes', ok, None, 'Drake tooth/claw and steady high alchs.', None),

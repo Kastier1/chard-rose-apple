@@ -2,6 +2,7 @@ package com.combatgearorganizer.slayer;
 
 import com.combatgearorganizer.slayer.SlayerLocationData.LocationEntry;
 import com.combatgearorganizer.slayer.SlayerLocationData.TaskEntry;
+import com.combatgearorganizer.slayer.goals.TrainingGoal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -156,10 +157,40 @@ public final class LocationPicker
 	 */
 	public static LocationOption recommendedTarget(List<LocationOption> shown)
 	{
+		return recommendedTarget(shown, TrainingGoal.NONE);
+	}
+
+	/**
+	 * The best single spot for "Go to recommended", adapted to {@code goal} when set:
+	 * <ul>
+	 *   <li>{@link TrainingGoal#SLAYER_POINTS}: prefers cannonable, fast spots (e.g. West of Burgh de Rott for Vampyres
+	 *   instead of non-cannonable Darkmeyer);</li>
+	 *   <li>{@link TrainingGoal#ICE_BARRAGE}: prefers multi-combat spots (e.g. Catacombs of Kourend);</li>
+	 *   <li>Other goals: prefers the wiki's recommended spot first, then cannonable + multi-combat.</li>
+	 * </ul>
+	 */
+	public static LocationOption recommendedTarget(List<LocationOption> shown, TrainingGoal goal)
+	{
 		List<LocationOption> pool = nearestTargets(shown);
 		if (pool.isEmpty())
 		{
 			return null;
+		}
+		if (goal == TrainingGoal.SLAYER_POINTS || goal == TrainingGoal.ICE_BARRAGE)
+		{
+			LocationOption best = pool.get(0);
+			int bestScore = goalScore(best, goal);
+			for (int i = 1; i < pool.size(); i++)
+			{
+				LocationOption l = pool.get(i);
+				int score = goalScore(l, goal);
+				if (score > bestScore)
+				{
+					bestScore = score;
+					best = l;
+				}
+			}
+			return best;
 		}
 		for (LocationOption l : pool)
 		{
@@ -181,6 +212,44 @@ public final class LocationPicker
 			}
 		}
 		return best;
+	}
+
+	private static int goalScore(LocationOption l, TrainingGoal goal)
+	{
+		int score = 0;
+		boolean cannon = "yes".equalsIgnoreCase(l.getCannon());
+		boolean multi = "multi".equalsIgnoreCase(l.getCombat());
+		if (goal == TrainingGoal.SLAYER_POINTS)
+		{
+			if (cannon)
+			{
+				score += 4;
+			}
+			if (multi)
+			{
+				score += 2;
+			}
+			if (l.isRecommended())
+			{
+				score += 1;
+			}
+		}
+		else if (goal == TrainingGoal.ICE_BARRAGE)
+		{
+			if (multi)
+			{
+				score += 4;
+			}
+			if (l.getLabel() != null && l.getLabel().toLowerCase(java.util.Locale.ROOT).contains("catacombs"))
+			{
+				score += 2;
+			}
+			if (l.isRecommended())
+			{
+				score += 1;
+			}
+		}
+		return score;
 	}
 
 	private static int recommendedScore(LocationOption l)

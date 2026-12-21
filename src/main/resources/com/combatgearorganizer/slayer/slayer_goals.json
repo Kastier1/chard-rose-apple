@@ -3690,22 +3690,26 @@
 				{
 					"task": "Blue dragons",
 					"rating": "best",
-					"note": "Vorkath: consistent ~3M+/h GP."
+					"note": "Vorkath: consistent ~3M+/h GP.",
+					"requiresQuest": "DRAGON_SLAYER_II"
 				},
 				{
 					"task": "Black demons",
 					"rating": "best",
-					"note": "Demonic gorillas: Zenyte shards."
+					"note": "Demonic gorillas: Zenyte shards.",
+					"requiresQuest": "MONKEY_MADNESS_II"
 				},
 				{
 					"task": "Greater demons",
 					"rating": "best",
-					"note": "Tormented Demons (Synapses / Burning claws) or Kril Tsutsaroth."
+					"note": "Tormented Demons (Synapses / Burning claws) or Kril Tsutsaroth.",
+					"requiresQuest": "WHILE_GUTHIX_SLEEPS"
 				},
 				{
 					"task": "Hellhounds",
 					"rating": "best",
-					"note": "Cerberus: Primordial/Pegasian/Eternal crystals."
+					"note": "Cerberus: Primordial/Pegasian/Eternal crystals.",
+					"requiresSlayer": 91
 				},
 				{
 					"task": "Revenants",
@@ -3792,12 +3796,14 @@
 				{
 					"task": "Vampyres",
 					"rating": "good",
-					"note": "Vyrewatch Sentinels: AFK Blood shards + alchs (needs Actual Vampyre Slayer)."
+					"note": "Vyrewatch Sentinels: AFK Blood shards + alchs (needs Actual Vampyre Slayer).",
+					"requiresQuest": "SINS_OF_THE_FATHER"
 				},
 				{
 					"task": "Basilisks",
 					"rating": "good",
-					"note": "Basilisk Knights: Basilisk jaw + alchs (needs Basilocked)."
+					"note": "Basilisk Knights: Basilisk jaw + alchs (needs Basilocked).",
+					"requiresQuest": "THE_FREMENNIK_EXILES"
 				},
 				{
 					"task": "Black dragons",
@@ -3807,7 +3813,8 @@
 				{
 					"task": "Metal dragons",
 					"rating": "ok",
-					"note": "Rune / Adamant dragons: steady high alchs, dragon limbs and metal lumps."
+					"note": "Rune & Adamant dragons: steady high alchs, dragon limbs and metal lumps.",
+					"requiresQuest": "DRAGON_SLAYER_II"
 				},
 				{
 					"task": "Skeletal wyverns",

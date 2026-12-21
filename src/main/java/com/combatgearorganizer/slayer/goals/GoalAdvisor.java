@@ -330,7 +330,8 @@ public final class GoalAdvisor
 			return null;
 		}
 		GoalData.Rated rated = rated(resolved, m, task.getTask());
-		Rating rating = Rating.of(rated == null ? null : rated.getRating());
+		String missingRated = missingRated(rated, levels);
+		Rating rating = missingRated != null ? Rating.SKIP : Rating.of(rated == null ? null : rated.getRating());
 		String note = rated == null ? null : rated.getNote();
 		String xp = rated == null || rated.getXpHour() == null ? "" : " (" + rated.getXpHour() + " XP/h)";
 		String ptsNote = levels.getSlayerPoints() >= 0
@@ -522,7 +523,10 @@ public final class GoalAdvisor
 		String targetUnlockNeeded = null;
 		for (GoalData.Task t : m.getTasks())
 		{
-			Rating rating = Rating.of(ratingOf(g, m, t.getTask()));
+			GoalData.Rated rawRated = rated(g, m, t.getTask());
+			Rating rawRating = Rating.of(rawRated == null ? null : rawRated.getRating());
+			String missingVariantReq = missingRated(rawRated, levels);
+			Rating rating = missingVariantReq != null ? Rating.SKIP : rawRating;
 			boolean isHuntTarget = huntTarget != null && t.getTask().equals(huntTarget);
 			if (t.getTaskId() == FOSSIL_ISLAND_WYVERNS_TASK_ID && levels.isStopTheWyvern())
 			{
@@ -548,7 +552,7 @@ public final class GoalAdvisor
 					String unlockWhy = PlayerLevels.WILDY_MORE_SLAYER.equals(t.getUnlock())
 						? "Toggle \"I Wildy More Slayer\" ON (free)"
 						: "Needs the " + t.getUnlock() + " unlock";
-					leftOut.add(new LeftOut(t.getTask(), unlockWhy, rating, true));
+					leftOut.add(new LeftOut(t.getTask(), unlockWhy, rawRating, true));
 					continue;
 				}
 			}
@@ -558,8 +562,14 @@ public final class GoalAdvisor
 				t.getQuestsAny());
 			if (why != null)
 			{
-				leftOut.add(new LeftOut(t.getTask(), why, rating, false));
+				leftOut.add(new LeftOut(t.getTask(), why, rawRating, false));
 				continue;
+			}
+			if (missingVariantReq != null && rawRating.isDo())
+			{
+				// The master CAN assign this base task, but the player doesn't have the quest/Slayer level for the
+				// goal-worthy variant (e.g. Cerberus, Vorkath, Demonic gorillas): treat as SKIP in pool and surface why.
+				leftOut.add(new LeftOut(t.getTask(), missingVariantReq, rawRating, false));
 			}
 			pool.add(t);
 		}
@@ -570,14 +580,14 @@ public final class GoalAdvisor
 		List<GoalData.Task> blockCandidates = new ArrayList<>();
 		for (GoalData.Task t : pool)
 		{
-			Rating rating = Rating.of(ratingOf(g, m, t.getTask()));
-			double share = shareOf(g, m, t);
+			Rating rating = effectiveRating(g, m, t.getTask(), levels);
+			double share = shareOf(g, m, t, levels);
 			if (!rating.isDo() || (rating == Rating.OK && share < 0.5))
 			{
 				blockCandidates.add(t);
 			}
 		}
-		blockCandidates.sort(Comparator.comparingDouble((GoalData.Task t) -> skipWeight(g, m, t)).reversed()
+		blockCandidates.sort(Comparator.comparingDouble((GoalData.Task t) -> skipWeight(g, m, t, levels)).reversed()
 			.thenComparing(GoalData.Task::getTask));
 		int slots = Math.max(0, Math.min(effectiveBlockSlots(configuredSlots, levels), m.getBlockSlots()));
 		List<GoalData.Task> blocked = blockCandidates.subList(0, Math.min(slots, blockCandidates.size()));
@@ -588,7 +598,7 @@ public final class GoalAdvisor
 		List<TaskOdds> blocks = new ArrayList<>();
 		for (GoalData.Task t : blocked)
 		{
-			blocks.add(odds(g, m, t, total));
+			blocks.add(odds(g, m, t, total, levels));
 		}
 		List<TaskOdds> doTasks = new ArrayList<>();
 		List<TaskOdds> skips = new ArrayList<>();
@@ -600,7 +610,7 @@ public final class GoalAdvisor
 				continue;
 			}
 			remainingPool.add(t);
-			TaskOdds o = odds(g, m, t, left);
+			TaskOdds o = odds(g, m, t, left, levels);
 			if (o.getRating().isDo())
 			{
 				doTasks.add(o);
@@ -617,9 +627,9 @@ public final class GoalAdvisor
 
 		int choices = m.getId() == SlayerMasters.MORTIMER && levels.getMortimerTasks() >= MORTIMER_THREE_CHOICES_TASKS
 			? 3 : Math.max(1, m.getChoices());
-		double doChance = chanceOfGood(remainingPool, g, m, choices, false);
-		double idealChance = chanceOfGood(remainingPool, g, m, choices, true);
-		double noBlocks = chanceOfGood(pool, g, m, choices, false);
+		double doChance = chanceOfGood(remainingPool, g, m, choices, false, levels);
+		double idealChance = chanceOfGood(remainingPool, g, m, choices, true, levels);
+		double noBlocks = chanceOfGood(pool, g, m, choices, false, levels);
 
 		boolean liveBlocksKnown = levels.isUnlocksKnown();
 		Set<Integer> currentBlockedIds = liveBlocksKnown
@@ -640,7 +650,7 @@ public final class GoalAdvisor
 				&& currentBlockedIds.contains(t.getTaskId());
 			if (isCurrentlyBlocked)
 			{
-				TaskOdds o = odds(g, m, t, total);
+				TaskOdds o = odds(g, m, t, total, levels);
 				if (o.getRating().isDo())
 				{
 					blockedDoTasks.add(o);
@@ -652,7 +662,7 @@ public final class GoalAdvisor
 			}
 		}
 		blockedDoTasks.sort(Comparator.comparing(TaskOdds::getRating).thenComparing(TaskOdds::getTask));
-		double currentDoChance = liveBlocksKnown ? chanceOfGood(currentPool, g, m, choices, false) : noBlocks;
+		double currentDoChance = liveBlocksKnown ? chanceOfGood(currentPool, g, m, choices, false, levels) : noBlocks;
 
 		double skipsPerTask = doChance <= 0 ? Double.POSITIVE_INFINITY : (1 - doChance) / doChance;
 		int basePoints = m.getId() == SlayerMasters.KONAR && levels.isKourendElite()
@@ -675,7 +685,7 @@ public final class GoalAdvisor
 	 * replacement proportional to weight) suits the goal.
 	 */
 	private double chanceOfGood(List<GoalData.Task> pool, GoalData.Goal g, GoalData.Master m, int choices,
-		boolean idealOnly)
+		boolean idealOnly, PlayerLevels levels)
 	{
 		int n = pool.size();
 		if (n == 0)
@@ -690,9 +700,9 @@ public final class GoalAdvisor
 			GoalData.Task t = pool.get(i);
 			weights[i] = t.getWeight();
 			total += weights[i];
-			Rating r = Rating.of(ratingOf(g, m, t.getTask()));
+			Rating r = effectiveRating(g, m, t.getTask(), levels);
 			boolean counts = idealOnly ? (r == Rating.BEST || r == Rating.GOOD) : r.isDo();
-			double goodShare = counts ? shareOf(g, m, t) : 0;
+			double goodShare = counts ? shareOf(g, m, t, levels) : 0;
 			miss[i] = 1.0 - goodShare;
 		}
 		if (total <= 0)
@@ -768,40 +778,64 @@ public final class GoalAdvisor
 		return Math.max(0, Math.min(1, 1.0 - missAll));
 	}
 
-	private double shareOf(GoalData.Goal g, GoalData.Master m, GoalData.Task t)
+	private double shareOf(GoalData.Goal g, GoalData.Master m, GoalData.Task t, PlayerLevels levels)
 	{
 		GoalData.Rated r = rated(g, m, t.getTask());
-		if (r == null)
+		if (r == null || missingRated(r, levels) != null)
 		{
 			return 0;
 		}
 		return r.getKonarPlaces() != null && m.getId() == SlayerMasters.KONAR ? r.getKonarPlaces().share() : 1;
 	}
 
-	private double skipWeight(GoalData.Goal g, GoalData.Master m, GoalData.Task t)
+	private double skipWeight(GoalData.Goal g, GoalData.Master m, GoalData.Task t, PlayerLevels levels)
 	{
-		Rating rating = Rating.of(ratingOf(g, m, t.getTask()));
+		Rating rating = effectiveRating(g, m, t.getTask(), levels);
 		if (!rating.isDo())
 		{
 			return t.getWeight();
 		}
-		return t.getWeight() * (1.0 - shareOf(g, m, t));
+		return t.getWeight() * (1.0 - shareOf(g, m, t, levels));
 	}
 
-	private TaskOdds odds(GoalData.Goal g, GoalData.Master m, GoalData.Task t, int total)
+	private TaskOdds odds(GoalData.Goal g, GoalData.Master m, GoalData.Task t, int total, PlayerLevels levels)
 	{
 		GoalData.Rated r = rated(g, m, t.getTask());
-		double share = r != null && r.getKonarPlaces() != null && m.getId() == SlayerMasters.KONAR
+		boolean unlocked = r != null && missingRated(r, levels) == null;
+		double share = unlocked && r.getKonarPlaces() != null && m.getId() == SlayerMasters.KONAR
 			? r.getKonarPlaces().share() : 1;
 		return new TaskOdds(t.getTask(), t.getTaskId(), t.getWeight(), total <= 0 ? 0 : (double) t.getWeight() / total,
-			Rating.of(r == null ? null : r.getRating()), r == null ? null : r.getXpHour(), r == null ? null : r.getNote(),
-			share);
+			unlocked ? Rating.of(r.getRating()) : Rating.SKIP, unlocked ? r.getXpHour() : null,
+			unlocked ? r.getNote() : null, share);
 	}
 
-	private static String ratingOf(GoalData.Goal g, GoalData.Master m, String task)
+	private static Rating effectiveRating(GoalData.Goal g, GoalData.Master m, String task, PlayerLevels levels)
 	{
 		GoalData.Rated r = rated(g, m, task);
-		return r == null ? null : r.getRating();
+		if (r == null || missingRated(r, levels) != null)
+		{
+			return Rating.SKIP;
+		}
+		return Rating.of(r.getRating());
+	}
+
+	/** Missing quest or Slayer requirement for a goal-specific monster variant, or null when met/unknown. */
+	private static String missingRated(GoalData.Rated r, PlayerLevels levels)
+	{
+		if (r == null)
+		{
+			return null;
+		}
+		List<String> parts = new ArrayList<>();
+		if (r.getRequiresSlayer() > 0 && !levels.has("slayer", r.getRequiresSlayer()))
+		{
+			parts.add(r.getRequiresSlayer() + " Slayer");
+		}
+		if (r.getRequiresQuest() != null && !r.getRequiresQuest().isEmpty() && !levels.isQuestFinished(r.getRequiresQuest()))
+		{
+			parts.add(questLabel(r.getRequiresQuest()));
+		}
+		return parts.isEmpty() ? null : "Needs " + String.join(", ", parts);
 	}
 
 	/** "Needs 85 Slayer, 100 combat", or null when the player has them all. */
@@ -899,6 +933,26 @@ public final class GoalAdvisor
 		if ("ELEMENTAL_WORKSHOP_I".equals(enumName))
 		{
 			return "Elemental Workshop I";
+		}
+		if ("DRAGON_SLAYER_II".equals(enumName))
+		{
+			return "Dragon Slayer II";
+		}
+		if ("MONKEY_MADNESS_II".equals(enumName))
+		{
+			return "Monkey Madness II";
+		}
+		if ("WHILE_GUTHIX_SLEEPS".equals(enumName))
+		{
+			return "While Guthix Sleeps";
+		}
+		if ("SINS_OF_THE_FATHER".equals(enumName))
+		{
+			return "Sins of the Father";
+		}
+		if ("THE_FREMENNIK_EXILES".equals(enumName))
+		{
+			return "The Fremennik Exiles";
 		}
 		String[] words = enumName.replace("__", " ").split("_");
 		StringBuilder sb = new StringBuilder();

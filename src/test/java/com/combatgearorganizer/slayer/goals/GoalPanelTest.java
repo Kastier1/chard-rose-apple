@@ -234,6 +234,41 @@ public class GoalPanelTest
 	}
 
 	@Test
+	public void masterDropdownHidesLockedMastersUntilToggled() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			GoalPanel p = new GoalPanel(advisor, g -> { });
+			// 50 combat, 40 Slayer, no Shilo Village / Lost City -> cannot use Duradel, Mortimer, Nieve, Konar, Chaeldar
+			PlayerLevels low = PlayerLevels.of(40, 50, 1, 40, 50, 50, false, 0, 100, 3, 10, 0, true,
+				Collections.singleton("PRIEST_IN_PERIL"), Collections.emptySet());
+			p.update(new GoalPanel.State(TrainingGoal.SLAYER_POINTS, low, 0, 0, 0, null, null));
+			@SuppressWarnings("unchecked")
+			List<javax.swing.JComboBox> boxes = find(p, javax.swing.JComboBox.class);
+			@SuppressWarnings("unchecked")
+			javax.swing.JComboBox<String> masters = boxes.get(boxes.size() - 1);
+			for (int i = 0; i < masters.getItemCount(); i++)
+			{
+				assertFalse("Locked Duradel should be hidden by default", masters.getItemAt(i).startsWith("Duradel"));
+			}
+			// Toggling "Show locked masters" reveals them
+			javax.swing.JCheckBox showLocked = find(p, javax.swing.JCheckBox.class).stream()
+				.filter(cb -> "Show locked masters".equals(cb.getText())).findFirst()
+				.orElseThrow(() -> new AssertionError("Missing Show locked masters checkbox"));
+			showLocked.doClick(0);
+			boolean foundLockedDuradel = false;
+			for (int i = 0; i < masters.getItemCount(); i++)
+			{
+				if (masters.getItemAt(i).startsWith("Duradel"))
+				{
+					foundLockedDuradel = true;
+				}
+			}
+			assertTrue("Duradel should appear once Show locked masters is checked", foundLockedDuradel);
+		});
+	}
+
+	@Test
 	public void everyGoalAndMasterRendersWithinSidebarWidthAndWrapsTooltips() throws Exception
 	{
 		SwingUtilities.invokeAndWait(() ->

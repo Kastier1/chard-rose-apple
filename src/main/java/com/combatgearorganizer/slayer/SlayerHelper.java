@@ -769,10 +769,25 @@ public class SlayerHelper
 		final Map<GearSlot, GearPiece> wornSnapshot = wornGear;
 		final GearPiece quiverSnapshot = quiverAmmo;
 		final LoadoutPanel lp = loadoutPanel;
+		final com.combatgearorganizer.slayer.goals.TrainingGoal goal = config.trainingGoal();
+		final Map<String, List<String>> variantMissing = new HashMap<>();
+		for (SlayerLocationData.Variant v : variants)
+		{
+			if (v.getRequirements() != null)
+			{
+				List<String> miss = missingRequirements(v.getRequirements());
+				if (!miss.isEmpty())
+				{
+					variantMissing.put(v.getName(), miss);
+				}
+			}
+		}
 		SwingUtilities.invokeLater(() ->
 		{
 			p.setCompact(compact);
 			p.setGear(gear);
+			p.setTrainingGoal(goal);
+			p.setVariantMissingRequirements(variantMissing);
 			p.setPreview(shownPreview != null, this::stopPreview);
 			p.showTask(state, info, variants, locations, task != null, spAvailable, clog, items, view);
 			if (lp != null)

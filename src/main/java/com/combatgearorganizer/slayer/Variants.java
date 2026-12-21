@@ -1,6 +1,7 @@
 package com.combatgearorganizer.slayer;
 
 import com.combatgearorganizer.slayer.SlayerLocationData.Variant;
+import com.combatgearorganizer.slayer.goals.TrainingGoal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -32,10 +33,57 @@ public final class Variants
 	 */
 	public static Variant pickDefault(List<Variant> variants, List<LocationOption> shownPlaces)
 	{
+		return pickDefault(variants, shownPlaces, TrainingGoal.NONE, Collections.emptyMap());
+	}
+
+	/**
+	 * Goal- and access-aware default variant: avoids variants whose own requirements or every listed place are locked
+	 * while an unlocked regular variant exists, and prefers the variant at the goal's recommended spot (lowest HP for
+	 * {@link TrainingGoal#SLAYER_POINTS}, highest level for {@link TrainingGoal#PROFIT}).
+	 */
+	public static Variant pickDefault(List<Variant> variants, List<LocationOption> shownPlaces, TrainingGoal goal,
+		Map<String, List<String>> variantMissingReqs)
+	{
 		List<Variant> regular = regular(variants);
+		if (regular.isEmpty())
+		{
+			return null;
+		}
+		List<Variant> unlocked = regular.stream()
+			.filter(v -> !isLocked(v, shownPlaces, variantMissingReqs))
+			.collect(Collectors.toList());
+		List<Variant> pool = unlocked.isEmpty() ? regular : unlocked;
+
+		if (goal != null && goal != TrainingGoal.NONE)
+		{
+			LocationOption pref = LocationPicker.recommendedTarget(shownPlaces, goal);
+			if (pref != null)
+			{
+				List<Variant> atPref = pool.stream()
+					.filter(v -> v.getPlaces().contains(pref.getKey()))
+					.collect(Collectors.toList());
+				if (!atPref.isEmpty())
+				{
+					if (goal == TrainingGoal.SLAYER_POINTS)
+					{
+						return atPref.stream()
+							.min(java.util.Comparator.comparingInt(Variants::minHp))
+							.orElse(atPref.get(0));
+					}
+					if (goal == TrainingGoal.PROFIT)
+					{
+						return atPref.stream()
+							.max(java.util.Comparator.comparingInt(Variants::maxLevel))
+							.orElse(atPref.get(0));
+					}
+					return atPref.get(0);
+				}
+			}
+		}
+
 		for (LocationOption place : shownPlaces)
 		{
-			for (Variant v : regular)
+			for (Variant v : pool)
 			{
 				if (v.getPlaces().contains(place.getKey()))
 				{
@@ -43,7 +91,50 @@ public final class Variants
 				}
 			}
 		}
-		return regular.isEmpty() ? null : regular.get(0);
+		return pool.get(0);
+	}
+
+	/**
+	 * Missing requirements preventing the player from fighting this variant: its own unmet quest/skill requirements, or
+	 * (when all of its listed places are locked) the first place's missing requirements. Empty when accessible.
+	 */
+	public static List<String> missingForVariant(Variant v, List<LocationOption> shownPlaces,
+		Map<String, List<String>> variantMissingReqs)
+	{
+		if (variantMissingReqs != null)
+		{
+			List<String> own = variantMissingReqs.get(v.getName());
+			if (own != null && !own.isEmpty())
+			{
+				return own;
+			}
+		}
+		List<LocationOption> places = shownPlaces.stream()
+			.filter(p -> v.getPlaces().contains(p.getKey()))
+			.collect(Collectors.toList());
+		if (!places.isEmpty() && places.stream().noneMatch(LocationOption::isAccessible))
+		{
+			return places.get(0).getMissingRequirements();
+		}
+		return Collections.emptyList();
+	}
+
+	public static boolean isLocked(Variant v, List<LocationOption> shownPlaces,
+		Map<String, List<String>> variantMissingReqs)
+	{
+		return !missingForVariant(v, shownPlaces, variantMissingReqs).isEmpty();
+	}
+
+	private static int minHp(Variant v)
+	{
+		int[] hp = v.getHitpoints();
+		return hp != null && hp.length > 0 ? hp[0] : Integer.MAX_VALUE;
+	}
+
+	private static int maxLevel(Variant v)
+	{
+		int[] lvl = v.getLevel();
+		return lvl != null && lvl.length > 0 ? lvl[lvl.length - 1] : 0;
 	}
 
 	/** "Found at" for a monster the data has no place for. */
