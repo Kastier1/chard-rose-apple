@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -56,6 +57,7 @@ public class LoadoutPanel extends JPanel
 	static final String PIN_LABEL = "Pin to compare";
 	static final String UPDATE_PIN_LABEL = "Update pin";
 	static final String CLEAR_PIN_LABEL = "Clear";
+	static final String TAG_TASK_LABEL = "Tag task gear";
 	static final String ORGANIZER_DRAWER = "Bank tab organizer";
 
 	static final Color GOOD_COLOR = new Color(110, 200, 90);
@@ -128,6 +130,15 @@ public class LoadoutPanel extends JPanel
 		OwnedGear ownedGear;
 	}
 
+	/** Payload handed to the plugin when the player clicks "Tag task gear". */
+	@Value
+	public static class TaskTagRequest
+	{
+		String taskName;
+		SlayerLocationData.Variant variant;
+		WeaponScore recommended;
+	}
+
 	/** Pinned equipped snapshot for live A/B loadout comparisons. */
 	@Value
 	private static class PinnedSetup
@@ -139,6 +150,7 @@ public class LoadoutPanel extends JPanel
 
 	private final SlayerIcons icons;
 	private final JComponent bankOrganizer;
+	private final Consumer<TaskTagRequest> onTagTaskGear;
 	private final JPanel body = new JPanel();
 	private final JPanel drawerHolder = new JPanel(new BorderLayout());
 	private final JLabel drawerArrow = new JLabel();
@@ -152,6 +164,8 @@ public class LoadoutPanel extends JPanel
 	private String activeVariant;
 	private StyleFilter styleFilter = StyleFilter.BEST;
 	private PinnedSetup pinned;
+	private String tagStatus;
+	private boolean tagStatusIsError;
 	private boolean organizerExpanded;
 	private boolean updating;
 
@@ -161,8 +175,19 @@ public class LoadoutPanel extends JPanel
 	 */
 	public LoadoutPanel(SlayerIcons icons, JComponent bankOrganizer)
 	{
+		this(icons, bankOrganizer, null);
+	}
+
+	/**
+	 * @param icons         loads OSRS item sprites; may be null in headless tests
+	 * @param bankOrganizer the CombatTabPanel tucked inside the collapsible drawer at the bottom; may be null
+	 * @param onTagTaskGear invoked when the player clicks "Tag task gear" to populate the slayer-task Bank Tag tab
+	 */
+	public LoadoutPanel(SlayerIcons icons, JComponent bankOrganizer, Consumer<TaskTagRequest> onTagTaskGear)
+	{
 		this.icons = icons;
 		this.bankOrganizer = bankOrganizer;
+		this.onTagTaskGear = onTagTaskGear;
 
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 		setOpaque(false);
@@ -228,8 +253,17 @@ public class LoadoutPanel extends JPanel
 		if (taskChanged || slayerSelectionChanged)
 		{
 			activeVariant = incoming.getSelectedVariant();
+			tagStatus = null;
 		}
 		this.state = incoming;
+		draw();
+	}
+
+	/** Shows a status line beneath "Tag task gear" (e.g. "Tagged 11 items to 'slayer-task'"). Swing thread only. */
+	public void showTagStatus(String message, boolean error)
+	{
+		this.tagStatus = message;
+		this.tagStatusIsError = error;
 		draw();
 	}
 
@@ -398,7 +432,7 @@ public class LoadoutPanel extends JPanel
 
 			drawEquippedSection(equipped, overallBest, selected, target, owned, potions, prayer);
 			body.add(Box.createVerticalStrut(10));
-			drawRecommendedSection(ranking, equipped.getScore(), owned);
+			drawRecommendedSection(ranking, equipped.getScore(), owned, selected);
 		}
 		finally
 		{
@@ -528,7 +562,8 @@ public class LoadoutPanel extends JPanel
 		}
 	}
 
-	private void drawRecommendedSection(GearRanking ranking, WeaponScore equipped, OwnedGear owned)
+	private void drawRecommendedSection(GearRanking ranking, WeaponScore equipped, OwnedGear owned,
+		SlayerLocationData.Variant selected)
 	{
 		body.add(section("Recommended (your gear)"));
 		JPanel styleBar = new JPanel(new GridLayout(1, StyleFilter.values().length, 2, 0));
@@ -550,6 +585,7 @@ public class LoadoutPanel extends JPanel
 				if (styleFilter != sf)
 				{
 					styleFilter = sf;
+					tagStatus = null;
 					draw();
 				}
 			});
@@ -622,6 +658,25 @@ public class LoadoutPanel extends JPanel
 		{
 			body.add(Box.createVerticalStrut(2));
 			body.add(wrapped(GearUp.OPEN_BANK, MUTED_COLOR));
+		}
+		if (onTagTaskGear != null)
+		{
+			body.add(Box.createVerticalStrut(6));
+			JButton tagBtn = new JButton(TAG_TASK_LABEL);
+			tagBtn.setFont(FontManager.getRunescapeSmallFont());
+			tagBtn.setFocusPainted(false);
+			tagBtn.setAlignmentX(LEFT_ALIGNMENT);
+			tagBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, tagBtn.getPreferredSize().height));
+			tagBtn.setToolTipText(tip("Tag this recommended gear and your owned Carry items into the '"
+				+ TaskBankTag.TAG_NAME + "' Bank Tag tab, and open it if your bank is open."));
+			tagBtn.addActionListener(e -> onTagTaskGear.accept(
+				new TaskTagRequest(state.getTask().getName(), selected, rec)));
+			body.add(tagBtn);
+			if (tagStatus != null && !tagStatus.isEmpty())
+			{
+				body.add(Box.createVerticalStrut(2));
+				body.add(wrapped(tagStatus, tagStatusIsError ? SWAP_COLOR : GOOD_COLOR));
+			}
 		}
 	}
 
