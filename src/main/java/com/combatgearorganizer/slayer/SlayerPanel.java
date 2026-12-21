@@ -908,7 +908,8 @@ public class SlayerPanel extends JPanel
 			? locations.stream().filter(l -> selected.getPlaces().contains(l.getKey())).collect(Collectors.toList())
 			: locations;
 		boolean wildernessOnly = !trip.isEmpty() && trip.stream().allMatch(LocationOption::isWilderness);
-		List<CarryItem.Suggestion> suggestions = CarryItem.suggest(selected.getCarry(), wildernessOnly);
+		List<CarryItem.Suggestion> suggestions = CarryItem.suggest(selected.getCarry(), wildernessOnly,
+			previewing ? null : goalHint);
 		if (suggestions.isEmpty())
 		{
 			return;
