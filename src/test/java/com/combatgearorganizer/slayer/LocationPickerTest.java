@@ -361,4 +361,41 @@ public class LocationPickerTest
 				"Vyrewatch Sentinel".equals(lockedDef.getName()));
 		}
 	}
+
+	@Test
+	public void skeletonsCatacombsAndFixedDungeonsUseWalkableTargets() throws Exception
+	{
+		try (Reader r = new InputStreamReader(SlayerHelper.class.getResourceAsStream("slayer_locations.json"),
+			StandardCharsets.UTF_8))
+		{
+			SlayerLocationData data = new Gson().fromJson(r, SlayerLocationData.class);
+			TaskEntry skeletons = data.findTask(-1, "Skeletons");
+			assertNotNull(skeletons);
+			LocationEntry catacombs = skeletons.getLocations().stream()
+				.filter(l -> "catacombs_of_kourend".equals(l.getKey()))
+				.findFirst().orElse(null);
+			assertNotNull(catacombs);
+			assertFalse(catacombs.getPoints().isEmpty());
+			// Underground Catacombs skeleton chamber (y >= 9900), NOT the solid surface Kourend statue (1636, 3673)
+			for (int[] pt : catacombs.getPoints())
+			{
+				assertTrue("Expected underground Catacombs tile, got " + Arrays.toString(pt), pt[1] >= 9900);
+			}
+
+			// Karuulm elevator & Ancient Cavern whirlpool must not point at the old unwalkable center tiles
+			TaskEntry drakes = data.findTask(-1, "Drakes");
+			LocationEntry drakeKaruulm = drakes.getLocations().stream()
+				.filter(l -> "karuulm_slayer_dungeon".equals(l.getKey()))
+				.findFirst().orElse(null);
+			assertNotNull(drakeKaruulm);
+			assertFalse(Arrays.equals(new int[]{1308, 3807, 0}, drakeKaruulm.getPoints().get(0)));
+
+			TaskEntry metal = data.findTask(-1, "Metal dragons");
+			LocationEntry ancient = metal.getLocations().stream()
+				.filter(l -> "ancient_cavern".equals(l.getKey()))
+				.findFirst().orElse(null);
+			assertNotNull(ancient);
+			assertFalse(Arrays.equals(new int[]{2511, 3508, 0}, ancient.getPoints().get(0)));
+		}
+	}
 }
