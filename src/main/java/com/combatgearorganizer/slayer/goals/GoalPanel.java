@@ -128,6 +128,7 @@ public class GoalPanel extends JPanel
 	private final JPanel targetResults = new JPanel();
 	private final JComboBox<String> targetTaskBox = new JComboBox<>();
 	private final JCheckBox sustainBox = new JCheckBox("Do fast tasks for points", true);
+	private final JCheckBox showLockedMastersBox = new JCheckBox("Show locked masters", false);
 	private final JComboBox<String> masterBox = new JComboBox<>();
 	private final JPanel content = new JPanel();
 	private State state = State.NONE;
@@ -193,6 +194,20 @@ public class GoalPanel extends JPanel
 		content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
 		content.setOpaque(false);
 		add(content, BorderLayout.CENTER);
+
+		showLockedMastersBox.setOpaque(false);
+		showLockedMastersBox.setAlignmentX(LEFT_ALIGNMENT);
+		showLockedMastersBox.setFont(FontManager.getRunescapeSmallFont());
+		showLockedMastersBox.setForeground(MUTED_COLOR);
+		showLockedMastersBox.setFocusPainted(false);
+		showLockedMastersBox.setToolTipText(tip("Include Slayer masters whose Combat, Slayer or quest requirements you don't meet yet."));
+		showLockedMastersBox.addActionListener(e ->
+		{
+			if (!updating)
+			{
+				draw();
+			}
+		});
 
 		masterBox.setAlignmentX(LEFT_ALIGNMENT);
 		masterBox.setPrototypeDisplayValue("Krystilia (best)");
@@ -448,9 +463,14 @@ public class GoalPanel extends JPanel
 			drawGoalWarnings();
 			drawCurrentTask(huntTarget);
 			drawRanking(plans, huntTarget);
+			List<GoalAdvisor.MasterPlan> usablePlans = plans.stream().filter(GoalAdvisor.MasterPlan::isUsable)
+				.collect(Collectors.toList());
+			boolean hasLockedMasters = state.getLevels().isKnown() && usablePlans.size() < plans.size();
+			List<GoalAdvisor.MasterPlan> selectable = hasLockedMasters && !showLockedMastersBox.isSelected()
+				&& !usablePlans.isEmpty() ? usablePlans : plans;
 			String pickedMaster = pickedMasterFor(state.getGoal());
-			GoalAdvisor.MasterPlan shown = plans.get(0);
-			for (GoalAdvisor.MasterPlan p : plans)
+			GoalAdvisor.MasterPlan shown = selectable.get(0);
+			for (GoalAdvisor.MasterPlan p : selectable)
 			{
 				if (p.getMaster().getMaster().equals(pickedMaster))
 				{
@@ -458,15 +478,20 @@ public class GoalPanel extends JPanel
 				}
 			}
 			masterBox.removeAllItems();
-			for (GoalAdvisor.MasterPlan p : plans)
+			for (GoalAdvisor.MasterPlan p : selectable)
 			{
-				masterBox.addItem(p.getMaster().getMaster() + (p == plans.get(0) ? " (best)" : ""));
+				String suffix = p == selectable.get(0) ? " (best)" : (!p.isUsable() ? " (locked)" : "");
+				masterBox.addItem(p.getMaster().getMaster() + suffix);
 			}
-			masterBox.setSelectedIndex(plans.indexOf(shown));
+			masterBox.setSelectedIndex(selectable.indexOf(shown));
 			masterBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, masterBox.getPreferredSize().height));
 			content.add(Box.createVerticalStrut(8));
 			content.add(section("Plan for"));
 			content.add(masterBox);
+			if (hasLockedMasters)
+			{
+				content.add(showLockedMastersBox);
+			}
 			content.add(Box.createVerticalStrut(4));
 			drawPlan(shown, huntTarget);
 			content.add(Box.createVerticalStrut(8));

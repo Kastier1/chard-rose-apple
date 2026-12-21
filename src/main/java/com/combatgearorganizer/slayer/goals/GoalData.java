@@ -103,6 +103,10 @@ public class GoalData
 		private List<String> masters = Collections.emptyList();
 		/** Konar's places for this task that suit the goal, or null when they all do. */
 		private KonarPlaces konarPlaces;
+		/** Optional quest enum required to access the goal-relevant monster variant (e.g. DRAGON_SLAYER_II for Vorkath). */
+		private String requiresQuest;
+		/** Optional Slayer level required for the goal-relevant monster variant (e.g. 91 for Cerberus on Hellhounds). */
+		private int requiresSlayer;
 	}
 
 	@Data

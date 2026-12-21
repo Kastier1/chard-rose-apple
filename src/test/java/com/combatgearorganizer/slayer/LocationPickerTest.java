@@ -325,4 +325,40 @@ public class LocationPickerTest
 				&& l.getRequirements().getQuestsFinished().contains("PRIEST_IN_PERIL")));
 		}
 	}
+
+	@Test
+	public void goalAwareRecommendedSpotAndDefaultVariantForVampyres() throws Exception
+	{
+		try (Reader r = new InputStreamReader(SlayerHelper.class.getResourceAsStream("slayer_locations.json"),
+			StandardCharsets.UTF_8))
+		{
+			SlayerLocationData data = new Gson().fromJson(r, SlayerLocationData.class);
+			TaskEntry vampyres = data.findTask(-1, "Vampyres");
+			assertNotNull(vampyres);
+			List<LocationOption> places = LocationPicker.pick(vampyres, SlayerMasters.MAZCHNA, 0, false);
+
+			// For Slayer Points, cannonable Feral Vampyre spots beat non-cannonable Darkmeyer!
+			LocationOption ptsSpot = LocationPicker.recommendedTarget(places,
+				com.combatgearorganizer.slayer.goals.TrainingGoal.SLAYER_POINTS);
+			assertNotNull(ptsSpot);
+			assertEquals("yes", ptsSpot.getCannon());
+			assertFalse("Darkmeyer shouldn't win for Slayer Points boosting", "darkmeyer".equals(ptsSpot.getKey()));
+
+			// For Money Making / Bossing, Darkmeyer (recommended) + Vyrewatch Sentinel wins when unlocked
+			LocationOption profitSpot = LocationPicker.recommendedTarget(places,
+				com.combatgearorganizer.slayer.goals.TrainingGoal.PROFIT);
+			assertEquals("darkmeyer", profitSpot.getKey());
+			SlayerLocationData.Variant profitDef = Variants.pickDefault(vampyres.getVariants(), places,
+				com.combatgearorganizer.slayer.goals.TrainingGoal.PROFIT, Collections.emptyMap());
+			assertEquals("Vyrewatch Sentinel", profitDef.getName());
+
+			// Without Sins of the Father, Vyrewatch Sentinel is locked and never picked by default
+			java.util.Map<String, List<String>> missing = Collections.singletonMap("Vyrewatch Sentinel",
+				Collections.singletonList("Sins of the Father"));
+			SlayerLocationData.Variant lockedDef = Variants.pickDefault(vampyres.getVariants(), places,
+				com.combatgearorganizer.slayer.goals.TrainingGoal.PROFIT, missing);
+			assertFalse("Locked Vyrewatch Sentinel must not be auto-selected",
+				"Vyrewatch Sentinel".equals(lockedDef.getName()));
+		}
+	}
 }

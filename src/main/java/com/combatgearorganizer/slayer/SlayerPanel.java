@@ -177,6 +177,11 @@ public class SlayerPanel extends JPanel
 	private boolean showingTask;
 	/** What the training goal says about the real task, or null. Not shown on a preview. */
 	private GoalAdvisor.Verdict goalHint;
+	/** Active training goal, used to adapt Go to recommended and default monster variant. */
+	private com.combatgearorganizer.slayer.goals.TrainingGoal trainingGoal =
+		com.combatgearorganizer.slayer.goals.TrainingGoal.NONE;
+	/** Variant name -> unmet quest/skill requirements for that variant. */
+	private Map<String, List<String>> variantMissingReqs = Collections.emptyMap();
 	private SlayerTaskState shownTask;
 	private SlayerLocationData.TaskInfo shownInfo;
 	private List<LocationOption> shownLocations = Collections.emptyList();
@@ -265,6 +270,28 @@ public class SlayerPanel extends JPanel
 			gearRows.clear();
 		}
 		this.gear = next;
+	}
+
+	/** Updates the active training goal so Go to recommended and default monster adapt to it. */
+	public void setTrainingGoal(com.combatgearorganizer.slayer.goals.TrainingGoal goal)
+	{
+		com.combatgearorganizer.slayer.goals.TrainingGoal next = goal == null
+			? com.combatgearorganizer.slayer.goals.TrainingGoal.NONE : goal;
+		if (next == trainingGoal)
+		{
+			return;
+		}
+		trainingGoal = next;
+		if (showingTask)
+		{
+			redraw();
+		}
+	}
+
+	/** Updates per-variant unmet quest/skill requirements for dimming locked monsters. */
+	public void setVariantMissingRequirements(Map<String, List<String>> missing)
+	{
+		variantMissingReqs = missing == null ? Collections.emptyMap() : missing;
 	}
 
 	/** What the training goal says about the current task, or null for nothing. Redraws a shown task when it changes. */
@@ -456,7 +483,7 @@ public class SlayerPanel extends JPanel
 		Variant selected = Variants.byName(Variants.listed(variants, locations), selectedVariant);
 		if (selected == null)
 		{
-			selected = Variants.pickDefault(variants, locations);
+			selected = Variants.pickDefault(variants, locations, trainingGoal, variantMissingReqs);
 		}
 		selectedVariant = selected == null ? null : selected.getName();
 
@@ -537,7 +564,8 @@ public class SlayerPanel extends JPanel
 		// "Nearest" leaves out boss lairs, caged spots, locked places while another will do, and wiki-spawn places
 		// while a guide place will do. When there's a choice of spots, also offer "Go to recommended".
 		List<LocationOption> routable = LocationPicker.nearestTargets(locations);
-		LocationOption recommended = routable.size() > 1 ? LocationPicker.recommendedTarget(locations) : null;
+		LocationOption recommended = routable.size() > 1
+			? LocationPicker.recommendedTarget(locations, trainingGoal) : null;
 		if (recommended != null)
 		{
 			JPanel recWrap = new JPanel(new BorderLayout());
@@ -737,11 +765,27 @@ public class SlayerPanel extends JPanel
 		for (Variant v : listed)
 		{
 			boolean on = v == selected;
-			card.add(variantRow(v.getName(), superiorTip(variants, v), v.isBoss(), Variants.range(v.getLevel()),
+			List<String> lockedReqs = Variants.missingForVariant(v, locations, variantMissingReqs);
+			boolean locked = !lockedReqs.isEmpty();
+			Color color = on ? Color.WHITE : (locked ? ColorScheme.MEDIUM_GRAY_COLOR : ColorScheme.LIGHT_GRAY_COLOR);
+			JPanel row = variantRow(v.getName(), superiorTip(variants, v), v.isBoss(), Variants.range(v.getLevel()),
 				Variants.xpEachShort(v.getXp()), Variants.xpTotalShort(v.getXp(), left),
-				on ? Color.WHITE : ColorScheme.LIGHT_GRAY_COLOR, on,
+				color, on,
 				on ? null : () -> pickVariant(v.getName()),
-				totalCell -> variantTotals.add(new VariantTotal(totalCell, v)), widths));
+				totalCell -> variantTotals.add(new VariantTotal(totalCell, v)), widths);
+			if (locked)
+			{
+				String lockTip = wrappedTooltip("Locked: needs " + String.join(", ", lockedReqs) + ".");
+				row.setToolTipText(lockTip);
+				for (java.awt.Component child : row.getComponents())
+				{
+					if (child instanceof JComponent && ((JComponent) child).getToolTipText() == null)
+					{
+						((JComponent) child).setToolTipText(lockTip);
+					}
+				}
+			}
+			card.add(row);
 		}
 		card.add(Box.createVerticalStrut(6));
 	}
