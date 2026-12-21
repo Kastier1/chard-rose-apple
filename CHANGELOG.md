@@ -4,6 +4,22 @@ All notable changes to **Slayer Atlas** are documented in this file.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-21
+
+### Added
+- **Goal-aware `Go to recommended` & live Slayer/quest gating** ([`#42`](https://github.com/Kastier1/chard-rose-apple/pull/42)):
+  - `Go to recommended` and default monster selection now respect your active training goal (e.g., cannonable spots like Feral Vampyres for Slayer Points; multi-combat spots for Burst/Barrage) and skip variants whose requirements you don't meet yet.
+  - Filters locked Slayer masters out of `Plan for` by default when logged in, with a **Show locked masters** toggle.
+  - Gates variant-dependent Money Making / Bossing tasks by quest and Slayer level (`Dragon Slayer II`, `Monkey Madness II`, `While Guthix Sleeps`, `Sins of the Father`, `The Fremennik Exiles`, `91 Slayer`) and surfaces them under **Can't get yet** when unmet.
+  - Dims locked monster variants in the Slayer tab table with a `Locked: needs ...` tooltip.
+- **Smart Slayer bracelets in Carry suggestions** ([`#43`](https://github.com/Kastier1/chard-rose-apple/pull/43)): suggests **Bracelet of slaughter** for top `DO` tasks and Hunt targets, or **Expeditious bracelet** for `Slayer Points` and quick-filler (`FINE`) tasks, with automatic inventory/worn ticks.
+- **One-click `Tag task gear` Bank Tag tab** ([`#44`](https://github.com/Kastier1/chard-rose-apple/pull/44)): populates a dedicated `slayer-task` Bank Tag tab from the **Loadout** tab with your recommended 11-slot combat gear on the top row(s) and your owned Carry items on the row below, sets the tab icon to the recommended weapon, saves an 8-column layout, and opens the tab when your bank is open.
+- **Persistent Slayer task history & personal averages** ([`#45`](https://github.com/Kastier1/chard-rose-apple/pull/45)): stores your last 100 completed Slayer tasks per account (`RSProfile`), displays a personal average line under live progress on repeat tasks (`Your avg (4 tasks): 18 min · 24k XP/h · 610k GP`), and adds a collapsible **Task history** drawer to the Slayer tab.
+- **Slayer Points shopping calculator** ([`#46`](https://github.com/Kastier1/chard-rose-apple/pull/46)): totals remaining un-set blocks + any missing target unlock cost against your live Slayer points in the **Goal** tab, showing either `ready!` or how many points and ~Mazchna/Turael tasks you still need.
+
+### Changed
+- **Repo & docs cleanup** ([`#47`](https://github.com/Kastier1/chard-rose-apple/pull/47)): removed obsolete pre-release docs, renamed Gradle `rootProject.name` to `slayer-atlas`, added verified Gradle 8.10 wrapper SHA-256 checksum, and refreshed `README.md` with v1.2 screenshots and documentation.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added
