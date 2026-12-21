@@ -307,6 +307,29 @@ public class GoalPanelTest
 		});
 	}
 
+	@Test
+	public void rendersShoppingPlanCostReadyAndDeficitLines() throws Exception
+	{
+		SwingUtilities.invokeAndWait(() ->
+		{
+			GoalPanel p = new GoalPanel(advisor, g -> { });
+			PlayerLevels shortPts = PlayerLevels.of(99, 126, 99, 99, 99, 99, false, 0, 120, 5, 50, 0, false,
+				Collections.emptySet(), Collections.emptySet(), true, Collections.emptySet(), Collections.emptyMap());
+			p.update(new GoalPanel.State(TrainingGoal.ICE_BARRAGE, shortPts, 0, SlayerMasters.DURADEL, 0, null, null));
+			String deficitText = text(p);
+			assertTrue(deficitText, deficitText.contains("Plan cost:"));
+			assertTrue(deficitText, deficitText.contains("need"));
+			assertTrue(deficitText, deficitText.contains("Mazchna"));
+
+			PlayerLevels readyPts = PlayerLevels.of(99, 126, 99, 99, 99, 99, false, 0, 1200, 5, 50, 0, false,
+				Collections.emptySet(), Collections.emptySet(), true, Collections.emptySet(), Collections.emptyMap());
+			p.update(new GoalPanel.State(TrainingGoal.ICE_BARRAGE, readyPts, 0, SlayerMasters.DURADEL, 0, null, null));
+			String readyText = text(p);
+			assertTrue(readyText, readyText.contains("Plan cost:"));
+			assertTrue(readyText, readyText.contains("ready!"));
+		});
+	}
+
 	private static String text(Container c)
 	{
 		StringBuilder b = new StringBuilder();

@@ -763,6 +763,18 @@ public class GoalPanel extends JPanel
 				content.add(wrapped(m.getId() == SlayerMasters.KRYSTILIA ? TURAEL_WILDY_TIP : TURAEL_TIP, MUTED_COLOR));
 			}
 		}
+		GoalAdvisor.ShoppingPlan shop = advisor.shoppingPlan(p, state.getLevels());
+		String shopLine = shop.summaryLine();
+		if (shopLine != null)
+		{
+			Color shopColor = shop.getCurrentPoints() >= 0
+				? (shop.getDeficit() == 0 ? DO_COLOR : SKIP_COLOR)
+				: ColorScheme.LIGHT_GRAY_COLOR;
+			JLabel shopLabel = wrapped(shopLine, shopColor);
+			shopLabel.setToolTipText(tip(shop.tooltip()));
+			content.add(Box.createVerticalStrut(3));
+			content.add(shopLabel);
+		}
 
 		content.add(Box.createVerticalStrut(6));
 		content.add(section("Do (" + GoalAdvisor.percent(p.getDoChance()) + ")"));
