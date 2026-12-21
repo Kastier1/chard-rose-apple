@@ -6,9 +6,15 @@ All-in-one RuneLite Slayer companion and combat gear bank tag organizer: goal-aw
 
 ## Screenshots
 
-| Slayer task (Mazchna do) | Slayer task (skip/block & drops) | Goal: Slayer Points | Goal: Magic (Burst / Barrage) |
+| Slayer task (goal-aware & bracelets) | Slayer task (drops & Carry) | Loadout tab (live DPS & swaps) | Goal: Hunt Specific Task |
 | :---: | :---: | :---: | :---: |
-| ![Slayer task Pyrefiends](docs/screenshots/slayer-tab.png) | ![Slayer task Wyrms](docs/screenshots/slayer-wyrms.png) | ![Slayer Points goal panel](docs/screenshots/goal-points.png) | ![Magic Burst / Barrage goal panel](docs/screenshots/goal-magic.png) |
+| ![Slayer task Vampyres with Expeditious bracelet](docs/screenshots/slayer-vampyres.png) | ![Slayer task Wyrms](docs/screenshots/slayer-wyrms.png) | ![Loadout tab live DPS and recommended swaps](docs/screenshots/loadout-tab.png) | ![Hunt Specific Task Lizardmen goal panel](docs/screenshots/goal-hunt.png) |
+
+| Goal: Money Making / Bossing | Goal: Slayer Points | Goal: Magic (Burst / Barrage) | Slayer task (Mazchna do) |
+| :---: | :---: | :---: | :---: |
+| ![Money Making / Bossing goal panel](docs/screenshots/goal-money.png) | ![Slayer Points goal panel](docs/screenshots/goal-points.png) | ![Magic Burst / Barrage goal panel](docs/screenshots/goal-magic.png) | ![Slayer task Pyrefiends](docs/screenshots/slayer-tab.png) |
+
+![One-click slayer-task Bank Tag tab with recommended gear and Carry items](docs/screenshots/task-bank-tag.jpg)
 
 ![Combat tag organized by gear set alongside the bank organizer sidebar](docs/screenshots/combat-tab.jpg)
 
