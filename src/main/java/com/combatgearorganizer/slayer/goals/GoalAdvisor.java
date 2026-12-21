@@ -1073,6 +1073,164 @@ public final class GoalAdvisor
 		return best;
 	}
 
+	private static final Map<String, Integer> UNLOCK_COSTS = buildUnlockCosts();
+
+	private static Map<String, Integer> buildUnlockCosts()
+	{
+		Map<String, Integer> costs = new HashMap<>();
+		costs.put("Seeing red", 50);
+		costs.put("Warped Reality", 60);
+		costs.put("Reptile got ripped", 75);
+		costs.put("Actual Vampyre Slayer", 80);
+		costs.put("Basilocked", 80);
+		costs.put("Watch the birdie", 80);
+		costs.put("Lured In", 80);
+		costs.put("Wings Spread", 80);
+		costs.put("Hot stuff", 100);
+		costs.put("Like a boss", 200);
+		costs.put(PlayerLevels.WILDY_MORE_SLAYER, 0);
+		costs.put(PlayerLevels.STOP_THE_WYVERN, 0);
+		return Collections.unmodifiableMap(costs);
+	}
+
+	/** Point cost of a Slayer reward unlock (0 for free toggles or unknown unlocks). */
+	public static int unlockCost(String unlockName)
+	{
+		return unlockName == null ? 0 : UNLOCK_COSTS.getOrDefault(unlockName, 0);
+	}
+
+	/** Point breakdown to finish setting up a master's recommended block list and any missing target unlock. */
+	@Value
+	public static class ShoppingPlan
+	{
+		int blocksRemaining;
+		int blockCostEach;
+		int blockPoints;
+		String unlockNeeded;
+		int unlockPoints;
+		int totalCost;
+		/** Player's current Slayer points, or -1 when logged out / unknown. */
+		int currentPoints;
+		int deficit;
+		int mazchnaTasks;
+		int turaelTasks;
+		double mazchnaRate;
+		double turaelRate;
+		boolean mazchnaUsable;
+		boolean liveBlocksKnown;
+
+		/** One concise line for the Goal panel, or null when nothing remains to buy. */
+		public String summaryLine()
+		{
+			if (totalCost <= 0)
+			{
+				return null;
+			}
+			if (currentPoints >= 0 && deficit == 0)
+			{
+				return "Plan cost: " + totalCost + " pts (you have " + currentPoints + " - ready!)";
+			}
+			String boostEstimate = mazchnaUsable
+				? "~" + mazchnaTasks + " Mazchna " + (mazchnaTasks == 1 ? "task" : "tasks")
+				: "~" + turaelTasks + " Turael " + (turaelTasks == 1 ? "task" : "tasks");
+			if (currentPoints >= 0)
+			{
+				return "Plan cost: " + totalCost + " pts (need " + deficit + " more, " + boostEstimate + ")";
+			}
+			return "Plan cost: " + totalCost + " pts (" + boostEstimate + ")";
+		}
+
+		/** Detailed breakdown tooltip explaining block cost, unlock cost, and boosting rates. */
+		public String tooltip()
+		{
+			List<String> parts = new ArrayList<>();
+			if (blocksRemaining > 0)
+			{
+				parts.add(blocksRemaining + (blocksRemaining == 1 ? " block" : " blocks")
+					+ " x " + blockCostEach + " pts = " + blockPoints + " pts"
+					+ (liveBlocksKnown ? " left to set" : ""));
+			}
+			if (unlockPoints > 0 && unlockNeeded != null)
+			{
+				parts.add("\"" + unlockNeeded + "\" unlock = " + unlockPoints + " pts");
+			}
+			StringBuilder sb = new StringBuilder();
+			sb.append(String.join(" + ", parts));
+			if (parts.size() > 1)
+			{
+				sb.append(" (").append(totalCost).append(" pts total)");
+			}
+			sb.append('.');
+			if (currentPoints >= 0)
+			{
+				sb.append("\nYou have ").append(currentPoints).append(" Slayer points");
+				if (deficit > 0)
+				{
+					sb.append(" (short ").append(deficit).append(" pts).");
+				}
+				else
+				{
+					sb.append(" - enough to buy everything now.");
+				}
+			}
+			if (deficit > 0)
+			{
+				sb.append("\nEstimates: ");
+				if (mazchnaUsable)
+				{
+					sb.append("Mazchna 49+1 (~").append(String.format(Locale.ROOT, "%.1f", mazchnaRate))
+						.append(" pts/task) = ~").append(mazchnaTasks).append(" tasks; ");
+				}
+				sb.append("Turael 9+1 (~").append(String.format(Locale.ROOT, "%.1f", turaelRate))
+					.append(" pts/task) = ~").append(turaelTasks).append(" tasks.");
+			}
+			return sb.toString();
+		}
+	}
+
+	/**
+	 * Totals the Slayer points needed to set the remaining recommended blocks and buy any missing hunt target unlock,
+	 * compared against the player's current points with Mazchna 49+1 / Turael 9+1 task estimates.
+	 */
+	public ShoppingPlan shoppingPlan(MasterPlan plan, PlayerLevels levels)
+	{
+		if (plan == null)
+		{
+			return new ShoppingPlan(0, 0, 0, null, 0, 0, -1, 0, 0, 0, 0, 0, false, false);
+		}
+		PlayerLevels lv = levels != null ? levels : PlayerLevels.UNKNOWN;
+		int blocksRemaining = plan.isLiveBlocksKnown()
+			? Math.max(0, plan.getBlocks().size() - plan.getMatchedBlocks())
+			: plan.getBlocks().size();
+		int blockCostEach = plan.getMaster().getBlockCost();
+		int blockPoints = blocksRemaining * blockCostEach;
+
+		String unlockNeeded = plan.getTargetUnlockNeeded();
+		int unlockPoints = unlockCost(unlockNeeded);
+		if (unlockPoints <= 0)
+		{
+			unlockNeeded = null;
+			unlockPoints = 0;
+		}
+		int totalCost = blockPoints + unlockPoints;
+		int currentPoints = lv.getSlayerPoints();
+		int deficit = currentPoints >= 0 ? Math.max(0, totalCost - currentPoints) : totalCost;
+
+		GoalData.Master bestMilestone = bestMilestoneMaster(lv);
+		int milestoneBase = bestMilestone == null ? 18 : effectiveBasePoints(bestMilestone, lv);
+		boolean mazchnaUsable = isMasterUsable(data.master(SlayerMasters.MAZCHNA), lv);
+		// 50-task Mazchna 49+1 cycle: 45 normal Mazchna (6 pts) + 4x 10th Mazchna (30 pts) + 50th milestone (15x)
+		double mazchnaRate = (45 * 6 + 4 * 30 + 15 * milestoneBase) / 50.0;
+		// 50-task Turael 9+1 cycle: 45 Turael (0 pts) + 4x 10th milestone (5x) + 50th milestone (15x)
+		double turaelRate = (35 * milestoneBase) / 50.0;
+
+		int mazchnaTasks = deficit > 0 && mazchnaRate > 0 ? (int) Math.ceil(deficit / mazchnaRate) : 0;
+		int turaelTasks = deficit > 0 && turaelRate > 0 ? (int) Math.ceil(deficit / turaelRate) : 0;
+		return new ShoppingPlan(blocksRemaining, blockCostEach, blockPoints, unlockNeeded, unlockPoints, totalCost,
+			currentPoints, deficit, mazchnaTasks, turaelTasks, mazchnaRate, turaelRate, mazchnaUsable,
+			plan.isLiveBlocksKnown());
+	}
+
 	/** "12%" or "0.5%". */
 	public static String percent(double chance)
 	{

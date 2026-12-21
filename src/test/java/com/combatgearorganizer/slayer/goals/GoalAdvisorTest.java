@@ -472,4 +472,52 @@ public class GoalAdvisorTest
 		assertEquals("0.5%", GoalAdvisor.percent(0.005));
 		assertEquals("0%", GoalAdvisor.percent(0));
 	}
+
+	@Test
+	public void shoppingPlanTotalsRemainingBlocksAndUnlockAgainstLivePoints()
+	{
+		// Hunting Lizardmen at Duradel without Reptile got ripped (75 pts) and with 2 of 6 blocks already set
+		GoalAdvisor.MasterPlan base = advisor.plan(TrainingGoal.HUNT_TASK, "Lizardmen", true,
+			SlayerMasters.DURADEL, MAXED, 6);
+		Set<Integer> alreadyBlocked = new HashSet<>();
+		alreadyBlocked.add(base.getBlocks().get(0).getTaskId());
+		alreadyBlocked.add(base.getBlocks().get(1).getTaskId());
+		Map<Integer, Set<Integer>> liveBlocks = Collections.singletonMap(SlayerMasters.DURADEL, alreadyBlocked);
+
+		// Short on points (100 pts vs 4 remaining blocks * 100 + 75 unlock = 475 pts -> deficit 375 pts)
+		PlayerLevels shortPts = PlayerLevels.of(99, 126, 99, 99, 99, 99, false, 0, 100, 6, 50, 0, false,
+			Collections.emptySet(), Collections.emptySet(), true, Collections.emptySet(), liveBlocks);
+		GoalAdvisor.MasterPlan planShort = advisor.plan(TrainingGoal.HUNT_TASK, "Lizardmen", true,
+			SlayerMasters.DURADEL, shortPts, 0);
+		GoalAdvisor.ShoppingPlan shopShort = advisor.shoppingPlan(planShort, shortPts);
+		assertEquals(4, shopShort.getBlocksRemaining());
+		assertEquals(400, shopShort.getBlockPoints());
+		assertEquals("Reptile got ripped", shopShort.getUnlockNeeded());
+		assertEquals(75, shopShort.getUnlockPoints());
+		assertEquals(475, shopShort.getTotalCost());
+		assertEquals(375, shopShort.getDeficit());
+		assertTrue(shopShort.getMazchnaTasks() > 0);
+		assertTrue(shopShort.summaryLine(), shopShort.summaryLine().contains("Plan cost: 475 pts (need 375 more"));
+		assertTrue(shopShort.tooltip(), shopShort.tooltip().contains("Reptile got ripped"));
+
+		// Enough points -> ready!
+		PlayerLevels rich = PlayerLevels.of(99, 126, 99, 99, 99, 99, true, 0, 600, 6, 50, 0, false,
+			Collections.emptySet(), Collections.emptySet(), true, Collections.emptySet(), liveBlocks);
+		GoalAdvisor.ShoppingPlan shopReady = advisor.shoppingPlan(
+			advisor.plan(TrainingGoal.HUNT_TASK, "Lizardmen", true, SlayerMasters.DURADEL, rich, 0), rich);
+		assertEquals(0, shopReady.getDeficit());
+		assertTrue(shopReady.summaryLine(), shopReady.summaryLine().contains("ready!"));
+
+		// All blocks already set + unlock owned -> nothing left to buy (summaryLine is null)
+		Set<Integer> allBlocked = base.getBlocks().stream().map(GoalAdvisor.TaskOdds::getTaskId)
+			.collect(Collectors.toSet());
+		PlayerLevels done = PlayerLevels.of(99, 126, 99, 99, 99, 99, true, 0, 50, 6, 50, 0, false,
+			Collections.emptySet(), Collections.emptySet(), true,
+			Collections.singleton("Reptile got ripped"),
+			Collections.singletonMap(SlayerMasters.DURADEL, allBlocked));
+		GoalAdvisor.ShoppingPlan shopDone = advisor.shoppingPlan(
+			advisor.plan(TrainingGoal.HUNT_TASK, "Lizardmen", true, SlayerMasters.DURADEL, done, 0), done);
+		assertEquals(0, shopDone.getTotalCost());
+		assertNull(shopDone.summaryLine());
+	}
 }
