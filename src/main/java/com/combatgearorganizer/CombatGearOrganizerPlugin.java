@@ -151,9 +151,9 @@ public class CombatGearOrganizerPlugin extends Plugin
 	private volatile CombatTabPanel combatTabPanel;
 	private volatile LoadoutPanel loadoutPanel;
 	private NavigationButton navButton;
-	/** Read the Combat tab state again on the next tick, e.g. after a Bank Tags setting changed. */
+	/** Read the Bank tab organizer state again on the next tick, e.g. after a Bank Tags setting changed. */
 	private volatile boolean combatTabDirty = true;
-	/** What the Combat tab section last showed. Client thread. */
+	/** What the Bank tab organizer drawer last showed. Client thread. */
 	private CombatTabStatus shownStatus;
 	private Grouping shownGrouping;
 	private boolean lastBankOpen;
@@ -754,7 +754,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 		}
 	}
 
-	/** Reads the Combat tab state and hands it to the panel if it changed. Client thread. */
+	/** Reads the Bank tab organizer state and hands it to the panel if it changed. Client thread. */
 	private void refreshCombatTab()
 	{
 		combatTabDirty = false;
@@ -803,7 +803,7 @@ public class CombatGearOrganizerPlugin extends Plugin
 		return items != null && !items.isHidden();
 	}
 
-	/** A line in the Combat tab section about what just happened. Any thread. */
+	/** A line in the Bank tab organizer drawer about what just happened. Any thread. */
 	private void panelNote(String text, String summary)
 	{
 		final CombatTabPanel panel = combatTabPanel;

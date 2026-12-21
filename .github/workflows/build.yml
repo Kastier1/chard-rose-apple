@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Slayer Sensei commit that produces the committed slayer_locations.json.
-      # Bump it (and commit the regenerated file) to take newer data. See HANDOFF.md.
+      # Bump it (and commit the regenerated file) to take newer data.
       SLAYER_SENSEI_COMMIT: 5528412856f36f0c9efb9b9c5c164f526406c2c9
     steps:
       - uses: actions/checkout@v4

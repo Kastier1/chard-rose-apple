@@ -5,8 +5,8 @@ import java.util.List;
 import lombok.Value;
 
 /**
- * What the Combat tab section of the side panel shows, read from the game and the Bank Tags settings on the client
- * thread and handed to the panel. No RuneLite or Swing types, so the checklist logic can be tested.
+ * What the Bank tab organizer drawer shows, read from the game and the Bank Tags settings on the client thread and
+ * handed to the panel. No RuneLite or Swing types, so the checklist logic can be tested.
  */
 @Value
 public class CombatTabStatus

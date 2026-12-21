@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/Kastier1/chard-rose-apple/actions/workflows/build.yml/badge.svg)](https://github.com/Kastier1/chard-rose-apple/actions/workflows/build.yml) · [Changelog](CHANGELOG.md)
 
-All-in-one RuneLite Slayer companion and combat gear bank tag organizer: task locations with Shortest Path routes (`Go to recommended` & `Go to nearest`), live **Loadout** DPS & recommended gear grid, superiors, drops and collection log, training goals (Burst/Barrage, Fast XP, Mazchna/Turael point boosting, Money Making / Bossing, Hunt Specific Task), and automatic Bank Tags layout.
+All-in-one RuneLite Slayer companion and combat gear bank tag organizer: goal-aware task routes with Shortest Path (`Go to recommended` & `Go to nearest`), live **Loadout** DPS, recommended gear grid & one-click `slayer-task` Bank Tag tab, persistent task history & personal averages, superiors, drops & collection log, training goals (Burst/Barrage, Fast XP, Mazchna/Turael point boosting, Money Making / Bossing, Hunt Specific Task) with live unlock/block/quest gating and a Slayer Points shopping calculator, and automatic Bank Tags layout.
 
 ## Screenshots
 
@@ -10,7 +10,7 @@ All-in-one RuneLite Slayer companion and combat gear bank tag organizer: task lo
 | :---: | :---: | :---: | :---: |
 | ![Slayer task Pyrefiends](docs/screenshots/slayer-tab.png) | ![Slayer task Wyrms](docs/screenshots/slayer-wyrms.png) | ![Slayer Points goal panel](docs/screenshots/goal-points.png) | ![Magic Burst / Barrage goal panel](docs/screenshots/goal-magic.png) |
 
-![Combat tag organized by gear set alongside the Combat tab sidebar](docs/screenshots/combat-tab.jpg)
+![Combat tag organized by gear set alongside the bank organizer sidebar](docs/screenshots/combat-tab.jpg)
 
 ## Combat gear bank tag organizer
 
@@ -93,6 +93,9 @@ Click the plugin's button in the side bar and pick **Loadout** (next to **Slayer
   between setups;
 - view the full 11-slot **Recommended (your gear)** loadout across **Best**, **Melee**, **Ranged**, or **Magic** —
   slots you're already wearing are outlined in green and pieces to swap in from your bank are highlighted in orange;
+- click **Tag task gear** to populate and lay out a dedicated `slayer-task` Bank Tag tab with your recommended 11-slot
+  gear on the top rows and your owned **Carry** items (antifire, herb sack, heavy bonesack, bonecrusher, etc.) on the
+  row below — and open the tab immediately when your bank is open;
 - expand the **Bank tab organizer** drawer at the bottom (collapsed by default; all tag & layout settings also live in
   the plugin config) to pick your **Bank tag**, choose *By style* / *By slot* / *By set*, click **Organize now**,
   **Undo**, or **Add worn gear**, and view the **Setup** checklist.
@@ -140,9 +143,13 @@ skip/Turael-skip everything else. The tab then shows:
 - **Masters, best first** – for each master you can use (99 Slayer bypasses combat requirements), the share of tasks
   that suit the goal once you block the worst ones, and the net points per task done after skips (streak bonuses
   averaged in, plus 20 base points at Konar with the Elite Kourend & Kebos Diary).
-- **Plan for** a master (the best one, or pick another): the tasks to **do** (best first, with the wiki's Slayer XP an
-  hour), the tasks to **block** (highest skip weight, up to your block slots), what's left to **skip**, reward unlocks
-  to **leave locked**, and good tasks you **can't get yet** and why.
+- **Plan for** a master (the best one, or pick another; locked masters are hidden by default when logged in with a
+  **Show locked masters** toggle): the tasks to **do** (best first, with the wiki's Slayer XP an hour), the **Plan
+  cost** shopping calculator totaling your remaining un-set blocks + any missing target unlock against your live Slayer
+  points (with Mazchna 49+1 and Turael 9+1 task estimates), the tasks to **block** (highest skip weight, up to your
+  block slots), what's left to **skip**, reward unlocks to **leave locked**, and good tasks you **can't get yet**
+  (including quest/Slayer-gated Money Making variants such as DS2 dragons, MM2 demonic gorillas, WGS tormented demons,
+  SotF vyrewatch sentinels, and 91 Slayer Cerberus) and why.
 - **Current task** – whether to do, skip or block it, with your current Slayer points in the tooltip. The Slayer tab
   shows the same line under your task.
 
@@ -172,7 +179,9 @@ RuneLite's list (which is often the broken or uncharged one).
 A side panel shows your current task, kills left, and every place you can do it.
 
 - **Go** paths you to that place with the [Shortest Path](https://github.com/Skretzo/shortest-path) plugin.
-  **Go to nearest** sends every place at once and Shortest Path picks the quickest to reach.
+  **Go to recommended** picks the best accessible spot for your active training goal (for example, cannonable spots
+  when point boosting or multi-combat spots for Burst/Barrage), and **Go to nearest** sends every accessible place at
+  once so Shortest Path picks the quickest to reach.
   Without Shortest Path, Go marks the place on your world map instead.
 - After Go, a **route line** at the top says where you're headed ("On route to Catacombs of Kourend") with a
   **Cancel** button. It goes away when you arrive, when you set another path in Shortest Path, or when the task
@@ -185,11 +194,13 @@ A side panel shows your current task, kills left, and every place you can do it.
 - Places whose quests or skills you don't have yet are listed last with what you need, and **Go to nearest**
   skips them.
 - Some places have no map point in the data yet; their Go button is greyed out.
-- The **monster table** lists every monster that counts for the task, those at a listed place first. A monster's
-  *Found at* row names its places, or says "Not at any of the places below" (for example a Wilderness place while
-  *Show Wilderness locations* is off) or "No place in the data yet". Long names go onto two lines, and the level and
-  XP columns widen for wide ranges (the table shows XP ranges in whole numbers, "600-2.1k"; the card has the exact
-  range).
+- The **monster table** lists every monster that counts for the task, those at a listed place first. Variants whose
+  quest or Slayer requirements you don't meet yet are dimmed with a tooltip explaining what you need, and the default
+  selected monster respects both your unlocked requirements and your active training goal. A monster's
+  *Found at* row names its places (collapsing automatically into a clickable drawer when a monster has 4+ places), or
+  says "Not at any of the places below" (for example a Wilderness place while *Show Wilderness locations* is off) or
+  "No place in the data yet". Long names go onto two lines, and the level and XP columns widen for wide ranges (the
+  table shows XP ranges in whole numbers, "600-2.1k"; the card has the exact range).
 - Clicking a monster in the table shows its details and brings the places that have it to the top of the list,
   with its name in orange on their cards. The other places follow in their usual order, and **Go to nearest** still
   picks from all of them.
@@ -243,6 +254,8 @@ A side panel shows your current task, kills left, and every place you can do it.
     more often
   - **High Alchemy** when valuable alchable equipment (2,000+ GP high alch) drops about once in 15 kills or more often
     (ticked by Nature runes in your inventory or Rune pouch, Explorer's ring 4, or a charged Bryophyta's staff)
+  - **Bracelet of slaughter** / **Expeditious bracelet** matched to your active training goal verdict (Slaughter to
+    extend top `DO` tasks and Hunt targets; Expeditious to finish Slayer Points and quick-filler tasks faster)
   - **Looting bag** when every place shown is in the Wilderness
 
   Hover an item to see why, for example "Herb sack: Grimy herbs drop about 1 in 4 kills". The rules follow the
@@ -273,12 +286,15 @@ A side panel shows your current task, kills left, and every place you can do it.
   - Weapons that can't hurt the monster are left out: only leaf-bladed weapons, broad arrows and bolts and Magic
     Dart for turoth and kurask; only silver weapons or silver bolts for tier 2 vampyres; only blisterwood and
     Ivandis weapons for tier 3. If none of yours of a style can, the line says what can.
-- **Task progress** shows under the kill count: kills per hour, about how long is left, slayer XP gained, superiors
-  seen and the value of what task monsters dropped. Kills are counted from the task count going down, so any way of
-  killing counts. Only time while logged in counts, and a gap of 5 minutes or more without a kill is left out of
-  the rate. If the plugin started mid-task, the panel says which count it started from. Progress is saved per
-  account, so it survives a relog, and starts again with each new task. When you finish, the panel shows a summary
-  such as "Task done: 140 Abyssal demons in 24 min, 2 superiors, 1.2M loot" until your next task.
+- **Task progress & history** shows under the kill count: kills per hour, about how long is left, slayer XP gained,
+  superiors seen, and the value of what task monsters dropped. Completed tasks (up to the last 100 per account) are
+  saved automatically: whenever you roll a task you've completed before, a personal average line appears right under
+  live progress (`Your avg (4 tasks): 18 min · 24k XP/h · 610k GP`), and a collapsible **Task history** drawer at the
+  bottom of the Slayer tab lists your recent completions and overall totals. Kills are counted from the task count
+  going down, so any way of killing counts. Only time while logged in counts, and a gap of 5 minutes or more without a
+  kill is left out of the rate. If the plugin started mid-task, the panel says which count it started from. Progress
+  and history are saved per account, so they survive relogs. When you finish, the panel shows a summary such as "Task
+  done: 140 Abyssal demons in 24 min, 2 superiors, 1.2M loot" until your next task.
 
 **Preview any task:** type `::slayertask abyssal demons` to see a task in the panel as if you had it, for example
 to plan ahead or to try the panel out. Add a master to see it the way they give it: `::slayertask lava dragons

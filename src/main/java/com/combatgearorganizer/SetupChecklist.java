@@ -5,7 +5,7 @@ import java.util.List;
 import lombok.Value;
 
 /**
- * The Combat tab setup steps for new players, and why a button can't be used yet. Pure logic.
+ * The Bank tab organizer setup steps for new players, and why a button can't be used yet. Pure logic.
  */
 public final class SetupChecklist
 {

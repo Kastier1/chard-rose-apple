@@ -26,7 +26,7 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parent / "data" / "wiki_monsters.json"
 API = "https://oldschool.runescape.wiki/api.php"
 # The wiki asks automated clients to identify themselves
-HEADERS = {"User-Agent": "combat-gear-organizer-datagen/1.0 (RuneLite plugin data build; "
+HEADERS = {"User-Agent": "slayer-atlas-datagen/1.0 (RuneLite plugin data build; "
                          "https://github.com/Kastier1/chard-rose-apple)"}
 COORD = re.compile(r"x:\s*(\d+)\D+y:\s*(\d+)")
 # Some {{LocLine}}s give their points bare, "|1230,9491|1233,9497" (Blue dragon at the Dragon Nest), and the locline
