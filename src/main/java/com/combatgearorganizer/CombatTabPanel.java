@@ -33,7 +33,7 @@ import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 
 /**
- * The Combat tab section of the side panel: which tag, which layout, Organize now, Add worn gear and the setup
+ * The Bank tab organizer drawer in the Loadout tab: which tag, which layout, Organize now, Add worn gear and the setup
  * checklist. Only touch it on the Swing thread; it never reads the game itself.
  */
 public class CombatTabPanel extends JPanel
