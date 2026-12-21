@@ -629,6 +629,7 @@ public class SlayerHelper
 					bankGear.onLogout();
 					progress.load(null, false, 0);
 					history = new TaskHistory();
+					pushHistory(itemValues.mode());
 				}
 				lastSlayerXp = -1;
 				killConfirmed = false;
@@ -719,7 +720,12 @@ public class SlayerHelper
 			countOnly = sameRequirements(pickLocations(lastTask, state), lastLocations);
 		}
 		lastProgressVersion = progressVersion;
+		boolean valueModeChanged = valueMode != lastValueMode;
 		lastValueMode = valueMode;
+		if (valueModeChanged)
+		{
+			pushHistory(valueMode);
+		}
 		TaskProgress tp = shownPreview == null ? progress.getProgress() : null;
 		if (countOnly)
 		{
@@ -748,13 +754,8 @@ public class SlayerHelper
 			lastVariants = Collections.emptyList();
 			boostWatch = new BoostWatch(Collections.<String>emptySet());
 			String summary = tp != null && tp.isDone() ? tp.summary(valueMode) : null;
-			TaskHistory historySnapshot = history.snapshot();
 			pushLoadout();
-			SwingUtilities.invokeLater(() ->
-			{
-				p.setHistory(historySnapshot, valueMode);
-				p.showNoTask(summary);
-			});
+			SwingUtilities.invokeLater(() -> p.showNoTask(summary));
 			return;
 		}
 
@@ -782,12 +783,10 @@ public class SlayerHelper
 		final Map<GearSlot, GearPiece> wornSnapshot = wornGear;
 		final GearPiece quiverSnapshot = quiverAmmo;
 		final LoadoutPanel lp = loadoutPanel;
-		final TaskHistory historySnapshot = history.snapshot();
 		SwingUtilities.invokeLater(() ->
 		{
 			p.setCompact(compact);
 			p.setGear(gear);
-			p.setHistory(historySnapshot, valueMode);
 			p.setPreview(shownPreview != null, this::stopPreview);
 			p.showTask(state, info, variants, locations, task != null, spAvailable, clog, items, view);
 			if (lp != null)
@@ -994,13 +993,7 @@ public class SlayerHelper
 	private void loadHistory(String profile)
 	{
 		history = TaskHistory.fromJson(gson, configManager.getConfiguration(PROGRESS_GROUP, profile, HISTORY_KEY));
-		final SlayerPanel p = panel;
-		if (p != null)
-		{
-			final TaskHistory snapshot = history.snapshot();
-			final ItemValueMode mode = itemValues.mode();
-			SwingUtilities.invokeLater(() -> p.setHistory(snapshot, mode));
-		}
+		pushHistory(itemValues.mode());
 	}
 
 	/** Records a completed task in this account's history and persists it. Client thread. */
@@ -1012,11 +1005,16 @@ public class SlayerHelper
 		}
 		history.record(TaskHistory.Entry.from(completed, lastActiveMasterId, System.currentTimeMillis()));
 		configManager.setConfiguration(PROGRESS_GROUP, progressProfile, HISTORY_KEY, history.toJson(gson));
+		pushHistory(itemValues.mode());
+	}
+
+	/** Pushes an immutable snapshot of this account's task history to the panel. Client thread. */
+	private void pushHistory(ItemValueMode mode)
+	{
 		final SlayerPanel p = panel;
 		if (p != null)
 		{
 			final TaskHistory snapshot = history.snapshot();
-			final ItemValueMode mode = itemValues.mode();
 			SwingUtilities.invokeLater(() -> p.setHistory(snapshot, mode));
 		}
 	}
