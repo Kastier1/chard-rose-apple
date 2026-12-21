@@ -4,6 +4,7 @@ import com.combatgearorganizer.slayer.LoadoutPanel;
 import com.combatgearorganizer.slayer.SlayerHelper;
 import com.combatgearorganizer.slayer.SlayerMasters;
 import com.combatgearorganizer.slayer.SlayerPanel;
+import com.combatgearorganizer.slayer.TaskBankTag;
 import com.combatgearorganizer.slayer.goals.GoalAdvisor;
 import com.combatgearorganizer.slayer.goals.GoalPanel;
 import com.combatgearorganizer.slayer.goals.GoalWatch;
@@ -188,7 +189,8 @@ public class CombatGearOrganizerPlugin extends Plugin
 			() -> clientThread.invokeLater(this::organizeFromPanel),
 			() -> clientThread.invokeLater(() -> undo(config.tagName())),
 			() -> clientThread.invokeLater(() -> addWornGear(config.tagName())));
-		loadoutPanel = new LoadoutPanel(slayerHelper.getIcons(), combatTabPanel);
+		loadoutPanel = new LoadoutPanel(slayerHelper.getIcons(), combatTabPanel,
+			req -> clientThread.invokeLater(() -> tagTaskGear(req)));
 		slayerHelper.setLoadoutPanel(loadoutPanel);
 		final GoalPanel goalPanel = goalWatch.start(this::showGoalVerdict);
 		organizerPanel = new OrganizerPanel(loadoutPanel, goalPanel);
@@ -462,6 +464,84 @@ public class CombatGearOrganizerPlugin extends Plugin
 			end--;
 		}
 		sendMessage(slayerHelper.previewTask(String.join(" ", java.util.Arrays.copyOf(args, end)), master));
+	}
+
+	/**
+	 * Populates the dedicated {@code slayer-task} Bank Tag tab with the recommended gear and owned Carry items for the
+	 * current Slayer task, saves an 8-column layout, and opens the tab if the bank is open. Client thread.
+	 */
+	private void tagTaskGear(LoadoutPanel.TaskTagRequest request)
+	{
+		if (request == null || client.getGameState() != GameState.LOGGED_IN)
+		{
+			return;
+		}
+		if (!isBankTagsActive())
+		{
+			showLoadoutTagStatus("Turn on the Bank Tags plugin first.", true);
+			return;
+		}
+		final TaskBankTag.Result result = TaskBankTag.build(request.getRecommended(), request.getVariant(),
+			false, ownedItemIds());
+		if (result.getAllIds().isEmpty())
+		{
+			showLoadoutTagStatus("No recommended items to tag for this task.", true);
+			return;
+		}
+
+		final String tag = TaskBankTag.TAG_NAME;
+		tagManager.removeTag(tag);
+		for (int itemId : result.getAllIds())
+		{
+			tagManager.addTag(itemId, tag, true);
+		}
+		ensureTagTabExists(tag, result.getIconId());
+		layoutManager.saveLayout(new Layout(tag, result.getLayout()));
+		if (isBankOpen())
+		{
+			bankTagsService.openBankTag(tag, BankTagsService.OPTION_ALLOW_MODIFICATIONS);
+		}
+		markCombatTabDirty();
+
+		final int count = result.getAllIds().size();
+		final String note = "Tagged " + count + " item" + (count == 1 ? "" : "s") + " to '" + tag + "'"
+			+ (isBankOpen() ? " and opened tab." : ".");
+		showLoadoutTagStatus(note, false);
+		sendMessage(note);
+	}
+
+	/** Makes sure the tag tab appears in Bank Tags' tab sidebar with the task weapon's icon. Client thread. */
+	private void ensureTagTabExists(String tag, int iconId)
+	{
+		final List<String> tabs = new ArrayList<>();
+		for (String t : Text.fromCSV(Objects.toString(
+			configManager.getConfiguration(BankTagsPlugin.CONFIG_GROUP, BankTagsPlugin.TAG_TABS_CONFIG), "")))
+		{
+			final String name = Text.standardize(t);
+			if (!name.isEmpty() && !tabs.contains(name))
+			{
+				tabs.add(name);
+			}
+		}
+		if (!tabs.contains(tag))
+		{
+			tabs.add(tag);
+			configManager.setConfiguration(BankTagsPlugin.CONFIG_GROUP, BankTagsPlugin.TAG_TABS_CONFIG, Text.toCSV(tabs));
+		}
+		if (iconId > 0)
+		{
+			configManager.setConfiguration(BankTagsPlugin.CONFIG_GROUP, BankTagsPlugin.TAG_ICON_PREFIX + tag,
+				String.valueOf(iconId));
+		}
+	}
+
+	private void showLoadoutTagStatus(String message, boolean error)
+	{
+		final LoadoutPanel panel = loadoutPanel;
+		if (panel != null)
+		{
+			SwingUtilities.invokeLater(() -> panel.showTagStatus(message, error));
+		}
 	}
 
 	/**

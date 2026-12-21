@@ -167,6 +167,36 @@ public class LoadoutPanelTest
 		});
 	}
 
+	@Test
+	public void tagTaskGearButtonInvokesCallbackAndShowsStatus() throws Exception
+	{
+		SlayerLocationData.TaskEntry demons = data.findTask(-1, "Greater demons");
+		assertNotNull(demons);
+		SlayerTaskState task = new SlayerTaskState(demons.getTaskId(), demons.getName(), 120, 120,
+			SlayerMasters.DURADEL, 0, null);
+		List<GearPiece> bankAndWorn = Arrays.asList(whip(), emberlight(), slayerHelm(), dragonDefender());
+		OwnedGear owned = new OwnedGear(true, bankAndWorn, Levels.MAXED);
+		List<LoadoutPanel.TaskTagRequest> requests = new ArrayList<>();
+
+		SwingUtilities.invokeAndWait(() ->
+		{
+			LoadoutPanel p = new LoadoutPanel(null, null, requests::add);
+			Map<GearSlot, GearPiece> worn = new EnumMap<>(GearSlot.class);
+			worn.put(GearSlot.WEAPON, whip());
+			p.update(new LoadoutPanel.State(true, task, demons.getVariants(), "Greater demon",
+				worn, null, owned));
+
+			JButton tagBtn = button(p, LoadoutPanel.TAG_TASK_LABEL);
+			tagBtn.doClick(0);
+			assertEquals(1, requests.size());
+			assertEquals("Greater demons", requests.get(0).getTaskName());
+			assertEquals("Emberlight", requests.get(0).getRecommended().getName());
+
+			p.showTagStatus("Tagged 4 items to 'slayer-task'.", false);
+			assertTrue(text(p).contains("Tagged 4 items to 'slayer-task'."));
+		});
+	}
+
 	private static double firstDps(String text)
 	{
 		for (String line : text.split("\n"))
