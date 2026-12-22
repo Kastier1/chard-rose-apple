@@ -227,10 +227,15 @@ MELEE_WORDS = {"melee", "stab", "slash", "crush"}
 
 
 def attack_types(styles):
-    """Wiki attack styles ("Slash", "Magical ranged", "Dragonfire") -> melee / ranged / magic, in order."""
+    """Wiki attack styles ("Slash", "Magical ranged", "All", "Dragonfire") -> melee / ranged / magic, in order."""
     out = []
     for raw in styles:
-        s = raw.lower()
+        s = raw.lower().strip()
+        if s == "all":
+            for kind in ("melee", "ranged", "magic"):
+                if kind not in out:
+                    out.append(kind)
+            continue
         kind = ("magic" if "magic" in s else "ranged" if "ranged" in s or "range" in s
                 else "melee" if s in MELEE_WORDS or "melee" in s else None)
         if kind and kind not in out:
@@ -2028,6 +2033,44 @@ VARIANT_BRING = {
     ("Ghosts", "Revenant knight"): _REVENANT_BRING,
     ("Ghosts", "Revenant dragon"): _REVENANT_BRING,
 }
+# Variant-specific combat metadata overrides when a monster differs fundamentally from its parent task's generic
+# advice (e.g. Tormented Demons and Demonic Gorillas switch between melee/ranged/magic and protection prayers, so
+# showing Greater/Black demons' "Protect from Melee", "melee (slash)", or "barrage" is misleading):
+# (task, monster) -> {"attackStyle": ..., "style": ..., "hidePrayer": True}
+_MULTI_SWITCH_ATTACK = "Melee, ranged and magic (switches attack styles and protection prayers)"
+_REV_ATTACK = "Melee, ranged and magic (rapid mixed combat styles)"
+VARIANT_COMBAT = {
+    ("Greater demons", "Tormented Demon"): {
+        "attackStyle": _MULTI_SWITCH_ATTACK,
+        "style": "Melee, ranged or magic (2 styles)",
+        "hidePrayer": True,
+    },
+    ("Black demons", "Demonic gorilla"): {
+        "attackStyle": _MULTI_SWITCH_ATTACK,
+        "style": "Melee or ranged (2 styles)",
+        "hidePrayer": True,
+    },
+    ("Monkeys", "Demonic gorilla"): {
+        "attackStyle": _MULTI_SWITCH_ATTACK,
+        "style": "Melee or ranged (2 styles)",
+        "hidePrayer": True,
+    },
+    ("Monkeys", "Tortured gorilla"): {
+        "attackStyle": "Melee, ranged and magic",
+        "hidePrayer": True,
+    },
+    ("Ghosts", "Revenant imp"): {"attackStyle": _REV_ATTACK, "hidePrayer": True},
+    ("Ghosts", "Revenant goblin"): {"attackStyle": _REV_ATTACK, "hidePrayer": True},
+    ("Ghosts", "Revenant pyrefiend"): {"attackStyle": _REV_ATTACK, "hidePrayer": True},
+    ("Ghosts", "Revenant hobgoblin"): {"attackStyle": _REV_ATTACK, "hidePrayer": True},
+    ("Ghosts", "Revenant cyclops"): {"attackStyle": _REV_ATTACK, "hidePrayer": True},
+    ("Ghosts", "Revenant hellhound"): {"attackStyle": _REV_ATTACK, "hidePrayer": True},
+    ("Ghosts", "Revenant demon"): {"attackStyle": _REV_ATTACK, "hidePrayer": True},
+    ("Ghosts", "Revenant ork"): {"attackStyle": _REV_ATTACK, "hidePrayer": True},
+    ("Ghosts", "Revenant dark beast"): {"attackStyle": _REV_ATTACK, "hidePrayer": True},
+    ("Ghosts", "Revenant knight"): {"attackStyle": _REV_ATTACK, "hidePrayer": True},
+    ("Ghosts", "Revenant dragon"): {"attackStyle": _REV_ATTACK, "hidePrayer": True},
+}
 # A place split in two by which monsters are where: (task, place key) -> the new place's key, label, the monsters that
 # move to it, what it needs beyond the place, and its note
 SPLIT_PLACES = {
@@ -2195,6 +2238,14 @@ def variant_fixes(task_name, variants):
         bring = VARIANT_BRING.get((task_name, v["name"]))
         if bring:
             v["bring"] = bring
+        combat_override = VARIANT_COMBAT.get((task_name, v["name"]))
+        if combat_override:
+            if combat_override.get("attackStyle"):
+                v["attackStyle"] = combat_override["attackStyle"]
+            if combat_override.get("style"):
+                v["style"] = combat_override["style"]
+            if combat_override.get("hidePrayer"):
+                v["hidePrayer"] = True
         if v.get("superiorOf"):
             base = SUPERIOR_OF.get(v["name"], v["superiorOf"])
             v["superiorOf"] = names.get(base.lower(), base)
@@ -2386,7 +2437,8 @@ def stale_overrides(tasks, wiki):
             problems.append(f"DROP_PLACES / {task}: no such task")
         elif key in keys[task]:
             problems.append(f"DROP_PLACES / {task} / {key}: still on the task")
-    for table, entries in (("VARIANT_REQUIREMENTS", VARIANT_REQUIREMENTS), ("VARIANT_BRING", VARIANT_BRING)):
+    for table, entries in (("VARIANT_REQUIREMENTS", VARIANT_REQUIREMENTS), ("VARIANT_BRING", VARIANT_BRING),
+                           ("VARIANT_COMBAT", VARIANT_COMBAT)):
         problems += [f"{table} / {task} / {name}: no such monster on the task" for task, name in entries
                      if name not in monsters.get(task, ())]
     for (task, key), (name, *_) in PIN_PLACES.items():
