@@ -6,12 +6,20 @@ import java.util.List;
 import lombok.Value;
 
 /**
- * The standard spellbook's elemental combat spells (strike to surge), with the levels and max hits from their OSRS
- * Wiki pages. Within a tier, air, water and earth spells hit as hard as the highest one unlocked ("Maximum magic
- * hit", base max damage note), so Wind Surge at 95 Magic hits 24 like Fire Surge.
+ * Combat spells cast from spellbook staves, with levels and base max hits from the OSRS Wiki:
+ * <ul>
+ *   <li>Standard spellbook elemental spells (strike to surge) — within a tier, air, water and earth spells hit as hard
+ *       as the highest one unlocked ("Maximum magic hit", base max damage note), so Wind Surge at 95 Magic hits 24
+ *       like Fire Surge.</li>
+ *   <li>Magic Dart (Standard spellbook, 50 Magic).</li>
+ *   <li>Arceuus Demonbane spells (Inferior, Superior, Dark Demonbane) and Mark of Darkness (59 Magic).</li>
+ * </ul>
  */
 final class StandardSpells
 {
+	/** "Mark of Darkness": requires 59 Magic; boosts Demonbane spell accuracy (+20% -> +40%) and damage (+25%). */
+	static final int MARK_OF_DARKNESS_LEVEL = 59;
+
 	private StandardSpells()
 	{
 	}
@@ -81,5 +89,26 @@ final class StandardSpells
 			return 0;
 		}
 		return enchantedOnTask ? magic / 6 + 13 : magic / 10 + 10;
+	}
+
+	/**
+	 * Highest Arceuus Demonbane spell this Magic level can cast ("Demonbane spells"): Dark Demonbane (82 Magic,
+	 * base 30), Superior Demonbane (62 Magic, base 23), or Inferior Demonbane (44 Magic, base 16); null below 44.
+	 */
+	static Spell bestDemonbane(int magic)
+	{
+		if (magic >= 82)
+		{
+			return new Spell("Dark Demonbane", null, 30);
+		}
+		if (magic >= 62)
+		{
+			return new Spell("Superior Demonbane", null, 23);
+		}
+		if (magic >= 44)
+		{
+			return new Spell("Inferior Demonbane", null, 16);
+		}
+		return null;
 	}
 }

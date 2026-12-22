@@ -23,8 +23,8 @@ import java.util.Set;
  * style by the bank tab's ranking ({@link GearClassifier#power}), with a slayer helmet, black mask or salve amulet
  * swapped in when that gives more damage; on a slayer task. Melee uses whichever of accurate or aggressive does more,
  * ranged uses rapid, powered staves use accurate. Spellbook staves cast the best standard elemental spell (strike to
- * surge) the player can cast, or Magic Dart from a staff that casts it. No special attacks, set effects, void, bolt
- * effects or ancient spells.
+ * surge) the player can cast, Arceuus Demonbane spells (with Mark of Darkness and Purging staff bonus) against demons,
+ * or Magic Dart from a staff that casts it. No special attacks, set effects, void, bolt effects or ancient spells.
  */
 public final class WeaponRanker
 {
@@ -1081,6 +1081,15 @@ public final class WeaponRanker
 				{
 					casts.add(new Cast(s.getName(), s.getMaxHit(), s.getElement(), spellSpeed, 0));
 				}
+				if (t.is("demon"))
+				{
+					StandardSpells.Spell db = StandardSpells.bestDemonbane(magic);
+					if (db != null)
+					{
+						// Arceuus Demonbane spells are always 5 ticks (Harmonised staff only speeds up Standard spells)
+						casts.add(new Cast(db.getName(), db.getMaxHit(), null, SPELL_SPEED, 0, true));
+					}
+				}
 			}
 			if (WeaponRules.castsMagicDart(name))
 			{
@@ -1112,12 +1121,22 @@ public final class WeaponRanker
 			int stance = cast.stance;
 			int weakness = element != null && element.equals(t.getWeakElement()) ? t.getWeakPercent() : 0;
 			boolean tomeBonus = element != null && element.equals(tomeElement);
+			boolean demonbaneSpell = cast.demonbane;
+			boolean markOfDarkness = demonbaneSpell && magic >= StandardSpells.MARK_OF_DARKNESS_LEVEL;
+			boolean purging = demonbaneSpell && WeaponRules.isPurgingStaff(name);
 
 			int eff = CombatMath.effectiveMagicLevel(magic, prayAcc, PERCENT, stance);
 			long roll = CombatMath.times(CombatMath.attackRoll(eff, magicAttack), boost.accuracyNum, boost.accuracyDen);
 			if (dragonbane != null)
 			{
 				roll = CombatMath.times(roll, PERCENT + dragonbane.accuracy, PERCENT);
+			}
+			if (demonbaneSpell)
+			{
+				// "Demonbane spells", "Mark of Darkness", "Purging staff":
+				// +20% accuracy (+40% with Mark of Darkness); Purging staff doubles both (+40% / +80%).
+				int accPct = (markOfDarkness ? 40 : 20) * (purging ? 2 : 1);
+				roll = CombatMath.times(roll, PERCENT + accPct, PERCENT);
 			}
 			if (weakness > 0)
 			{
@@ -1130,6 +1149,12 @@ public final class WeaponRanker
 			if (boost.isHelm())
 			{
 				max = CombatMath.times(max, boost.damageNum, boost.damageDen);
+			}
+			if (markOfDarkness)
+			{
+				// "Maximum magic hit", "Mark of Darkness", "Purging staff": +25% damage (+50% with Purging staff) after Slayer helm
+				int dmgPct = purging ? 50 : 25;
+				max = CombatMath.times(max, PERCENT + dmgPct, PERCENT);
 			}
 			if (tomeBonus)
 			{
@@ -1145,6 +1170,17 @@ public final class WeaponRanker
 				if (dragonbane != null)
 				{
 					fx.add(dragonbane.label);
+				}
+				if (demonbaneSpell)
+				{
+					if (markOfDarkness)
+					{
+						fx.add(purging ? "2x Mark of Darkness" : "Mark of Darkness");
+					}
+					else
+					{
+						fx.add(purging ? "2x demonbane" : "demonbane");
+					}
 				}
 				if (weakness > 0)
 				{
@@ -1187,7 +1223,7 @@ public final class WeaponRanker
 		return prayer >= 77 ? AUGURY_DAMAGE_PCT : prayer >= 45 ? MYSTIC_MIGHT_DAMAGE_PCT : 0;
 	}
 
-	/** One way a magic weapon can attack: its built-in spell, a standard spell or Magic Dart. */
+	/** One way a magic weapon can attack: its built-in spell, a standard spell, Arceuus Demonbane, or Magic Dart. */
 	private static final class Cast
 	{
 		final String name;
@@ -1196,14 +1232,21 @@ public final class WeaponRanker
 		final String element;
 		final int speed;
 		final int stance;
+		final boolean demonbane;
 
 		Cast(String name, int baseMaxHit, String element, int speed, int stance)
+		{
+			this(name, baseMaxHit, element, speed, stance, false);
+		}
+
+		Cast(String name, int baseMaxHit, String element, int speed, int stance, boolean demonbane)
 		{
 			this.name = name;
 			this.baseMaxHit = baseMaxHit;
 			this.element = element;
 			this.speed = speed;
 			this.stance = stance;
+			this.demonbane = demonbane;
 		}
 	}
 

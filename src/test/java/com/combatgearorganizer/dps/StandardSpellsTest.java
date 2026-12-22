@@ -49,4 +49,17 @@ public class StandardSpellsTest
 		assertEquals(0, StandardSpells.magicDart(49, false));
 		assertEquals(15, StandardSpells.magicDart(50, false));
 	}
+
+	@Test
+	public void demonbaneSpellsUnlockByLevel()
+	{
+		assertEquals(null, StandardSpells.bestDemonbane(43));
+		assertEquals("Inferior Demonbane", StandardSpells.bestDemonbane(44).getName());
+		assertEquals(16, StandardSpells.bestDemonbane(44).getMaxHit());
+		assertEquals("Superior Demonbane", StandardSpells.bestDemonbane(62).getName());
+		assertEquals(23, StandardSpells.bestDemonbane(62).getMaxHit());
+		assertEquals("Dark Demonbane", StandardSpells.bestDemonbane(82).getName());
+		assertEquals(30, StandardSpells.bestDemonbane(82).getMaxHit());
+		assertEquals(59, StandardSpells.MARK_OF_DARKNESS_LEVEL);
+	}
 }

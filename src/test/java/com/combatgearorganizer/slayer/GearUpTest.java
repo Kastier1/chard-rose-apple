@@ -94,10 +94,22 @@ public class GearUpTest
 		assertTrue(melee.getTooltip(), melee.getTooltip().contains("Dual macuahuitl"));
 		assertTrue(melee.getTooltip().endsWith(GearUp.ASSUMPTIONS));
 		GearUp.Row magic = row(rows, GearStyle.MAGIC);
-		assertTrue(magic.getText(), magic.getText().contains("(Water Surge, water weakness)"));
+		assertTrue(magic.getText(), magic.getText().contains("(Dark Demonbane, Mark of Darkness)"));
 		assertNull(magic.getNext());
 		// No ranged weapon: no ranged row
 		assertNull(row(rows, GearStyle.RANGED));
+
+		// Non-demon with elemental weakness still picks Water Surge
+		SlayerLocationData.Variant fireGiant = variant("Fire giants", "Fire giant");
+		GearUp.Row fgMagic = row(GearUp.rows(bank, fireGiant), GearStyle.MAGIC);
+		assertTrue(fgMagic.getText(), fgMagic.getText().contains("(Water Surge, water weakness)"));
+
+		// Tormented Demon: Master wand with Dark Demonbane beats Trident of the seas
+		SlayerLocationData.Variant td = variant("Greater demons", "Tormented Demon");
+		OwnedGear tdBank = WikiGear.bank("Master wand", "Trident of the seas", "Slayer helmet (i)");
+		GearUp.Row tdMagic = row(GearUp.rows(tdBank, td), GearStyle.MAGIC);
+		assertTrue(tdMagic.getText(), tdMagic.getText().startsWith("Master wand "));
+		assertTrue(tdMagic.getText(), tdMagic.getText().contains("(Dark Demonbane, Mark of Darkness)"));
 	}
 
 	@Test

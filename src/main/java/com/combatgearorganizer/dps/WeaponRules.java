@@ -292,6 +292,12 @@ final class WeaponRules
 		return lower(name).startsWith("harmonised nightmare staff");
 	}
 
+	/** "Purging staff": doubles Arceuus Demonbane accuracy (+20%/+40% -> +40%/+80%) and Mark of Darkness damage (+25% -> +50%). */
+	static boolean isPurgingStaff(String name)
+	{
+		return lower(name).startsWith("purging staff");
+	}
+
 	/** "Magic Dart": the staves that can cast it. */
 	static boolean castsMagicDart(String name)
 	{
