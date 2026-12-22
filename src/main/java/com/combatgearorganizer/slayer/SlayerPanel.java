@@ -868,7 +868,15 @@ public class SlayerPanel extends JPanel
 		// The task-wide "Attack" (and its weaknesses) is about the regular monsters; a boss's card has its own facts
 		if (info != null && !isBoss(selected))
 		{
-			card.add(chips(info, TaskTags.from(info), showTaskWeakness, showsPrayer(info, selected)));
+			SlayerLocationData.TaskInfo chipInfo = info;
+			if (selected != null && notBlank(selected.getStyle()))
+			{
+				chipInfo = new SlayerLocationData.TaskInfo();
+				chipInfo.setStyle(selected.getStyle());
+				chipInfo.setProtectionPrayer(info.getProtectionPrayer());
+				chipInfo.setElementalWeakness(info.getElementalWeakness());
+			}
+			card.add(chips(chipInfo, TaskTags.from(chipInfo), showTaskWeakness, showsPrayer(info, selected)));
 		}
 		if (selected != null)
 		{
@@ -1546,7 +1554,9 @@ public class SlayerPanel extends JPanel
 		{
 			addDrawer(card, "Prayer", info.getProtectionPrayer());
 		}
-		addDrawer(card, "They attack with", info.getMonsterAttackStyle());
+		String attacksWith = selected != null && notBlank(selected.getAttackStyle())
+			? selected.getAttackStyle() : info.getMonsterAttackStyle();
+		addDrawer(card, "They attack with", attacksWith);
 		String bring = selected != null && notBlank(selected.getBring()) ? selected.getBring() : info.getRequiredItems();
 		addDrawer(card, "Bring", bring);
 		if (showDrops)
@@ -1557,12 +1567,14 @@ public class SlayerPanel extends JPanel
 
 	/** Labelled rows: what to attack with, what to pray, and elemental weaknesses (one row per variant group). */
 	/**
-	 * Whether to give protection prayer advice. Never for a boss: the plugin hub's guidelines rule out prayer
-	 * recommendations for bosses, slayer bosses included. Also not when the data has no advice for the task.
+	 * Whether to give protection prayer advice. Never for a boss (plugin hub guidelines rule out prayer
+	 * recommendations for bosses), nor for dynamic multi-style variants (Tormented Demons, Demonic Gorillas,
+	 * Revenants on Ghosts) where task-wide single-style prayer advice would be wrong.
 	 */
 	static boolean showsPrayer(SlayerLocationData.TaskInfo info, Variant selected)
 	{
-		return info != null && notBlank(info.getProtectionPrayer()) && (selected == null || !selected.isBoss());
+		return info != null && notBlank(info.getProtectionPrayer())
+			&& (selected == null || (!selected.isBoss() && !selected.isHidePrayer()));
 	}
 
 	private void addPrayerRow(JPanel rows, SlayerLocationData.TaskInfo info, TaskTags tags)

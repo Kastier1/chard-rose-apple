@@ -75,6 +75,12 @@ public class SlayerLocationData
 		private Requirements requirements;
 		/** Monster-specific "Bring" drawer text when this variant differs from the task-wide note, or null. */
 		private String bring;
+		/** Monster-specific "They attack with" drawer text when this variant differs from the task-wide note, or null. */
+		private String attackStyle;
+		/** Monster-specific "Attack" style note when this variant differs from the task-wide style, or null. */
+		private String style;
+		/** True when this variant dynamically switches styles so single-style task prayer advice should be hidden. */
+		private boolean hidePrayer;
 
 		public boolean isRegular()
 		{

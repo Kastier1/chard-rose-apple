@@ -432,4 +432,34 @@ public class LocationPickerTest
 			assertTrue(baby.getBring().contains("do not breathe dragonfire"));
 		}
 	}
+
+	@Test
+	public void tormentedDemonAndDemonicGorillaShowAllThreeAttackStylesAndHideSinglePrayer() throws Exception
+	{
+		try (Reader r = new InputStreamReader(SlayerHelper.class.getResourceAsStream("slayer_locations.json"),
+			StandardCharsets.UTF_8))
+		{
+			SlayerLocationData data = new Gson().fromJson(r, SlayerLocationData.class);
+			TaskEntry greater = data.findTask(-1, "Greater demons");
+			assertNotNull(greater);
+			SlayerLocationData.Variant td = greater.getVariants().stream()
+				.filter(v -> "Tormented Demon".equals(v.getName())).findFirst().orElse(null);
+			assertNotNull(td);
+			assertEquals(Arrays.asList("melee", "ranged", "magic"), td.getAttackTypes());
+			assertTrue(td.isHidePrayer());
+			assertFalse(SlayerPanel.showsPrayer(greater.getInfo(), td));
+			assertNotNull(td.getAttackStyle());
+			assertTrue(td.getAttackStyle().contains("Melee, ranged and magic"));
+			assertNotNull(td.getStyle());
+			assertFalse(td.getStyle().toLowerCase().contains("barrage"));
+
+			TaskEntry black = data.findTask(-1, "Black demons");
+			SlayerLocationData.Variant gorilla = black.getVariants().stream()
+				.filter(v -> "Demonic gorilla".equals(v.getName())).findFirst().orElse(null);
+			assertNotNull(gorilla);
+			assertEquals(Arrays.asList("melee", "ranged", "magic"), gorilla.getAttackTypes());
+			assertTrue(gorilla.isHidePrayer());
+			assertFalse(SlayerPanel.showsPrayer(black.getInfo(), gorilla));
+		}
+	}
 }
