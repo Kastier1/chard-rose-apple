@@ -236,8 +236,10 @@ public class WeaponRankerTest
 	@Test
 	public void elementalWeaknessPicksTheSpell()
 	{
+		// Non-demon water-weak target picks Water Surge over Fire Surge
+		Target waterWeak = GREATER_DEMON.toBuilder().attributes(java.util.Collections.emptySet()).build();
 		OwnedGear bank = WikiGear.bank("Kodai wand");
-		WeaponScore kodai = WeaponRanker.rank(bank, GREATER_DEMON).best(GearStyle.MAGIC).get(0);
+		WeaponScore kodai = WeaponRanker.rank(bank, waterWeak).best(GearStyle.MAGIC).get(0);
 		assertEquals("Water Surge", kodai.getUsing());
 		assertTrue(kodai.getEffects().contains("water weakness"));
 		// Base 24; magic damage 15 + 3 + 3 + 3 + 5 + 1 + 5 + 2 + 5 = 42%, +4% Augury: floor(24 x 1.46) = 35; +40% of 24 = 9
@@ -246,6 +248,62 @@ public class WeaponRankerTest
 		WeaponScore plain = WeaponRanker.rank(bank, PLAIN).best(GearStyle.MAGIC).get(0);
 		assertEquals(35, plain.getMaxHit());
 		assertTrue(plain.getUsing().endsWith("Surge"));
+	}
+
+	@Test
+	public void demonbaneMagicSpellsAndPurgingStaffOnTormentedDemon()
+	{
+		Target tormentedDemon = Target.builder().name("Tormented Demon").defenceLevel(150).magicLevel(255)
+			.magicAttack(300).defStab(75).defSlash(175).defCrush(68).defMagic(5)
+			.defLight(140).defStandard(150).defHeavy(90).size(3)
+			.attributes(new HashSet<>(Arrays.asList("demon"))).weakElement("water").weakPercent(30).build();
+
+		// Master wand with Dark Demonbane + Mark of Darkness beats Trident of the seas on Tormented Demons
+		OwnedGear mid = WikiGear.bank("Master wand", "Trident of the seas", "Slayer helmet (i)");
+		List<WeaponScore> midMagic = WeaponRanker.rank(mid, tormentedDemon).best(GearStyle.MAGIC);
+		assertEquals(names(midMagic), "Master wand", midMagic.get(0).getName());
+		assertEquals("Dark Demonbane", midMagic.get(0).getUsing());
+		assertTrue(midMagic.get(0).getEffects().contains("Mark of Darkness"));
+		assertEquals(5, midMagic.get(0).getSpeed());
+		assertTrue(names(midMagic), midMagic.get(0).getDps() > score(midMagic, "Trident of the seas").getDps());
+
+		// Purging staff doubles both accuracy (+80% vs +40%) and Mark of Darkness damage (+50% vs +25%)
+		OwnedGear withPurging = WikiGear.bank("Purging staff", "Master wand", "Trident of the seas", "Slayer helmet (i)");
+		List<WeaponScore> purgingMagic = WeaponRanker.rank(withPurging, tormentedDemon).best(GearStyle.MAGIC);
+		WeaponScore purging = purgingMagic.get(0);
+		WeaponScore wand = score(purgingMagic, "Master wand");
+		assertEquals(names(purgingMagic), "Purging staff", purging.getName());
+		assertEquals("Dark Demonbane", purging.getUsing());
+		assertTrue(purging.getEffects().contains("2x Mark of Darkness"));
+		assertTrue(purging.getMaxHit() > wand.getMaxHit());
+		assertTrue(purging.getHitChance() > wand.getHitChance());
+		// Exact hand check with Purging staff + Slayer helmet (i) alone (no armour, 99 Magic + potion = 103, Augury +4%):
+		// base 30, +10% staff + 4% Augury = 14% -> floor(30 * 1.14) = 34; Slayer helm x1.15 = 39; Purging Mark x1.50 = 58
+		OwnedGear barePurging = new OwnedGear(true, WikiGear.all("Purging staff", "Slayer helmet (i)"), Levels.MAXED);
+		WeaponScore bareScore = WeaponRanker.rank(barePurging, tormentedDemon).best(GearStyle.MAGIC).get(0);
+		assertEquals(58, bareScore.getMaxHit());
+
+		// Non-demons never cast Demonbane spells
+		WeaponScore plainPurging = WeaponRanker.rank(withPurging, PLAIN).best(GearStyle.MAGIC).get(0);
+		assertFalse(plainPurging.getUsing(), plainPurging.getUsing().contains("Demonbane"));
+		assertFalse(plainPurging.getEffects().contains("Mark of Darkness"));
+
+		// Below 59 Magic (e.g. 50 Magic without potion -> 50): Inferior Demonbane has no Mark of Darkness damage boost
+		Target plainDemon = PLAIN.toBuilder().attributes(new HashSet<>(Arrays.asList("demon"))).build();
+		OwnedGear lowMagic = new OwnedGear(true, WikiGear.all("Master wand"), Levels.of(70, 70, 70, 50, 43));
+		WeaponScore lowScore = WeaponRanker.rank(lowMagic, plainDemon, false, false).best(GearStyle.MAGIC).get(0);
+		assertEquals("Inferior Demonbane", lowScore.getUsing());
+		assertEquals(16, lowScore.getMaxHit());
+		assertTrue(lowScore.getEffects().contains("demonbane"));
+		assertFalse(lowScore.getEffects().contains("Mark of Darkness"));
+
+		// Harmonised nightmare staff only speeds up Standard spellbook spells (4t), NOT Arceuus Demonbane (5t)
+		OwnedGear harm = WikiGear.bank("Harmonised nightmare staff", "Slayer helmet (i)");
+		WeaponScore harmTd = WeaponRanker.rank(harm, tormentedDemon).best(GearStyle.MAGIC).get(0);
+		assertEquals("Dark Demonbane", harmTd.getUsing());
+		assertEquals(5, harmTd.getSpeed());
+		WeaponScore harmPlain = WeaponRanker.rank(harm, PLAIN).best(GearStyle.MAGIC).get(0);
+		assertEquals(4, harmPlain.getSpeed());
 	}
 
 	@Test

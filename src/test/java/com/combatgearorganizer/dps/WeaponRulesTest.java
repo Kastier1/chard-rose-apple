@@ -77,6 +77,8 @@ public class WeaponRulesTest
 		assertTrue(WeaponRules.isEnchantedSlayerStaff("Slayer's staff (e)"));
 		assertFalse(WeaponRules.isEnchantedSlayerStaff("Slayer's staff"));
 		assertFalse(WeaponRules.castsMagicDart("Kodai wand"));
+		assertTrue(WeaponRules.isPurgingStaff("Purging staff"));
+		assertFalse(WeaponRules.isPurgingStaff("Master wand"));
 	}
 
 	@Test

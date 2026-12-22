@@ -93,6 +93,10 @@ public final class WikiGear
 			piece("Black mask (i)", GearSlot.HEAD, false, 0, 0, 0, 0, 0, 0, 0, 0f, 0),
 			piece("Silverlight", GearSlot.WEAPON, false, 9, 14, -2, 0, 0, 12, 0, 0f, 5),
 			piece("Burning claws", GearSlot.WEAPON, true, 43, 54, 0, 0, 0, 32, 0, 0f, 4),
+			piece("Master wand", GearSlot.WEAPON, false, 0, 0, 0, 20, 0, 0, 0, 0f, 4),
+			piece("Purging staff", GearSlot.WEAPON, false, 0, 0, 0, 25, 0, 0, 0, 10f, 5),
+			piece("Trident of the seas", GearSlot.WEAPON, false, 0, 0, 0, 15, 0, 0, 0, 0f, 4),
+			piece("Harmonised nightmare staff", GearSlot.WEAPON, false, 0, 0, 0, 16, 0, 0, 0, 15f, 5),
 		})
 		{
 			BY_NAME.put(p.getName(), p);

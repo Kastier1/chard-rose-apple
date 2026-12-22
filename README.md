@@ -280,10 +280,10 @@ A side panel shows your current task, kills left, and every place you can do it.
     Rigour or Augury; your other gear is your best piece per slot for that style (the same ranking as the bank
     tab); you're on task. Melee uses accurate or aggressive, whichever does more; ranged uses rapid; powered staves
     cast their own spell on accurate; other staves cast the best standard elemental spell (strike to surge) your
-    Magic level allows, or Magic Dart from a staff that casts it. No special attacks, set effects, void, bolt
-    effects or ancient spells.
+    Magic level allows, Arceuus Demonbane spells (with Mark of Darkness and Purging staff bonuses) against demons,
+    or Magic Dart from a staff that casts it. No special attacks, set effects, void, bolt effects or ancient spells.
   - Monster bonuses: demonbane (Arclight and Emberlight +70%, Darklight and Silverlight +60%, burning claws +5%,
-    scorching bow +30%), dragonbane (dragon hunter lance +20%, crossbow +30% accuracy and +25% damage, wand +75% and +40%),
+    scorching bow +30%, Arceuus Demonbane spells with Mark of Darkness and Purging staff doubling), dragonbane (dragon hunter lance +20%, crossbow +30% accuracy and +25% damage, wand +75% and +40%),
     the keris against kalphites, the leaf-bladed battleaxe against turoth and kurask, silver and blisterwood or
     Ivandis weapons against vampyres, Twisted bow scaling, Tumeken's shadow, the scythe's extra hits on big
     monsters, the dual macuahuitl's split hit and Osmumten's fang's double accuracy roll, and the spell's elemental
@@ -320,7 +320,7 @@ so the panel makes no network requests.
 
 Regenerate the slayer location data with
 `python3 tools/build_slayer_locations.py path/to/slayer-sensei/src/main/resources/slayer_areas.json`.
-Use the Slayer Sensei commit pinned in `.github/workflows/build.yml` (see HANDOFF.md).
+Use the Slayer Sensei commit pinned in `.github/workflows/build.yml`.
 
 Every pull request and push to `main` runs the tests, and checks that the bundled slayer data still matches what
 the generator makes from the pinned inputs.
