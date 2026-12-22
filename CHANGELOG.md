@@ -8,6 +8,7 @@ All notable changes to **Slayer Atlas** are documented in this file.
 - **Arceuus Demonbane spells & Purging staff in Magic DPS**: ranks Inferior, Superior, and Dark Demonbane (with Mark of Darkness at 59+ Magic and Purging staff doubling) against demonic targets in both the Slayer tab's *Best with what you have* and the **Loadout** tab.
 
 ### Fixed
+- **Conflicting elemental weakness percentages in `Bring` drawer**: stripped task-wide elemental spell weakness clauses from `Bring` notes when a monster variant is selected (matching `Weakness`), so variants like Choke devils (25% air) and Greater demons / Tormented Demons never contradict their own `Weak to` row.
 - **Tormented Demon & multi-style variant combat info** ([`#51`](https://github.com/Kastier1/chard-rose-apple/pull/51)): expanded wiki `attack_style: ['All']` so Tormented Demons display melee, ranged, and magic in `Hits with` and `They attack with`, updated `Attack` chips for Tormented Demons and Demonic gorillas instead of inheriting Greater/Black demons' barrage/single-style notes, and hid single-style `Pray` advice for dynamic prayer-switching variants (Tormented Demons, Demonic gorillas, Tortured gorillas, and Revenants).
 
 ## [1.2.0] - 2026-12-21

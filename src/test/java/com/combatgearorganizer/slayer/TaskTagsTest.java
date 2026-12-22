@@ -113,6 +113,13 @@ public class TaskTagsTest
 			SlayerPanel.withoutElementNotes("Crush attacks are especially effective against their chitin."));
 		assertNull(SlayerPanel.withoutElementNotes("Weak to fire spells (50%)."));
 		assertEquals("Water spells and demonbane weapons.", SlayerPanel.withoutElementNotes("Water spells and demonbane weapons."));
+		// Semicolon-separated elemental clauses in "Bring" notes are also stripped cleanly
+		assertEquals("None", SlayerPanel.withoutElementNotes("None; 40% weak to water spells"));
+		assertEquals("Face mask (Slayer helmet covers this); without it 16s per hit + stat drain.",
+			SlayerPanel.withoutElementNotes(
+				"Face mask (Slayer helmet covers this); without it 16s per hit + stat drain. 35% weak to air spells"));
+		assertEquals("Dragonbane weapons effective",
+			SlayerPanel.withoutElementNotes("50% weak to water spells; dragonbane weapons effective"));
 	}
 
 	@Test
