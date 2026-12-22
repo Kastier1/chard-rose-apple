@@ -1558,6 +1558,12 @@ public class SlayerPanel extends JPanel
 			? selected.getAttackStyle() : info.getMonsterAttackStyle();
 		addDrawer(card, "They attack with", attacksWith);
 		String bring = selected != null && notBlank(selected.getBring()) ? selected.getBring() : info.getRequiredItems();
+		if (selected != null)
+		{
+			// Drop task-wide elemental % notes from Bring too so variants (e.g. Choke devil 25% vs Dust devil 35%)
+			// don't contradict their own "Weak to" row
+			bring = withoutElementNotes(bring);
+		}
 		addDrawer(card, "Bring", bring);
 		if (showDrops)
 		{
@@ -1822,7 +1828,7 @@ public class SlayerPanel extends JPanel
 		return new ImageIcon(image);
 	}
 
-	/** Drops the sentences of a note that talk about elemental (spell) weaknesses. */
+	/** Drops the sentences/clauses of a note that talk about elemental (spell) weaknesses. */
 	static String withoutElementNotes(String note)
 	{
 		if (note == null)
@@ -1830,6 +1836,7 @@ public class SlayerPanel extends JPanel
 			return null;
 		}
 		StringBuilder kept = new StringBuilder();
+		boolean droppedLeading = false;
 		for (String sentence : note.split("(?<=[.;])\\s+"))
 		{
 			// Keep sentences that also give weapon advice ("Water spells and demonbane weapons")
@@ -1837,8 +1844,21 @@ public class SlayerPanel extends JPanel
 			{
 				kept.append(kept.length() > 0 ? " " : "").append(sentence);
 			}
+			else if (kept.length() == 0)
+			{
+				droppedLeading = true;
+			}
 		}
-		return kept.length() > 0 ? kept.toString() : null;
+		String out = kept.toString().replaceFirst(";+$", "").trim();
+		if (out.isEmpty())
+		{
+			return null;
+		}
+		if (droppedLeading && Character.isLowerCase(out.charAt(0)))
+		{
+			out = Character.toUpperCase(out.charAt(0)) + out.substring(1);
+		}
+		return out;
 	}
 
 	/** The first few words of a note, cut at a word boundary. */
