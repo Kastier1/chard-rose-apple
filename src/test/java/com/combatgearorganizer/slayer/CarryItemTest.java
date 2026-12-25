@@ -118,8 +118,9 @@ public class CarryItemTest
 	{
 		assertTrue(suggested(variant("Nechryael", "Nechryael"), false).contains(CarryItem.SEED_BOX));
 		assertTrue(suggested(variant("Aberrant spectres", "Aberrant spectre"), false).contains(CarryItem.HERB_SACK));
-		// Gargoyles drop frequent alchables, but no bones, ashes, herbs or seeds worth a slot
-		assertEquals(EnumSet.of(CarryItem.HIGH_ALCHEMY), suggested(variant("Gargoyles", "Gargoyle"), false));
+		// Gargoyles need a rock hammer and drop frequent alchables, but no bones, ashes, herbs or seeds worth a slot
+		assertEquals(EnumSet.of(CarryItem.ROCK_HAMMER, CarryItem.HIGH_ALCHEMY),
+			suggested(variant("Gargoyles", "Gargoyle"), false));
 		// Giant spiders drop no bones, ashes, herbs, seeds or valuable alchables
 		assertTrue(suggested(variant("Spiders", "Giant spider"), false).isEmpty());
 	}
@@ -410,6 +411,57 @@ public class CarryItemTest
 		// Elemental and mind shields protect against icy breath only
 		assertFalse(dragonfire.contains(ItemID.ELEMENTAL_SHIELD));
 		assertFalse(dragonfire.contains(ItemID.ELEMENTAL_MIND_SHIELD));
+	}
+
+	@Test
+	public void mandatorySlayerItemsMatchTheirVariantsAndRespectSlayerHelmetAndKourendElite()
+	{
+		// Gargoyles -> Rock hammer (rock hammer, rock thrownhammer, granite hammer all tick it)
+		assertTrue(suggested(variant("Gargoyles", "Gargoyle"), false).contains(CarryItem.ROCK_HAMMER));
+		assertTrue(suggested(variant("Gargoyles", "Grotesque Guardians"), false).contains(CarryItem.ROCK_HAMMER));
+		assertTrue(CarryItem.carried(Collections.singletonList(ItemID.SLAYER_ROCK_HAMMER)).contains(CarryItem.ROCK_HAMMER));
+		assertTrue(CarryItem.carried(Collections.singletonList(ItemID.SLAYER_ROCK_THROWNHAMMER)).contains(CarryItem.ROCK_HAMMER));
+		assertTrue(CarryItem.carried(Collections.singletonList(ItemID.GRANITE_HAMMER)).contains(CarryItem.ROCK_HAMMER));
+
+		// Lizards -> Ice cooler on desert lizards ONLY; Boots of stone on Sulphur Lizard; neither on Grimy Lizard
+		assertTrue(suggested(variant("Lizards", "Desert Lizard"), false).contains(CarryItem.ICE_COOLER));
+		assertFalse(suggested(variant("Lizards", "Sulphur Lizard"), false).contains(CarryItem.ICE_COOLER));
+		assertTrue(suggested(variant("Lizards", "Sulphur Lizard"), false).contains(CarryItem.BOOTS_OF_STONE));
+		assertFalse(suggested(variant("Lizards", "Grimy Lizard"), false).contains(CarryItem.ICE_COOLER));
+		assertFalse(suggested(variant("Lizards", "Grimy Lizard"), false).contains(CarryItem.BOOTS_OF_STONE));
+
+		// Empty fungicide spray (0) and unlit bug lantern do NOT tick
+		assertTrue(suggested(variant("Mutated zygomites", "Zygomite"), false).contains(CarryItem.FUNGICIDE_SPRAY));
+		assertTrue(CarryItem.carried(Collections.singletonList(ItemID.SLAYER_SPRAY_PUMP_1)).contains(CarryItem.FUNGICIDE_SPRAY));
+		assertFalse(CarryItem.carried(Collections.singletonList(ItemID.SLAYER_SPRAY_PUMP_0)).contains(CarryItem.FUNGICIDE_SPRAY));
+		assertTrue(suggested(variant("Harpie bug swarms", "Harpie Bug Swarm"), false).contains(CarryItem.BUG_LANTERN));
+		assertTrue(CarryItem.carried(Collections.singletonList(ItemID.SLAYER_BUGLAN_ON)).contains(CarryItem.BUG_LANTERN));
+		assertFalse(CarryItem.carried(Collections.singletonList(ItemID.SLAYER_BUGLAN_OFF)).contains(CarryItem.BUG_LANTERN));
+
+		// Any Slayer helmet ticks Nose peg, Earmuffs, Facemask, Spiny helmet — but NOT Mirror shield / Witchwood icon / Rock hammer
+		Set<CarryItem> fromHelm = CarryItem.carried(Collections.singletonList(ItemID.SLAYER_HELM_I_TWISTED));
+		assertTrue(fromHelm.contains(CarryItem.NOSE_PEG));
+		assertTrue(fromHelm.contains(CarryItem.EARMUFFS));
+		assertTrue(fromHelm.contains(CarryItem.FACEMASK));
+		assertTrue(fromHelm.contains(CarryItem.SPINY_HELMET));
+		assertFalse(fromHelm.contains(CarryItem.MIRROR_SHIELD));
+		assertFalse(fromHelm.contains(CarryItem.WITCHWOOD_ICON));
+		assertFalse(fromHelm.contains(CarryItem.ROCK_HAMMER));
+		assertFalse(fromHelm.contains(CarryItem.SLAYER_GLOVES));
+
+		// Plain Black mask does NOT cover nose peg / facemask / earmuffs / spiny helmet
+		assertFalse(CarryItem.carried(Collections.singletonList(ItemID.HARMLESS_BLACK_MASK)).contains(CarryItem.NOSE_PEG));
+
+		// Karuulm-only Konar trip adds Boots of stone; Elite Kourend Diary omits it
+		SlayerLocationData.Variant bloodveld = variant("Bloodveld", "Bloodveld");
+		List<CarryItem.Suggestion> karuulm = CarryItem.suggest(bloodveld.getCarry(), false, true, false, null);
+		assertTrue(karuulm.stream().anyMatch(s -> s.getItem() == CarryItem.BOOTS_OF_STONE));
+		List<CarryItem.Suggestion> elite = CarryItem.suggest(bloodveld.getCarry(), false, true, true, null);
+		assertFalse(elite.stream().anyMatch(s -> s.getItem() == CarryItem.BOOTS_OF_STONE));
+		// Also omitted for Sulphur Lizard when Elite Kourend Diary is done
+		List<CarryItem.Suggestion> sulphurElite = CarryItem.suggest(
+			variant("Lizards", "Sulphur Lizard").getCarry(), false, false, true, null);
+		assertFalse(sulphurElite.stream().anyMatch(s -> s.getItem() == CarryItem.BOOTS_OF_STONE));
 	}
 
 	private static Set<Integer> ids(CarryItem item)

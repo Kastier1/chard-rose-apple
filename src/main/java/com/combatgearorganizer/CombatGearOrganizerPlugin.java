@@ -39,6 +39,7 @@ import net.runelite.api.events.StatChanged;
 import net.runelite.api.events.WidgetLoaded;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.chat.ChatMessageBuilder;
@@ -481,8 +482,11 @@ public class CombatGearOrganizerPlugin extends Plugin
 			showLoadoutTagStatus("Turn on the Bank Tags plugin first.", true);
 			return;
 		}
+		final boolean wildernessOnly = slayerHelper.isCurrentTripWildernessOnly();
+		final boolean karuulmOnly = slayerHelper.isCurrentTripKaruulmOnly();
+		final boolean kourendElite = client.getVarbitValue(VarbitID.KOUREND_DIARY_ELITE_COMPLETE) == 1;
 		final TaskBankTag.Result result = TaskBankTag.build(request.getRecommended(), request.getVariant(),
-			false, ownedItemIds());
+			wildernessOnly, karuulmOnly, kourendElite, ownedItemIds());
 		if (result.getAllIds().isEmpty())
 		{
 			showLoadoutTagStatus("No recommended items to tag for this task.", true);

@@ -176,6 +176,7 @@ public class SlayerHelper
 	private static final int PREVIEW_AMOUNT = 100;
 	/** Carry items last sent to the panel; null to send the next ones whatever they are. */
 	private Set<CarryItem> lastCarried;
+	private Boolean lastKourendElite;
 	private SlayerLocationData.TaskEntry lastTask;
 	/** The places last drawn for {@link #lastTask}, so a kill only updates the count while they stay the same. */
 	private List<LocationOption> lastLocations = Collections.emptyList();
@@ -275,6 +276,7 @@ public class SlayerHelper
 				bankGear.onBank(bank.getItems());
 			}
 			lastCarried = null;
+			lastKourendElite = null;
 			updateCarried();
 			lastGearVersion = -1;
 			ownedGear = OwnedGear.NONE;
@@ -354,7 +356,25 @@ public class SlayerHelper
 			lastCarried = now;
 			SwingUtilities.invokeLater(() -> p.updateCarried(now));
 		}
+		boolean kourendElite = client.getVarbitValue(VarbitID.KOUREND_DIARY_ELITE_COMPLETE) == 1;
+		if (lastKourendElite == null || lastKourendElite != kourendElite)
+		{
+			lastKourendElite = kourendElite;
+			SwingUtilities.invokeLater(() -> p.updateKourendElite(kourendElite));
+		}
 		pushLoadout();
+	}
+
+	/** Whether every place currently shown for the active task is in the Wilderness. */
+	public boolean isCurrentTripWildernessOnly()
+	{
+		return !lastLocations.isEmpty() && lastLocations.stream().allMatch(LocationOption::isWilderness);
+	}
+
+	/** Whether every place currently shown for the active task is in Karuulm Slayer Dungeon. */
+	public boolean isCurrentTripKaruulmOnly()
+	{
+		return !lastLocations.isEmpty() && lastLocations.stream().allMatch(SlayerPanel::isKaruulmPlace);
 	}
 
 	/** Reads the player's currently equipped slots (and quiver ammo) into GearPieces. Client thread. */
