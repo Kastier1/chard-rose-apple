@@ -23,8 +23,10 @@ import java.util.Set;
  * style by the bank tab's ranking ({@link GearClassifier#power}), with a slayer helmet, black mask or salve amulet
  * swapped in when that gives more damage; on a slayer task. Melee uses whichever of accurate or aggressive does more,
  * ranged uses rapid, powered staves use accurate. Spellbook staves cast the best standard elemental spell (strike to
- * surge) the player can cast, Arceuus Demonbane spells (with Mark of Darkness and Purging staff bonus) against demons,
- * or Magic Dart from a staff that casts it. No special attacks, set effects, void, bolt effects or ancient spells.
+ * surge), Arceuus Demonbane spell (with Mark of Darkness and Purging staff bonus against demons), Ancient Magicks
+ * combat spell (with Virtus robe bonus), or Magic Dart from a staff that casts it. Models flat armour (melee and
+ * ranged, including twin multi-hit weapons) and charged Wilderness weapons (+50% on Wilderness trips). No special
+ * attacks, set effects, void, or bolt effects.
  */
 public final class WeaponRanker
 {
@@ -689,7 +691,12 @@ public final class WeaponRanker
 		boolean keris = t.is("kalphite") && WeaponRules.isKeris(name);
 		boolean kerisBreaching = keris && WeaponRules.isKerisBreaching(name);
 		boolean leafAxe = t.is("leafy") && WeaponRules.isLeafBladedBattleaxe(name);
+		boolean wildyWeapon = t.isWilderness() && WeaponRules.isWildernessWeapon(name);
 		banes.forEach(b -> addOnce(effects, b.label));
+		if (wildyWeapon)
+		{
+			addOnce(effects, "wilderness");
+		}
 		if (keris)
 		{
 			effects.add("vs kalphites");
@@ -732,6 +739,11 @@ public final class WeaponRanker
 					roll = CombatMath.times(roll, PERCENT + b.accuracy, PERCENT);
 					max = CombatMath.times(max, PERCENT + b.damage, PERCENT);
 				}
+				if (wildyWeapon)
+				{
+					roll = CombatMath.times(roll, 150, PERCENT);
+					max = CombatMath.times(max, 150, PERCENT);
+				}
 				if (kerisBreaching)
 				{
 					roll = CombatMath.times(roll, 4, 3);
@@ -750,15 +762,17 @@ public final class WeaponRanker
 				}
 				boolean fang = WeaponRules.isFang(name);
 				double hit = fang && "stab".equals(type) ? CombatMath.fangHitChance(roll, defence) : CombatMath.hitChance(roll, defence);
-				double average = meleeAverage(name, hit, max, t.getSize());
+				int flatArmour = t.getFlatArmour();
+				double average = meleeAverage(name, hit, max, t.getSize(), flatArmour);
 				if (keris)
 				{
 					average *= 1 + 2 * KERIS_TRIPLE_CHANCE;
 				}
+				int shownMax = meleeDisplayedMax(name, max, flatArmour);
 				double dps = CombatMath.dps(average, speed);
 				if (best == null || dps > best.getDps())
 				{
-					best = new WeaponScore(GearStyle.MELEE, weapon.getItemId(), name, dps, max, hit, speed, type,
+					best = new WeaponScore(GearStyle.MELEE, weapon.getItemId(), name, dps, shownMax, hit, speed, type,
 						Collections.unmodifiableList(new ArrayList<>(effects)), boost.item, Collections.emptyList());
 				}
 			}
@@ -769,6 +783,12 @@ public final class WeaponRanker
 	/** Average damage per attack for a melee weapon, with the multi-hit and damage-range weapons. */
 	static double meleeAverage(String name, double hit, int max, int size)
 	{
+		return meleeAverage(name, hit, max, size, 0);
+	}
+
+	/** Average damage per attack for a melee weapon, applying {@code flatArmour} to every hitsplat. */
+	static double meleeAverage(String name, double hit, int max, int size, int flatArmour)
+	{
 		if (WeaponRules.isScythe(name))
 		{
 			// One hit per tile of size, up to 3, each with half the max of the one before, each rolling accuracy
@@ -777,7 +797,7 @@ public final class WeaponRanker
 			int m = max;
 			for (int i = 0; i < hits; i++)
 			{
-				total += CombatMath.averageHit(hit, m);
+				total += CombatMath.averageHit(hit, m, flatArmour);
 				m /= 2;
 			}
 			return total;
@@ -786,7 +806,14 @@ public final class WeaponRanker
 		{
 			// The first hit takes half (rounded down), the second the rest, and needs the first to land
 			int first = max / 2;
-			return CombatMath.averageHit(hit, first) + hit * CombatMath.averageHit(hit, max - first);
+			return CombatMath.averageHit(hit, first, flatArmour)
+				+ hit * CombatMath.averageHit(hit, max - first, flatArmour);
+		}
+		if (WeaponRules.isTwinMelee(name))
+		{
+			// Twin weapons (Sulphur blades, Glacial temotli, Earthbound tecpatl, Torag's hammers): two independent hits
+			int first = max / 2;
+			return CombatMath.averageHit(hit, first, flatArmour) + CombatMath.averageHit(hit, max - first, flatArmour);
 		}
 		if (WeaponRules.isFang(name))
 		{
@@ -795,11 +822,34 @@ public final class WeaponRanker
 			int high = max - low;
 			if (low == 0)
 			{
-				return CombatMath.averageHit(hit, high);
+				return CombatMath.averageHit(hit, high, flatArmour);
 			}
-			return hit * (low + high) / 2.0;
+			if (flatArmour == 0)
+			{
+				return hit * (low + high) / 2.0;
+			}
+			double sum = 0;
+			for (int r = low; r <= high; r++)
+			{
+				sum += Math.max(0, r - flatArmour);
+			}
+			return hit * sum / (high - low + 1);
 		}
-		return CombatMath.averageHit(hit, max);
+		return CombatMath.averageHit(hit, max, flatArmour);
+	}
+
+	private static int meleeDisplayedMax(String name, int max, int flatArmour)
+	{
+		if (flatArmour == 0)
+		{
+			return max;
+		}
+		if (WeaponRules.isDualMacuahuitl(name) || WeaponRules.isTwinMelee(name))
+		{
+			int first = max / 2;
+			return CombatMath.adjustedMaxHit(first, flatArmour) + CombatMath.adjustedMaxHit(max - first, flatArmour);
+		}
+		return CombatMath.adjustedMaxHit(max, flatArmour);
 	}
 
 	private static WeaponScore ranged(GearPiece weapon, Map<GearSlot, GearPiece> worn, SlayerBoost boost, OwnedGear owned,
@@ -942,6 +992,12 @@ public final class WeaponRanker
 			roll = (long) Math.floor(roll * CombatMath.twistedBowAccuracy(magic) / PERCENT);
 			max = (int) Math.floor(max * CombatMath.twistedBowDamage(magic) / PERCENT);
 		}
+		if (t.isWilderness() && WeaponRules.isWildernessWeapon(name))
+		{
+			roll = CombatMath.times(roll, 150, PERCENT);
+			max = CombatMath.times(max, 150, PERCENT);
+			addOnce(effects, "wilderness");
+		}
 		if (tier == 1 && ammo != null && RangedAmmo.isSilver(ammo.getName()))
 		{
 			max = CombatMath.times(max, PERCENT + WeaponRules.SILVER_TIER1_DAMAGE, PERCENT);
@@ -954,16 +1010,20 @@ public final class WeaponRanker
 
 		long defence = CombatMath.defenceRoll(t.getDefenceLevel(), rangedDefence(t, kind.defence));
 		double hit = CombatMath.hitChance(roll, defence);
-		double average = WeaponRules.isDarkBow(name) ? 2 * CombatMath.averageHit(hit, max) : CombatMath.averageHit(hit, max);
+		int flatArmour = t.getFlatArmour();
+		double average = WeaponRules.isDarkBow(name)
+			? 2 * CombatMath.averageHit(hit, max, flatArmour)
+			: CombatMath.averageHit(hit, max, flatArmour);
 		if ("kraken".equals(WeaponRules.lower(t.getName())))
 		{
 			// Kraken reduces ranged damage by 7/8
 			average /= 8.0;
 			effects.add("1/8 dmg");
 		}
+		int shownMax = flatArmour == 0 ? max : CombatMath.adjustedMaxHit(max, flatArmour);
 		int speed = Math.max(1, speed(weapon) - 1);
 		double dps = CombatMath.dps(average, speed);
-		return new WeaponScore(GearStyle.RANGED, weapon.getItemId(), name, dps, max, hit, speed, using,
+		return new WeaponScore(GearStyle.RANGED, weapon.getItemId(), name, dps, shownMax, hit, speed, using,
 			Collections.unmodifiableList(effects), boost.item, Collections.emptyList());
 	}
 
@@ -1087,8 +1147,14 @@ public final class WeaponRanker
 					if (db != null)
 					{
 						// Arceuus Demonbane spells are always 5 ticks (Harmonised staff only speeds up Standard spells)
-						casts.add(new Cast(db.getName(), db.getMaxHit(), null, SPELL_SPEED, 0, true));
+						casts.add(new Cast(db.getName(), db.getMaxHit(), null, SPELL_SPEED, 0, true, false));
 					}
+				}
+				StandardSpells.Spell ancient = StandardSpells.bestAncient(magic);
+				if (ancient != null)
+				{
+					// Ancient Magicks are always 5 ticks (Harmonised staff only speeds up Standard spells)
+					casts.add(new Cast(ancient.getName(), ancient.getMaxHit(), null, SPELL_SPEED, 0, false, true));
 				}
 			}
 			if (WeaponRules.castsMagicDart(name))
@@ -1110,6 +1176,16 @@ public final class WeaponRanker
 		int prayAcc = usePrayer ? magicPrayerAccuracy(prayer) : PERCENT;
 		int prayDmgPct = usePrayer ? magicPrayerDamagePct(prayer) : 0;
 		int dragonbaneDmgPct = dragonbane != null ? dragonbane.damage : 0;
+		boolean wildyWeapon = t.isWilderness() && WeaponRules.isWildernessWeapon(name);
+		int virtusAncientPct = 0;
+		for (GearSlot slot : new GearSlot[]{GearSlot.HEAD, GearSlot.BODY, GearSlot.LEGS})
+		{
+			GearPiece p = worn.get(slot);
+			if (p != null && WeaponRules.isVirtusPiece(p.getName()))
+			{
+				virtusAncientPct += 3;
+			}
+		}
 
 		WeaponScore best = null;
 		for (Cast cast : casts)
@@ -1122,11 +1198,16 @@ public final class WeaponRanker
 			int weakness = element != null && element.equals(t.getWeakElement()) ? t.getWeakPercent() : 0;
 			boolean tomeBonus = element != null && element.equals(tomeElement);
 			boolean demonbaneSpell = cast.demonbane;
+			boolean ancientSpell = cast.ancient;
 			boolean markOfDarkness = demonbaneSpell && magic >= StandardSpells.MARK_OF_DARKNESS_LEVEL;
 			boolean purging = demonbaneSpell && WeaponRules.isPurgingStaff(name);
 
 			int eff = CombatMath.effectiveMagicLevel(magic, prayAcc, PERCENT, stance);
 			long roll = CombatMath.times(CombatMath.attackRoll(eff, magicAttack), boost.accuracyNum, boost.accuracyDen);
+			if (wildyWeapon)
+			{
+				roll = CombatMath.times(roll, 150, PERCENT);
+			}
 			if (dragonbane != null)
 			{
 				roll = CombatMath.times(roll, PERCENT + dragonbane.accuracy, PERCENT);
@@ -1143,12 +1224,17 @@ public final class WeaponRanker
 				// "Elemental weakness": 1% more accuracy and damage per point
 				roll = CombatMath.times(roll, PERCENT + weakness, PERCENT);
 			}
-			// "Maximum magic hit": Dragon hunter wand (+40%) is additive with gear/prayer magic damage before Slayer helm
-			int max = (int) Math.floor(base * (PERCENT + magicDamage + boost.magicDamagePct + prayDmgPct + dragonbaneDmgPct)
-				/ PERCENT + 1e-9);
+			int virtusPct = ancientSpell ? virtusAncientPct : 0;
+			// "Maximum magic hit": Dragon hunter wand (+40%) and Virtus (+3%/piece on Ancients) add before Slayer helm
+			int max = (int) Math.floor(base * (PERCENT + magicDamage + boost.magicDamagePct + prayDmgPct
+				+ dragonbaneDmgPct + virtusPct) / PERCENT + 1e-9);
 			if (boost.isHelm())
 			{
 				max = CombatMath.times(max, boost.damageNum, boost.damageDen);
+			}
+			if (wildyWeapon)
+			{
+				max = CombatMath.times(max, 150, PERCENT);
 			}
 			if (markOfDarkness)
 			{
@@ -1167,6 +1253,10 @@ public final class WeaponRanker
 			if (best == null || dps > best.getDps())
 			{
 				List<String> fx = new ArrayList<>(effects);
+				if (wildyWeapon)
+				{
+					addOnce(fx, "wilderness");
+				}
 				if (dragonbane != null)
 				{
 					fx.add(dragonbane.label);
@@ -1181,6 +1271,10 @@ public final class WeaponRanker
 					{
 						fx.add(purging ? "2x demonbane" : "demonbane");
 					}
+				}
+				if (virtusPct > 0)
+				{
+					fx.add("Virtus");
 				}
 				if (weakness > 0)
 				{
@@ -1223,7 +1317,7 @@ public final class WeaponRanker
 		return prayer >= 77 ? AUGURY_DAMAGE_PCT : prayer >= 45 ? MYSTIC_MIGHT_DAMAGE_PCT : 0;
 	}
 
-	/** One way a magic weapon can attack: its built-in spell, a standard spell, Arceuus Demonbane, or Magic Dart. */
+	/** One way a magic weapon can attack: built-in spell, standard spell, Arceuus Demonbane, Ancient Magicks, or Magic Dart. */
 	private static final class Cast
 	{
 		final String name;
@@ -1233,13 +1327,14 @@ public final class WeaponRanker
 		final int speed;
 		final int stance;
 		final boolean demonbane;
+		final boolean ancient;
 
 		Cast(String name, int baseMaxHit, String element, int speed, int stance)
 		{
-			this(name, baseMaxHit, element, speed, stance, false);
+			this(name, baseMaxHit, element, speed, stance, false, false);
 		}
 
-		Cast(String name, int baseMaxHit, String element, int speed, int stance, boolean demonbane)
+		Cast(String name, int baseMaxHit, String element, int speed, int stance, boolean demonbane, boolean ancient)
 		{
 			this.name = name;
 			this.baseMaxHit = baseMaxHit;
@@ -1247,6 +1342,7 @@ public final class WeaponRanker
 			this.speed = speed;
 			this.stance = stance;
 			this.demonbane = demonbane;
+			this.ancient = ancient;
 		}
 	}
 

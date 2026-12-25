@@ -62,4 +62,18 @@ public class StandardSpellsTest
 		assertEquals(30, StandardSpells.bestDemonbane(82).getMaxHit());
 		assertEquals(59, StandardSpells.MARK_OF_DARKNESS_LEVEL);
 	}
+
+	@Test
+	public void ancientSpellsUnlockByLevel()
+	{
+		assertEquals(null, StandardSpells.bestAncient(67));
+		assertEquals("Blood Burst", StandardSpells.bestAncient(68).getName());
+		assertEquals(21, StandardSpells.bestAncient(68).getMaxHit());
+		assertEquals("Ice Burst", StandardSpells.bestAncient(70).getName());
+		assertEquals(22, StandardSpells.bestAncient(70).getMaxHit());
+		assertEquals("Ice Blitz", StandardSpells.bestAncient(82).getName());
+		assertEquals(26, StandardSpells.bestAncient(82).getMaxHit());
+		assertEquals("Ice Barrage", StandardSpells.bestAncient(94).getName());
+		assertEquals(30, StandardSpells.bestAncient(94).getMaxHit());
+	}
 }

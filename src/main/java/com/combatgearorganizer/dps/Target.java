@@ -30,6 +30,12 @@ public class Target
 	/** "air", "water", "earth" or "fire"; null for none. */
 	String weakElement;
 	int weakPercent;
+	/** Flat armour subtracted from each successful melee/ranged hitsplat (negative adds damage; magic ignores it). */
+	@Builder.Default
+	int flatArmour = 0;
+	/** True when fighting this monster in the Wilderness (enables charged Wilderness weapons' +50% bonus). */
+	@Builder.Default
+	boolean wilderness = false;
 
 	public boolean is(String attribute)
 	{

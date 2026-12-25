@@ -180,6 +180,40 @@ final class WeaponRules
 		return lower(name).startsWith("dual macuahuitl");
 	}
 
+	/**
+	 * "Multi-hit weapons": twin melee weapons that roll two independent hitsplats splitting the combined max hit
+	 * (floor(max/2) and ceil(max/2)), doubling the effect of flat armour.
+	 */
+	static boolean isTwinMelee(String name)
+	{
+		String n = lower(name);
+		return n.startsWith("sulphur blades") || n.startsWith("glacial temotli")
+			|| n.startsWith("earthbound tecpatl") || n.startsWith("torag's hammers");
+	}
+
+	/**
+	 * Charged Wilderness weapons (+50% accuracy and damage against NPCs in the Wilderness, multiplicative with Slayer
+	 * helmet / Salve amulet). Uncharged versions ("(u)", "(au)") do not receive the bonus.
+	 */
+	static boolean isWildernessWeapon(String name)
+	{
+		String n = lower(name);
+		if (n.endsWith("(u)") || n.endsWith("(au)"))
+		{
+			return false;
+		}
+		return n.startsWith("viggora's chainmace") || n.startsWith("ursine chainmace")
+			|| n.startsWith("craw's bow") || n.startsWith("webweaver bow")
+			|| n.startsWith("thammaron's sceptre") || n.startsWith("accursed sceptre");
+	}
+
+	/** "Virtus robes": each piece gives an extra +3% magic damage specifically to Ancient Magicks. */
+	static boolean isVirtusPiece(String name)
+	{
+		String n = lower(name);
+		return n.startsWith("virtus mask") || n.startsWith("virtus robe top") || n.startsWith("virtus robe bottom");
+	}
+
 	/** "Colossal blade": +2 max hit per tile of the monster's size, up to 5 tiles. */
 	static boolean isColossalBlade(String name)
 	{
