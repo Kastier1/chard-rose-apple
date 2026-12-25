@@ -174,6 +174,7 @@ public class SlayerPanel extends JPanel
 	private OwnedGear gear = OwnedGear.NONE;
 	/** The rows worked out for {@link #gear}, per monster, so redraws (a drawer opened, a kill) don't redo them. */
 	private final Map<Variant, List<GearUp.Row>> gearRows = new IdentityHashMap<>();
+	private boolean gearRowsWilderness;
 	/** Carry items the player has with them, for the ticks in the Carry row. */
 	private Set<CarryItem> carried = EnumSet.noneOf(CarryItem.class);
 	/** Whether the player has completed the Elite Kourend & Kebos Diary (skips Karuulm Boots of stone). */
@@ -1071,7 +1072,7 @@ public class SlayerPanel extends JPanel
 
 		addDrops(card, selected);
 		addCarry(card, selected, locations);
-		addBestGear(card, selected);
+		addBestGear(card, selected, locations);
 
 		List<String> found = Variants.foundAt(selected, locations);
 		boolean placed = Variants.isAtAny(selected, locations);
@@ -1160,11 +1161,20 @@ public class SlayerPanel extends JPanel
 	 * "Best with what you have": the player's best weapon per style for the selected monster, by expected DPS, with the
 	 * runner-ups and the assumptions in the tooltip. Left out when the data has no defence stats for the monster.
 	 */
-	private void addBestGear(JPanel card, Variant selected)
+	private void addBestGear(JPanel card, Variant selected, List<LocationOption> locations)
 	{
 		if (selected.getCombat() == null)
 		{
 			return;
+		}
+		List<LocationOption> trip = selected.isBoss()
+			? locations.stream().filter(l -> selected.getPlaces().contains(l.getKey())).collect(Collectors.toList())
+			: locations;
+		boolean wildernessOnly = !trip.isEmpty() && trip.stream().allMatch(LocationOption::isWilderness);
+		if (wildernessOnly != gearRowsWilderness)
+		{
+			gearRows.clear();
+			gearRowsWilderness = wildernessOnly;
 		}
 		JLabel heading = new JLabel(BEST_GEAR);
 		heading.setFont(FontManager.getRunescapeSmallFont());
@@ -1178,7 +1188,7 @@ public class SlayerPanel extends JPanel
 			card.add(factRow("", textChip(escape(GearUp.OPEN_BANK), ColorScheme.MEDIUM_GRAY_COLOR)));
 			return;
 		}
-		List<GearUp.Row> rows = gearRows.computeIfAbsent(selected, v -> GearUp.rows(gear, v));
+		List<GearUp.Row> rows = gearRows.computeIfAbsent(selected, v -> GearUp.rows(gear, v, wildernessOnly));
 		if (rows.isEmpty())
 		{
 			card.add(factRow("", textChip(escape(gear.isBankSeen() ? GearUp.NO_WEAPONS : GearUp.OPEN_BANK),

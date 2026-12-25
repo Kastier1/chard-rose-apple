@@ -244,10 +244,60 @@ public class WeaponRankerTest
 		assertTrue(kodai.getEffects().contains("water weakness"));
 		// Base 24; magic damage 15 + 3 + 3 + 3 + 5 + 1 + 5 + 2 + 5 = 42%, +4% Augury: floor(24 x 1.46) = 35; +40% of 24 = 9
 		assertEquals(35 + 9, kodai.getMaxHit());
-		// No weakness: Fire Surge (or any surge), 35
+		// No weakness at 99 Magic: Ice Barrage (base 30, 5t) beats Fire Surge (base 24, 5t): floor(30 x 1.46) = 43
 		WeaponScore plain = WeaponRanker.rank(bank, PLAIN).best(GearStyle.MAGIC).get(0);
-		assertEquals(35, plain.getMaxHit());
-		assertTrue(plain.getUsing().endsWith("Surge"));
+		assertEquals(43, plain.getMaxHit());
+		assertEquals("Ice Barrage", plain.getUsing());
+	}
+
+	@Test
+	public void flatArmourWildernessWeaponsAndVirtusAncients()
+	{
+		// Sulphur Nagua (-4 flat armour): twin weapons (Sulphur blades, Dual macuahuitl) double-dip +4 per hitsplat
+		Target sulphurNagua = Target.builder().name("Sulphur Nagua").defenceLevel(40).magicLevel(50)
+			.defStab(50).defSlash(50).defCrush(10).defMagic(200).size(2).flatArmour(-4).build();
+		OwnedGear naguaBank = WikiGear.bank("Sulphur blades", "Abyssal whip");
+		WeaponScore blades = score(WeaponRanker.rank(naguaBank, sulphurNagua).best(GearStyle.MELEE), "Sulphur blades");
+		WeaponScore bladesFlat0 = score(WeaponRanker.rank(naguaBank, sulphurNagua.toBuilder().flatArmour(0).build())
+			.best(GearStyle.MELEE), "Sulphur blades");
+		assertEquals("Twin weapon gains +8 combined max hit against -4 flat armour",
+			bladesFlat0.getMaxHit() + 8, blades.getMaxHit());
+		assertTrue("Negative flat armour strongly boosts twin weapon DPS", blades.getDps() > bladesFlat0.getDps() + 2.0);
+		// Positive flat armour reduces melee DPS, while Magic intentionally ignores flat armour
+		Target armoured = PLAIN.toBuilder().flatArmour(4).build();
+		OwnedGear both = WikiGear.bank("Abyssal whip", "Kodai wand");
+		assertTrue(WeaponRanker.rank(both, armoured).best(GearStyle.MELEE).get(0).getDps()
+			< WeaponRanker.rank(both, PLAIN).best(GearStyle.MELEE).get(0).getDps());
+		assertEquals(WeaponRanker.rank(both, armoured).best(GearStyle.MAGIC).get(0).getDps(),
+			WeaponRanker.rank(both, PLAIN).best(GearStyle.MAGIC).get(0).getDps(), 1e-12);
+
+		// Wilderness weapons: +50% acc & dmg ONLY on Wilderness targets (melee, ranged, powered & autocast magic)
+		Target wildy = PLAIN.toBuilder().wilderness(true).build();
+		OwnedGear wildyBank = WikiGear.bank("Ursine chainmace", "Abyssal whip", "Webweaver bow", "Armadyl crossbow",
+			"Dragon bolts", "Accursed sceptre", "Accursed sceptre (a)", "Kodai wand", "Slayer helmet (i)");
+		WeaponScore maceWildy = WeaponRanker.rank(wildyBank, wildy).best(GearStyle.MELEE).get(0);
+		WeaponScore maceSafe = score(WeaponRanker.rank(wildyBank, PLAIN).best(GearStyle.MELEE), "Ursine chainmace");
+		assertEquals("Ursine chainmace", maceWildy.getName());
+		assertTrue(maceWildy.getEffects().contains("wilderness"));
+		assertFalse(maceSafe.getEffects().contains("wilderness"));
+		assertTrue(maceWildy.getDps() > maceSafe.getDps() * 1.4);
+
+		WeaponScore bowWildy = WeaponRanker.rank(wildyBank, wildy).best(GearStyle.RANGED).get(0);
+		assertEquals("Webweaver bow", bowWildy.getName());
+		assertTrue(bowWildy.getEffects().contains("wilderness"));
+
+		WeaponScore sceptreWildy = WeaponRanker.rank(wildyBank, wildy).best(GearStyle.MAGIC).get(0);
+		assertTrue(sceptreWildy.getName(), sceptreWildy.getName().startsWith("Accursed sceptre"));
+		assertTrue(sceptreWildy.getEffects().contains("wilderness"));
+
+		// Virtus robes add +3% magic damage per piece specifically to Ancient Magicks
+		OwnedGear virtus = new OwnedGear(true, WikiGear.all("Kodai wand", "Virtus mask", "Virtus robe top",
+			"Virtus robe bottom"), Levels.MAXED);
+		WeaponScore virtusScore = WeaponRanker.rank(virtus, PLAIN).best(GearStyle.MAGIC).get(0);
+		assertEquals("Ice Barrage", virtusScore.getUsing());
+		assertTrue(virtusScore.getEffects().contains("Virtus"));
+		// Kodai +15%, Virtus base 1+1+1 = +3%, Virtus Ancient passive +9%, Augury +4% = +31%: floor(30 * 1.31) = 39
+		assertEquals(39, virtusScore.getMaxHit());
 	}
 
 	@Test
@@ -455,8 +505,8 @@ public class WeaponRankerTest
 			assertTrue(style.toString(), WeaponRanker.rank(low, PLAIN).best(style).get(0).getDps()
 				< WeaponRanker.rank(maxed, PLAIN).best(style).get(0).getDps());
 		}
-		// At 70 Magic the best spell is a wave
-		assertTrue(WeaponRanker.rank(low, PLAIN).best(GearStyle.MAGIC).get(0).getUsing().endsWith("Wave"));
+		// At 70 Magic (+4 potion = 74), Ice Burst (70 Magic, base 22) beats Earth Wave (base 19)
+		assertEquals("Ice Burst", WeaponRanker.rank(low, PLAIN).best(GearStyle.MAGIC).get(0).getUsing());
 		assertEquals(Levels.MAXED, Levels.of(0, -1, 0, 0));
 	}
 

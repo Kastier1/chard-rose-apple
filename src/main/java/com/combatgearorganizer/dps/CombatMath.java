@@ -122,6 +122,39 @@ public final class CombatMath
 		return hitChance * (maxHit / 2.0 + 1.0 / (maxHit + 1));
 	}
 
+	/**
+	 * Average damage of one melee or ranged hitsplat against a target with {@code flatArmour} ("Flat armour":
+	 * subtracted from every successful hitsplat, clamped at 0; negative flat armour adds flat damage to every
+	 * successful hit). Magic attacks ignore flat armour and use {@link #averageHit(double, int)}.
+	 */
+	public static double averageHit(double hitChance, int maxHit, int flatArmour)
+	{
+		if (maxHit <= 0)
+		{
+			return 0;
+		}
+		if (flatArmour == 0)
+		{
+			return averageHit(hitChance, maxHit);
+		}
+		if (flatArmour < 0)
+		{
+			return hitChance * (maxHit / 2.0 + 1.0 / (maxHit + 1) - flatArmour);
+		}
+		if (flatArmour >= maxHit)
+		{
+			return 0;
+		}
+		int top = maxHit - flatArmour;
+		return hitChance * (top * (top + 1) / (2.0 * (maxHit + 1)));
+	}
+
+	/** Displayed max hit of one melee/ranged hitsplat after flat armour. */
+	public static int adjustedMaxHit(int maxHit, int flatArmour)
+	{
+		return maxHit <= 0 ? 0 : Math.max(0, maxHit - flatArmour);
+	}
+
 	/** Damage per second from the average damage per attack and the attack speed in ticks. */
 	public static double dps(double averagePerAttack, int speedTicks)
 	{

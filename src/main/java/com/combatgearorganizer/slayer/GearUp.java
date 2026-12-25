@@ -52,6 +52,12 @@ public final class GearUp
 	/** The monster for the DPS maths, or null when the data has no defence stats for it. */
 	public static Target target(SlayerLocationData.Variant v)
 	{
+		return target(v, false);
+	}
+
+	/** The monster for the DPS maths, optionally flagged as a Wilderness trip (enables +50% Wilderness weapons). */
+	public static Target target(SlayerLocationData.Variant v, boolean wilderness)
+	{
 		SlayerLocationData.Combat c = v.getCombat();
 		if (c == null)
 		{
@@ -74,6 +80,8 @@ public final class GearUp
 			.attributes(v.getAttributes() != null ? new HashSet<>(v.getAttributes()) : java.util.Collections.emptySet())
 			.weakElement(weak != null ? weak.getElement() : null)
 			.weakPercent(weak != null && weak.getPercent() != null ? weak.getPercent() : 0)
+			.flatArmour(c.getFlatArmour())
+			.wilderness(wilderness)
 			.build();
 	}
 
@@ -83,7 +91,12 @@ public final class GearUp
 	 */
 	public static List<Row> rows(OwnedGear owned, SlayerLocationData.Variant v)
 	{
-		Target target = target(v);
+		return rows(owned, v, false);
+	}
+
+	public static List<Row> rows(OwnedGear owned, SlayerLocationData.Variant v, boolean wilderness)
+	{
+		Target target = target(v, wilderness);
 		List<Row> rows = new ArrayList<>();
 		if (target == null)
 		{

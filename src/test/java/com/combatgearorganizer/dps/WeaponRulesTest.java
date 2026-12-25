@@ -79,6 +79,19 @@ public class WeaponRulesTest
 		assertFalse(WeaponRules.castsMagicDart("Kodai wand"));
 		assertTrue(WeaponRules.isPurgingStaff("Purging staff"));
 		assertFalse(WeaponRules.isPurgingStaff("Master wand"));
+		assertTrue(WeaponRules.isTwinMelee("Sulphur blades"));
+		assertTrue(WeaponRules.isTwinMelee("Glacial temotli"));
+		assertTrue(WeaponRules.isTwinMelee("Earthbound tecpatl"));
+		assertTrue(WeaponRules.isTwinMelee("Torag's hammers"));
+		assertFalse(WeaponRules.isTwinMelee("Abyssal whip"));
+		assertTrue(WeaponRules.isWildernessWeapon("Ursine chainmace"));
+		assertTrue(WeaponRules.isWildernessWeapon("Webweaver bow"));
+		assertTrue(WeaponRules.isWildernessWeapon("Accursed sceptre"));
+		assertTrue(WeaponRules.isWildernessWeapon("Accursed sceptre (a)"));
+		assertFalse(WeaponRules.isWildernessWeapon("Ursine chainmace (u)"));
+		assertFalse(WeaponRules.isWildernessWeapon("Accursed sceptre (au)"));
+		assertTrue(WeaponRules.isVirtusPiece("Virtus robe top"));
+		assertFalse(WeaponRules.isVirtusPiece("Ancestral robe top"));
 	}
 
 	@Test

@@ -442,7 +442,7 @@ public class SlayerHelper
 		final SlayerPanel sp = panel;
 		String selectedVariant = sp != null ? sp.getSelectedVariant() : null;
 		LoadoutPanel.State next = new LoadoutPanel.State(true, lastState, lastVariants, selectedVariant,
-			wornGear, quiverAmmo, ownedGear);
+			wornGear, quiverAmmo, ownedGear, isCurrentTripWildernessOnly());
 		if (!next.equals(lastLoadoutState))
 		{
 			lastLoadoutState = next;
@@ -826,8 +826,9 @@ public class SlayerHelper
 			p.showTask(state, info, variants, locations, task != null, spAvailable, clog, items, view);
 			if (lp != null)
 			{
+				boolean wildernessOnly = !locations.isEmpty() && locations.stream().allMatch(LocationOption::isWilderness);
 				lp.update(new LoadoutPanel.State(true, state, variants, p.getSelectedVariant(),
-					wornSnapshot, quiverSnapshot, gear));
+					wornSnapshot, quiverSnapshot, gear, wildernessOnly));
 			}
 		});
 	}

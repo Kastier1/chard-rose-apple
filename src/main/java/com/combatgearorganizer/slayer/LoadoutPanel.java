@@ -118,7 +118,7 @@ public class LoadoutPanel extends JPanel
 	public static class State
 	{
 		public static final State LOGGED_OUT = new State(false, SlayerTaskState.NONE, Collections.emptyList(),
-			null, Collections.emptyMap(), null, OwnedGear.NONE);
+			null, Collections.emptyMap(), null, OwnedGear.NONE, false);
 
 		boolean loggedIn;
 		SlayerTaskState task;
@@ -128,6 +128,28 @@ public class LoadoutPanel extends JPanel
 		Map<GearSlot, GearPiece> worn;
 		GearPiece quiverAmmo;
 		OwnedGear ownedGear;
+		/** True when every place for this task/trip is in the Wilderness (enables +50% Wilderness weapons). */
+		boolean wildernessOnly;
+
+		public State(boolean loggedIn, SlayerTaskState task, List<SlayerLocationData.Variant> variants,
+			String selectedVariant, Map<GearSlot, GearPiece> worn, GearPiece quiverAmmo, OwnedGear ownedGear)
+		{
+			this(loggedIn, task, variants, selectedVariant, worn, quiverAmmo, ownedGear, false);
+		}
+
+		public State(boolean loggedIn, SlayerTaskState task, List<SlayerLocationData.Variant> variants,
+			String selectedVariant, Map<GearSlot, GearPiece> worn, GearPiece quiverAmmo, OwnedGear ownedGear,
+			boolean wildernessOnly)
+		{
+			this.loggedIn = loggedIn;
+			this.task = task;
+			this.variants = variants;
+			this.selectedVariant = selectedVariant;
+			this.worn = worn;
+			this.quiverAmmo = quiverAmmo;
+			this.ownedGear = ownedGear;
+			this.wildernessOnly = wildernessOnly;
+		}
 	}
 
 	/** Payload handed to the plugin when the player clicks "Tag task gear". */
@@ -367,7 +389,7 @@ public class LoadoutPanel extends JPanel
 
 			List<SlayerLocationData.Variant> eligible = countableVariants();
 			SlayerLocationData.Variant selected = pickVariant(eligible);
-			Target target = selected != null ? GearUp.target(selected) : null;
+			Target target = selected != null ? GearUp.target(selected, state.isWildernessOnly()) : null;
 
 			if (!state.getTask().hasTask())
 			{

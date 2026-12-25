@@ -111,6 +111,8 @@ public class SlayerLocationData
 		private int heavy;
 		/** Tiles per side; 0 in the file means 1. */
 		private int size;
+		/** Flat armour subtracted from each successful melee/ranged hitsplat (negative adds damage; magic ignores it). */
+		private int flatArmour;
 	}
 
 	@Data

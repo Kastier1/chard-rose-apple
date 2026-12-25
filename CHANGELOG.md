@@ -4,6 +4,12 @@ All notable changes to **Slayer Atlas** are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **DPS accuracy pack**:
+  - **Charged Wilderness weapons**: applies the `+50%` accuracy and damage bonus for `Viggora's`/`Ursine chainmace`, `Craw's`/`Webweaver bow`, and `Thammaron's`/`Accursed sceptre` (powered and autocast `(a)`) on Wilderness-only trips (Krystilia tasks, Revenants, Wilderness bosses) in both the Slayer tab and Loadout tab.
+  - **Flat armour & twin multi-hit weapons**: bundled OSRS Wiki `flat_armour` stats for 28 Slayer monsters (Sulphur/Frost/Earthen Nagua `-4`, Amoxliatl `-2`, Gargoyles `-2`, Shades `-3`, Drakes `+2`/`+3`, Wyrms `+1`/`+2`, etc.), applied to every melee and ranged hitsplat (ignored by magic per OSRS rules), plus twin multi-hit modeling for `Sulphur blades`, `Glacial temotli`, `Earthbound tecpatl`, and `Torag's hammers`.
+  - **Ancient Magicks & Virtus robes**: evaluates Burst/Blitz/Barrage single-target casts on non-powered staves (5 ticks, including with Harmonised nightmare staff) with Virtus robes' `+3%` per piece Ancient Magicks damage bonus.
+
 ## [1.2.2] - 2026-12-24
 
 ### Added

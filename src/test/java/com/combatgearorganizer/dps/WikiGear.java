@@ -97,6 +97,14 @@ public final class WikiGear
 			piece("Purging staff", GearSlot.WEAPON, false, 0, 0, 0, 25, 0, 0, 0, 10f, 5),
 			piece("Trident of the seas", GearSlot.WEAPON, false, 0, 0, 0, 15, 0, 0, 0, 0f, 4),
 			piece("Harmonised nightmare staff", GearSlot.WEAPON, false, 0, 0, 0, 16, 0, 0, 0, 15f, 5),
+			piece("Sulphur blades", GearSlot.WEAPON, true, 0, 72, 0, 0, 0, 64, 0, 0f, 4),
+			piece("Ursine chainmace", GearSlot.WEAPON, false, 4, 0, 84, 0, 0, 79, 0, 0f, 4),
+			piece("Webweaver bow", GearSlot.WEAPON, true, 0, 0, 0, 0, 85, 0, 65, 0f, 4),
+			piece("Accursed sceptre", GearSlot.WEAPON, false, 0, 0, 0, 20, 0, 0, 0, 0f, 4),
+			piece("Accursed sceptre (a)", GearSlot.WEAPON, false, 0, 0, 0, 20, 0, 0, 0, 0f, 5),
+			piece("Virtus mask", GearSlot.HEAD, false, 0, 0, 0, 12, 0, 0, 0, 1f, 0),
+			piece("Virtus robe top", GearSlot.BODY, false, 0, 0, 0, 35, 0, 0, 0, 1f, 0),
+			piece("Virtus robe bottom", GearSlot.LEGS, false, 0, 0, 0, 26, 0, 0, 0, 1f, 0),
 		})
 		{
 			BY_NAME.put(p.getName(), p);

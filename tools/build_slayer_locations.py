@@ -2133,6 +2133,38 @@ VARIANT_MANDATORY_CARRY = {
     ("Wall beasts", "Wall beast"): ("spinyHelmet",),
     ("Wall beasts", "Hole in the wall"): ("spinyHelmet",),
 }
+# Exact non-zero flat armour values from the OSRS Wiki infobox_monster bucket (modifies melee & ranged hitsplats;
+# magic attacks intentionally ignore flat armour). Negative values add flat damage to every successful hitsplat.
+VARIANT_FLAT_ARMOUR = {
+    "Sulphur Nagua": -4,
+    "Frost Nagua": -4,
+    "Earthen Nagua": -4,
+    "Amoxliatl": -2,
+    "Gargoyle": -2,
+    "Grotesque Guardians": -1,
+    "Drake": 2,
+    "Guardian Drake": 3,
+    "Wyrm": 1,
+    "Shadow Wyrm": 2,
+    "Grimy Lizard": -2,
+    "Sulphur Lizard": -1,
+    "Shade": -3,
+    "Loar Shade": -3,
+    "Phrin Shade": -3,
+    "Riyl Shade": -3,
+    "Asyn Shade": -3,
+    "Fiyr Shade": -3,
+    "Urium Shade": -3,
+    "Armoured zombie": 1,
+    "Lizardman brute": -2,
+    "Locust rider": -2,
+    "Otherworldly being": -2,
+    "Jungle spider": -2,
+    "Giant rockslug": 2,
+    "Mutated Terrorbird": -2,
+    "Mutated Tortoise": 1,
+    "Skeleton thug": 1,
+}
 # A place split in two by which monsters are where: (task, place key) -> the new place's key, label, the monsters that
 # move to it, what it needs beyond the place, and its note
 SPLIT_PLACES = {
@@ -2315,6 +2347,9 @@ def variant_fixes(task_name, variants):
             extra = [{"item": key} for key in mandatory_carry if key not in existing_keys]
             if extra:
                 v["carry"] = extra + existing
+        fa = VARIANT_FLAT_ARMOUR.get(v["name"])
+        if fa and v.get("combat") is not None:
+            v["combat"]["flatArmour"] = fa
         if v.get("superiorOf"):
             base = SUPERIOR_OF.get(v["name"], v["superiorOf"])
             v["superiorOf"] = names.get(base.lower(), base)
@@ -2510,6 +2545,9 @@ def stale_overrides(tasks, wiki):
                            ("VARIANT_COMBAT", VARIANT_COMBAT), ("VARIANT_MANDATORY_CARRY", VARIANT_MANDATORY_CARRY)):
         problems += [f"{table} / {task} / {name}: no such monster on the task" for task, name in entries
                      if name not in monsters.get(task, ())]
+    all_monsters = {name for names_set in monsters.values() for name in names_set}
+    problems += [f"VARIANT_FLAT_ARMOUR / {name}: no such monster" for name in VARIANT_FLAT_ARMOUR
+                 if name not in all_monsters]
     for (task, key), (name, *_) in PIN_PLACES.items():
         if name not in monsters.get(task, ()):
             problems.append(f"PIN_PLACES / {task} / {key}: no monster {name!r} on the task")

@@ -13,6 +13,7 @@ import lombok.Value;
  *       like Fire Surge.</li>
  *   <li>Magic Dart (Standard spellbook, 50 Magic).</li>
  *   <li>Arceuus Demonbane spells (Inferior, Superior, Dark Demonbane) and Mark of Darkness (59 Magic).</li>
+ *   <li>Ancient Magicks burst/blitz/barrage spells (single-target DPS).</li>
  * </ul>
  */
 final class StandardSpells
@@ -108,6 +109,39 @@ final class StandardSpells
 		if (magic >= 44)
 		{
 			return new Spell("Inferior Demonbane", null, 16);
+		}
+		return null;
+	}
+
+	/**
+	 * Highest Ancient Magicks combat spell this Magic level can cast ("Ancient Magicks"): Ice Barrage (94, 30),
+	 * Blood Barrage (92, 29), Smoke Barrage (86, 27), Ice Blitz (82, 26), Ice Burst (70, 22), or Blood Burst (68, 21).
+	 */
+	static Spell bestAncient(int magic)
+	{
+		if (magic >= 94)
+		{
+			return new Spell("Ice Barrage", null, 30);
+		}
+		if (magic >= 92)
+		{
+			return new Spell("Blood Barrage", null, 29);
+		}
+		if (magic >= 86)
+		{
+			return new Spell("Smoke Barrage", null, 27);
+		}
+		if (magic >= 82)
+		{
+			return new Spell("Ice Blitz", null, 26);
+		}
+		if (magic >= 70)
+		{
+			return new Spell("Ice Burst", null, 22);
+		}
+		if (magic >= 68)
+		{
+			return new Spell("Blood Burst", null, 21);
 		}
 		return null;
 	}
