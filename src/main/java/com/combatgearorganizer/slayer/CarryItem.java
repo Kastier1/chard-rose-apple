@@ -10,14 +10,75 @@ import java.util.Set;
 import java.util.stream.IntStream;
 import lombok.Getter;
 import net.runelite.api.gameval.ItemID;
+import net.runelite.client.game.ItemVariationMapping;
 
 /**
- * Protection, prayer and storage items worth an inventory slot on a task. Which ones apply to a monster comes from the
- * bundled data (see tools/build_slayer_locations.py, carry_for); the looting bag is added for Wilderness places.
+ * Mandatory Slayer gear/tools plus protection, prayer and storage items worth an inventory slot on a task. Which ones
+ * apply to a monster comes from the bundled data (see tools/build_slayer_locations.py, carry_for and
+ * VARIANT_MANDATORY_CARRY); Karuulm hot-floor boots, Slayer bracelets, and the looting bag are added dynamically.
  */
 @Getter
 public enum CarryItem
 {
+	// Mandatory Slayer finishers and tools (never covered by Slayer helmet)
+	ROCK_HAMMER("rockHammer", "Rock hammer",
+		"Required to finish Gargoyles at low HP (Rock hammer, Rock thrownhammer, or Granite hammer)",
+		true, ItemID.SLAYER_ROCK_HAMMER,
+		ItemID.SLAYER_ROCK_HAMMER, ItemID.SLAYER_ROCK_THROWNHAMMER, ItemID.GRANITE_HAMMER),
+	ICE_COOLER("iceCooler", "Ice cooler",
+		"Required to finish Desert Lizards at low HP",
+		true, ItemID.SLAYER_ICY_WATER, ItemID.SLAYER_ICY_WATER),
+	BAG_OF_SALT("bagOfSalt", "Bag of salt",
+		"Required to finish Rockslugs at low HP",
+		true, ItemID.SLAYER_BAG_OF_SALT, ItemID.SLAYER_BAG_OF_SALT),
+	FUNGICIDE_SPRAY("fungicideSpray", "Fungicide spray",
+		"Required to finish Mutated zygomites at low HP (must have charges)",
+		true, ItemID.SLAYER_SPRAY_PUMP_10,
+		ItemID.SLAYER_SPRAY_PUMP_10, ItemID.SLAYER_SPRAY_PUMP_9, ItemID.SLAYER_SPRAY_PUMP_8,
+		ItemID.SLAYER_SPRAY_PUMP_7, ItemID.SLAYER_SPRAY_PUMP_6, ItemID.SLAYER_SPRAY_PUMP_5,
+		ItemID.SLAYER_SPRAY_PUMP_4, ItemID.SLAYER_SPRAY_PUMP_3, ItemID.SLAYER_SPRAY_PUMP_2,
+		ItemID.SLAYER_SPRAY_PUMP_1),
+	FISHING_EXPLOSIVE("fishingExplosive", "Fishing explosive",
+		"Required to lure Mogres from ominous fishing spots",
+		true, ItemID.FISHING_EXPLOSIVE, ItemID.FISHING_EXPLOSIVE),
+	SLAYER_BELL("slayerBell", "Slayer bell",
+		"Required to lure Molanisks off the cavern walls",
+		true, ItemID.MOLANISK_BELL, ItemID.MOLANISK_BELL),
+	CRYSTAL_CHIME("crystalChime", "Crystal chime",
+		"Required in your inventory to damage Warped creatures",
+		true, ItemID.CRYSTAL_CHIME, ItemID.CRYSTAL_CHIME),
+	BUG_LANTERN("bugLantern", "Lit bug lantern",
+		"Required (lit) to damage Harpie Bug Swarms",
+		true, ItemID.SLAYER_BUGLAN_ON, ItemID.SLAYER_BUGLAN_ON),
+	// Mandatory Slayer protective gear (not covered by Slayer helmet)
+	MIRROR_SHIELD("mirrorShield", "Mirror shield",
+		"Required to block stat-draining gaze (Mirror shield or V's shield; Slayer helmet does not cover this)",
+		true, ItemID.SLAYER_MIRROR_SHIELD, ItemID.SLAYER_MIRROR_SHIELD, ItemID.V_SHIELD),
+	WITCHWOOD_ICON("witchwoodIcon", "Witchwood icon",
+		"Required to block Cave horrors' scream (Slayer helmet does not cover this)",
+		true, ItemID.WITCHWOOD_ICON, ItemID.WITCHWOOD_ICON),
+	SLAYER_GLOVES("slayerGloves", "Slayer gloves",
+		"Blocks Fever spiders' disease and HP damage (Slayer helmet does not cover this)",
+		true, ItemID.DEAL_SLAYER_GLOVES, ItemID.DEAL_SLAYER_GLOVES),
+	INSULATED_BOOTS("insulatedBoots", "Insulated boots",
+		"Reduces electrical/lightning damage (Slayer helmet does not cover this)",
+		true, ItemID.SLAYER_BOOTS, ItemID.SLAYER_BOOTS),
+	BOOTS_OF_STONE("bootsOfStone", "Boots of stone",
+		"Required for the hot Karuulm Slayer Dungeon floor (Boots of stone, Boots of brimstone, or Granite boots)",
+		true, ItemID.BOOTS_OF_STONE, ItemID.BOOTS_OF_STONE, ItemID.BOOTS_OF_BRIMSTONE, ItemID.GRANITE_BOOTS),
+	// Mandatory Slayer headgear (covered by any Slayer helmet)
+	NOSE_PEG("nosePeg", "Nose peg",
+		"Required against Aberrant spectres' stench (any Slayer helmet covers this)",
+		true, ItemID.SLAYER_NOSEPEG, with(ItemID.SLAYER_NOSEPEG, Shields.SLAYER_HELMETS)),
+	EARMUFFS("earmuffs", "Earmuffs",
+		"Blocks sonic scream / halves Warped Terrorbird max hit (any Slayer helmet covers this)",
+		true, ItemID.SLAYER_EARMUFFS, with(ItemID.SLAYER_EARMUFFS, Shields.SLAYER_HELMETS)),
+	FACEMASK("facemask", "Facemask",
+		"Required against Dust and Smoke devils (any Slayer helmet covers this)",
+		true, ItemID.SLAYER_FACEMASK, with(ItemID.SLAYER_FACEMASK, Shields.SLAYER_HELMETS)),
+	SPINY_HELMET("spinyHelmet", "Spiny helmet",
+		"Required against Wall beasts (any Slayer helmet covers this)",
+		true, ItemID.WALLBEAST_SPIKE_HELMET, with(ItemID.WALLBEAST_SPIKE_HELMET, Shields.SLAYER_HELMETS)),
 	// Dragonfire rules from the wiki's Dragonfire page. Either a shield or a potion ticks it: they stack, and super
 	// antifire alone blocks a normal dragon's fire. Vorkath's fire still hits up to 60 through super antifire alone and
 	// 10 through a shield with a regular antifire; only a shield with super antifire blocks it. The Nightmare Zone
@@ -26,7 +87,7 @@ public enum CarryItem
 	DRAGONFIRE("dragonfire", "Dragonfire", "Bring an anti-dragon shield and/or an antifire potion.\nSuper antifire on its"
 		+ " own, or a shield with any antifire, blocks a normal dragon's fire fully.\nVorkath needs a shield and super"
 		+ " antifire together.\nKing Black Dragon needs a shield (super antifire alone won't block its special breaths)",
-		ItemID.ANTIDRAGONBREATHSHIELD, with(Shields.BOTH_BREATHS,
+		true, ItemID.ANTIDRAGONBREATHSHIELD, with(Shields.BOTH_BREATHS,
 		ItemID.ANTIDRAGONBREATHSHIELD, ItemID.NZONE_ANTIDRAGONSHIELD,
 		// Antifire, antifire mix, extended antifire (and mix), super antifire (and mix), extended super (and mix)
 		ItemID._4DOSE1ANTIDRAGON, ItemID._3DOSE1ANTIDRAGON, ItemID._2DOSE1ANTIDRAGON, ItemID._1DOSE1ANTIDRAGON,
@@ -41,35 +102,35 @@ public enum CarryItem
 	WYVERN_SHIELD("wyvernShield", "Icy breath", "Wear an elemental, mind, dragonfire shield, dragonfire ward or ancient"
 		+ " wyvern shield.\nAn anti-dragon shield or antifire potion doesn't help.\nOnly the ancient wyvern shield stops"
 		+ " the freeze",
-		ItemID.WYVERN_SHIELD, with(Shields.BOTH_BREATHS, ItemID.ELEMENTAL_SHIELD, ItemID.ELEMENTAL_MIND_SHIELD)),
+		true, ItemID.WYVERN_SHIELD, with(Shields.BOTH_BREATHS, ItemID.ELEMENTAL_SHIELD, ItemID.ELEMENTAL_MIND_SHIELD)),
 	BONECRUSHER("bonecrusher", "Bonecrusher", "Crushes the bones they always drop, for Prayer XP",
-		ItemID.BONECRUSHER, ItemID.BONECRUSHER, ItemID.BONECRUSHER_NECKLACE),
+		false, ItemID.BONECRUSHER, ItemID.BONECRUSHER, ItemID.BONECRUSHER_NECKLACE),
 	HEAVY_BONESACK("heavyBonesack", "Heavy bonesack",
 		"Stores up to 28 valuable bones (open to auto-collect); can be worn in the cape slot",
-		ItemID.HEAVY_BONESACK, ItemID.HEAVY_BONESACK, ItemID.HEAVY_BONESACK_OPEN),
+		false, ItemID.HEAVY_BONESACK, ItemID.HEAVY_BONESACK, ItemID.HEAVY_BONESACK_OPEN),
 	ASH_SANCTIFIER("ashSanctifier", "Ash sanctifier", "Scatters the demonic ashes they always drop, for Prayer XP",
-		ItemID.ASH_SANCTIFIER, ItemID.ASH_SANCTIFIER),
+		false, ItemID.ASH_SANCTIFIER, ItemID.ASH_SANCTIFIER),
 	ECTOPLASMATOR("ectoplasmator", "Ectoplasmator", "Spectral: Prayer XP for each kill",
-		ItemID.SOUL_WARS_ECTOPLASMATOR, ItemID.SOUL_WARS_ECTOPLASMATOR),
+		false, ItemID.SOUL_WARS_ECTOPLASMATOR, ItemID.SOUL_WARS_ECTOPLASMATOR),
 	HERB_SACK("herbSack", "Herb sack", "Grimy herbs",
-		ItemID.SLAYER_HERB_SACK, ItemID.SLAYER_HERB_SACK, ItemID.SLAYER_HERB_SACK_OPEN,
+		false, ItemID.SLAYER_HERB_SACK, ItemID.SLAYER_HERB_SACK, ItemID.SLAYER_HERB_SACK_OPEN,
 		ItemID.SLAYER_HERB_SACK_SILK, ItemID.SLAYER_HERB_SACK_SILK_OPEN),
 	SEED_BOX("seedBox", "Seed box", "Seeds",
-		ItemID.SEED_BOX, ItemID.SEED_BOX, ItemID.SEED_BOX_OPEN),
+		false, ItemID.SEED_BOX, ItemID.SEED_BOX, ItemID.SEED_BOX_OPEN),
 	// The gem sack is a gem bag combined with a gem tote, and holds the same gems
 	GEM_BAG("gemBag", "Gem bag", "Uncut gems",
-		ItemID.GEM_BAG, ItemID.GEM_BAG, ItemID.GEM_BAG_OPEN, ItemID.GEM_SACK, ItemID.GEM_SACK_OPEN),
+		false, ItemID.GEM_BAG, ItemID.GEM_BAG, ItemID.GEM_BAG_OPEN, ItemID.GEM_SACK, ItemID.GEM_SACK_OPEN),
 	SOUL_BEARER("soulBearer", "Soul bearer", "Ensouled heads",
-		ItemID.ARCEUUS_SOULBEARER, ItemID.ARCEUUS_SOULBEARER),
+		false, ItemID.ARCEUUS_SOULBEARER, ItemID.ARCEUUS_SOULBEARER),
 	// High Level Alchemy: Nature runes (including inside a rune pouch), Bryophyta's staff (charged), or Explorer's ring 4
 	HIGH_ALCHEMY("highAlchemy", "High Alchemy", "Valuable alchables",
-		ItemID.NATURERUNE, ItemID.NATURERUNE, ItemID.LUMBRIDGE_RING_ELITE, ItemID.NATURE_STAFF_CHARGED),
-	BRACELET_OF_SLAUGHTER(null, "Bracelet of slaughter", "25% chance a kill doesn't count — extends top tasks for your goal",
-		ItemID.BRACELET_OF_SLAUGHTER, ItemID.BRACELET_OF_SLAUGHTER),
-	EXPEDITIOUS_BRACELET(null, "Expeditious bracelet", "25% chance a kill counts as two — finishes point/filler tasks faster",
-		ItemID.EXPEDITIOUS_BRACELET, ItemID.EXPEDITIOUS_BRACELET),
+		false, ItemID.NATURERUNE, ItemID.NATURERUNE, ItemID.LUMBRIDGE_RING_ELITE, ItemID.NATURE_STAFF_CHARGED),
+	BRACELET_OF_SLAUGHTER(null, "Bracelet of slaughter", "25% chance a kill doesn't count - extends top tasks for your goal",
+		false, ItemID.BRACELET_OF_SLAUGHTER, ItemID.BRACELET_OF_SLAUGHTER),
+	EXPEDITIOUS_BRACELET(null, "Expeditious bracelet", "25% chance a kill counts as two - finishes point/filler tasks faster",
+		false, ItemID.EXPEDITIOUS_BRACELET, ItemID.EXPEDITIOUS_BRACELET),
 	LOOTING_BAG(null, "Looting bag", "Holds loot in the Wilderness",
-		ItemID.LOOTING_BAG, ItemID.LOOTING_BAG, ItemID.LOOTING_BAG_OPEN);
+		false, ItemID.LOOTING_BAG, ItemID.LOOTING_BAG, ItemID.LOOTING_BAG_OPEN);
 
 	/** The key in the bundled data; null for items the plugin adds itself. */
 	private final String key;
@@ -79,12 +140,14 @@ public enum CarryItem
 	 * per line ("\n").
 	 */
 	private final String reason;
+	/** True for mandatory Slayer tools, finishers, and protective gear; false for optional convenience items. */
+	private final boolean required;
 	/** The picture to show. */
 	private final int iconId;
 	/** Every version that counts as carrying it (open, silklined, necklace, gem sack, each shield and potion dose). */
 	private final int[] itemIds;
 
-	/** Shields that protect against both dragonfire and wyverns' icy breath, in a holder so the constants can use it. */
+	/** Shared item ID sets in a holder so enum constants can reference them during construction. */
 	private static final class Shields
 	{
 		static final int[] BOTH_BREATHS = {
@@ -92,6 +155,9 @@ public enum CarryItem
 			ItemID.DRAGONFIRE_WARD, ItemID.DRAGONFIRE_WARD_UNCHARGED,
 			ItemID.WYVERN_SHIELD, ItemID.WYVERN_SHIELD_UNCHARGED,
 		};
+		/** Every Slayer helmet variant (normal, imbued, recolored, Leagues), from RuneLite's item variation mapping. */
+		static final int[] SLAYER_HELMETS = ItemVariationMapping.getVariations(ItemID.SLAYER_HELM)
+			.stream().mapToInt(Integer::intValue).toArray();
 	}
 
 	private static int[] with(int[] shared, int... more)
@@ -99,11 +165,17 @@ public enum CarryItem
 		return IntStream.concat(IntStream.of(shared), IntStream.of(more)).toArray();
 	}
 
-	CarryItem(String key, String displayName, String reason, int iconId, int... itemIds)
+	private static int[] with(int first, int[] more)
+	{
+		return IntStream.concat(IntStream.of(first), IntStream.of(more)).toArray();
+	}
+
+	CarryItem(String key, String displayName, String reason, boolean required, int iconId, int... itemIds)
 	{
 		this.key = key;
 		this.displayName = displayName;
 		this.reason = reason;
+		this.required = required;
 		this.iconId = iconId;
 		this.itemIds = itemIds;
 	}
@@ -163,10 +235,34 @@ public enum CarryItem
 	public static List<Suggestion> suggest(List<SlayerLocationData.Carry> carry, boolean wildernessOnly,
 		GoalAdvisor.Verdict verdict)
 	{
+		return suggest(carry, wildernessOnly, false, false, verdict);
+	}
+
+	/**
+	 * What to bring for this monster, in a stable order (mandatory items first). Adds {@link #BOOTS_OF_STONE} when
+	 * every place for the trip is in Karuulm Slayer Dungeon, and omits it when the player has completed the Elite
+	 * Kourend &amp; Kebos Diary.
+	 */
+	public static List<Suggestion> suggest(List<SlayerLocationData.Carry> carry, boolean wildernessOnly,
+		boolean karuulmOnly, boolean kourendElite, GoalAdvisor.Verdict verdict)
+	{
 		CarryItem bracelet = braceletFor(verdict);
 		List<Suggestion> out = new ArrayList<>();
 		for (CarryItem item : values())
 		{
+			if (item == BOOTS_OF_STONE)
+			{
+				if (kourendElite)
+				{
+					continue;
+				}
+				boolean inData = carry != null && carry.stream().anyMatch(c -> item.key.equals(c.getItem()));
+				if (karuulmOnly || inData)
+				{
+					out.add(new Suggestion(item, item.displayName + ": " + item.reason));
+				}
+				continue;
+			}
 			if (item == LOOTING_BAG)
 			{
 				if (wildernessOnly)

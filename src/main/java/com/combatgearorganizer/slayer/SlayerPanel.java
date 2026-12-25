@@ -176,6 +176,8 @@ public class SlayerPanel extends JPanel
 	private final Map<Variant, List<GearUp.Row>> gearRows = new IdentityHashMap<>();
 	/** Carry items the player has with them, for the ticks in the Carry row. */
 	private Set<CarryItem> carried = EnumSet.noneOf(CarryItem.class);
+	/** Whether the player has completed the Elite Kourend & Kebos Diary (skips Karuulm Boots of stone). */
+	private boolean kourendElite;
 	private Route route = Route.NONE;
 	/** Holds the route line, so it can change without redrawing the panel. */
 	private final JPanel routeSlot = new JPanel(new BorderLayout());
@@ -1112,26 +1114,46 @@ public class SlayerPanel extends JPanel
 			? locations.stream().filter(l -> selected.getPlaces().contains(l.getKey())).collect(Collectors.toList())
 			: locations;
 		boolean wildernessOnly = !trip.isEmpty() && trip.stream().allMatch(LocationOption::isWilderness);
+		boolean karuulmOnly = !trip.isEmpty() && trip.stream().allMatch(SlayerPanel::isKaruulmPlace);
 		List<CarryItem.Suggestion> suggestions = CarryItem.suggest(selected.getCarry(), wildernessOnly,
-			previewing ? null : goalHint);
+			karuulmOnly, kourendElite, previewing ? null : goalHint);
 		if (suggestions.isEmpty())
 		{
 			return;
 		}
 		List<JComponent> slots = new ArrayList<>();
 		int missing = 0;
+		int missingRequired = 0;
 		for (CarryItem.Suggestion s : suggestions)
 		{
 			boolean have = carried.contains(s.getItem());
-			missing += have ? 0 : 1;
-			String tip = "<html>" + escape(s.getTooltip()).replace("\n", "<br>") + "<br>" + (have ? "You have one with you" : "Not in your inventory or worn") + "</html>";
+			if (!have)
+			{
+				missing++;
+				if (s.getItem().isRequired())
+				{
+					missingRequired++;
+				}
+			}
+			String statusLine = have ? "You have one with you"
+				: s.getItem().isRequired() ? "Required: Not in your inventory or worn"
+				: "Not in your inventory or worn";
+			String tip = "<html>" + escape(s.getTooltip()).replace("\n", "<br>") + "<br>" + statusLine + "</html>";
 			CarrySlot slot = new CarrySlot(s.getItem(), have, tip);
 			icons.setItem(slot, s.getItem().getIconId(), 1);
 			slots.add(slot);
 		}
-		card.add(factRow("Carry", textChip(missing == 0 ? "All with you" : missing + " worth bringing",
-			missing == 0 ? RECOMMENDED_COLOR : ColorScheme.LIGHT_GRAY_COLOR)));
+		String summary = missingRequired > 0 ? missingRequired + " required missing"
+			: missing == 0 ? "All with you" : missing + " worth bringing";
+		Color summaryColor = missingRequired > 0 ? ColorScheme.BRAND_ORANGE
+			: missing == 0 ? RECOMMENDED_COLOR : ColorScheme.LIGHT_GRAY_COLOR;
+		card.add(factRow("Carry", textChip(summary, summaryColor)));
 		card.add(dropGrid(slots));
+	}
+
+	static boolean isKaruulmPlace(LocationOption l)
+	{
+		return "karuulm_slayer_dungeon".equals(l.getKey()) || "boss_alchemical_hydra".equals(l.getKey());
 	}
 
 	/**
@@ -1189,6 +1211,20 @@ public class SlayerPanel extends JPanel
 			return;
 		}
 		carried = EnumSet.copyOf(now.isEmpty() ? EnumSet.noneOf(CarryItem.class) : now);
+		if (showingTask && !compact)
+		{
+			redraw();
+		}
+	}
+
+	/** Whether the player has completed the Elite Kourend & Kebos Diary (omits Karuulm Boots of stone). */
+	public void updateKourendElite(boolean completed)
+	{
+		if (completed == kourendElite)
+		{
+			return;
+		}
+		kourendElite = completed;
 		if (showingTask && !compact)
 		{
 			redraw();

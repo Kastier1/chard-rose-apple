@@ -243,8 +243,16 @@ A side panel shows your current task, kills left, and every place you can do it.
   the better rate on task, whether it's in your collection log, and its value. Drops you haven't logged are faded
   with a dashed outline; logged ones have a small tick. Superiors show their notable drops the same way next to their monster.
   Drop names are matched to items in the first few seconds after you log in; until then they show as text.
-- **Carry** suggests the protection, prayer and storage items worth an inventory slot for the selected monster, and
-  ticks the ones you already have in your inventory or worn:
+- **Carry** suggests mandatory Slayer tools/protection plus prayer and storage items worth an inventory slot for the
+  selected monster, highlights missing required items in orange, and ticks the ones you already have in your inventory
+  or worn (and includes owned ones in **Tag task gear**):
+  - **Mandatory Slayer tools & gear**: Rock hammer / Granite hammer (Gargoyles & Grotesque Guardians), Ice cooler (desert
+    lizards only — not Sulphur/Grimy), Bag of salt (Rockslugs), charged Fungicide spray (Mutated zygomites), Fishing
+    explosive (Mogres), Slayer bell (Molanisks), Crystal chime (Warped creatures), Lit bug lantern (Harpie bug swarms),
+    Mirror shield / V's shield (Basilisks & Cockatrice), Witchwood icon (Cave horrors), Slayer gloves (Fever spiders),
+    Insulated boots (Killerwatts & Rune dragons), Boots of stone / brimstone / granite boots (Karuulm Slayer Dungeon,
+    omitted once Elite Kourend & Kebos Diary is complete), plus Nose peg / Earmuffs / Facemask / Spiny helmet (all
+    ticked automatically by any Slayer helmet)
   - **Dragonfire** for dragons that breathe fire (not baby dragons or drakes, whose breath you can step away from):
     an anti-dragon shield (or dragonfire shield, dragonfire ward or ancient wyvern shield) or any antifire potion or
     mix ticks it. A shield with antifire, or super antifire on its own, blocks a normal dragon's fire fully;

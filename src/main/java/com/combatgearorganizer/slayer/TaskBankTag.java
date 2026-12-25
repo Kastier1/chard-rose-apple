@@ -57,6 +57,18 @@ public final class TaskBankTag
 	public static Result build(WeaponScore recommended, SlayerLocationData.Variant variant,
 		boolean wildernessOnly, Set<Integer> ownedItemIds)
 	{
+		return build(recommended, variant, wildernessOnly, false, false, ownedItemIds);
+	}
+
+	/**
+	 * Collects recommended gear item IDs and owned Carry item IDs (including mandatory Slayer items) for the given
+	 * monster variant, and arranges them into a clean 8-column Bank Tags layout. Skips any Carry item already satisfied
+	 * by a piece in the recommended gear rows (for example, Slayer helmet covering nose peg/facemask/earmuffs/spiny
+	 * helmet, or Dragonfire shield covering dragonfire protection).
+	 */
+	public static Result build(WeaponScore recommended, SlayerLocationData.Variant variant,
+		boolean wildernessOnly, boolean karuulmOnly, boolean kourendElite, Set<Integer> ownedItemIds)
+	{
 		Set<Integer> owned = ownedItemIds == null ? Collections.emptySet() : ownedItemIds;
 		Set<Integer> gearSet = new LinkedHashSet<>();
 		int iconId = -1;
@@ -97,8 +109,13 @@ public final class TaskBankTag
 		Set<Integer> carrySet = new LinkedHashSet<>();
 		if (variant != null)
 		{
-			for (CarryItem.Suggestion suggestion : CarryItem.suggest(variant.getCarry(), wildernessOnly))
+			for (CarryItem.Suggestion suggestion : CarryItem.suggest(variant.getCarry(), wildernessOnly,
+				karuulmOnly, kourendElite, null))
 			{
+				if (alreadyInGear(suggestion.getItem(), gearSet))
+				{
+					continue;
+				}
 				Integer ownedCarryId = firstOwnedId(suggestion.getItem(), owned);
 				if (ownedCarryId != null && !gearSet.contains(ownedCarryId))
 				{
@@ -118,6 +135,23 @@ public final class TaskBankTag
 		allIds.addAll(carryIds);
 
 		return new Result(gearIds, carryIds, allIds, iconId, buildLayout(gearIds, carryIds));
+	}
+
+	/** True when any item satisfying {@code item} is already included in the recommended gear rows. */
+	private static boolean alreadyInGear(CarryItem item, Set<Integer> gearSet)
+	{
+		if (item == null || gearSet.isEmpty())
+		{
+			return false;
+		}
+		for (int id : item.getItemIds())
+		{
+			if (gearSet.contains(id))
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Picks the concrete version of a CarryItem that the player owns (bank, worn, or inventory), or null. */

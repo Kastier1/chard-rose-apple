@@ -4,6 +4,9 @@ All notable changes to **Slayer Atlas** are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Mandatory Slayer items in `Carry` & `Tag task gear`**: surfaces required Slayer finishers, tools, and protective gear (Rock hammer / Granite hammer, Ice coolers on desert lizards only, Bag of salt, charged Fungicide spray, Fishing explosive, Slayer bell, Crystal chime, Lit bug lantern, Mirror shield / V's shield, Witchwood icon, Slayer gloves, Insulated boots, Karuulm Boots of stone / brimstone / granite boots with Elite Kourend Diary awareness, plus Nose peg / Earmuffs / Facemask / Spiny helmet automatically ticked by any Slayer helmet) with an orange `N required missing` indicator and automatic inclusion (deduplicated against worn/recommended gear) in the 1-click `slayer-task` Bank Tag tab.
+
 ## [1.2.1] - 2026-12-23
 
 ### Added

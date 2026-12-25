@@ -400,7 +400,10 @@ ALCH_EVERY = 15
 BREATH_CARRY = [("Dragonfire", "dragonfire"), ("Icy breath", "wyvernShield")]
 # Drakes' volcanic breath counts as dragonfire, but they don't need protection: a step aside dodges it (wiki Drake page)
 NO_BREATH_PROTECTION = {"Drake"}
-CARRY_KEYS = ({"bonecrusher", "heavyBonesack", "ashSanctifier", "ectoplasmator", "highAlchemy"}
+CARRY_KEYS = ({"bonecrusher", "heavyBonesack", "ashSanctifier", "ectoplasmator", "highAlchemy",
+               "rockHammer", "iceCooler", "bagOfSalt", "fungicideSpray", "fishingExplosive", "slayerBell",
+               "crystalChime", "bugLantern", "mirrorShield", "witchwoodIcon", "slayerGloves", "insulatedBoots",
+               "bootsOfStone", "nosePeg", "earmuffs", "facemask", "spinyHelmet"}
               | {k for _, k in BREATH_CARRY}
               | {k for k, _, _ in CARRY_BY_DROP})
 
@@ -2071,6 +2074,65 @@ VARIANT_COMBAT = {
     ("Ghosts", "Revenant knight"): {"attackStyle": _REV_ATTACK, "hidePrayer": True},
     ("Ghosts", "Revenant dragon"): {"attackStyle": _REV_ATTACK, "hidePrayer": True},
 }
+# Mandatory Slayer equipment, finishers, and protective gear by (task, monster) -> tuple of CarryItem keys.
+# Dragonfire & icy breath are already added in carry_for(); Karuulm hot-floor boots are also added dynamically in
+# CarryItem.suggest() for any Konar task assigned solely to Karuulm Slayer Dungeon (unless Elite Kourend Diary is done).
+VARIANT_MANDATORY_CARRY = {
+    # Finishers and Slayer tools (never covered by Slayer helmet)
+    ("Gargoyles", "Gargoyle"): ("rockHammer",),
+    ("Gargoyles", "Marble gargoyle"): ("rockHammer",),
+    ("Gargoyles", "Grotesque Guardians"): ("rockHammer",),
+    ("Lizards", "Small Lizard"): ("iceCooler",),
+    ("Lizards", "Desert Lizard"): ("iceCooler",),
+    ("Lizards", "Lizard"): ("iceCooler",),
+    ("Lizards", "Sulphur Lizard"): ("bootsOfStone",),
+    ("Rockslugs", "Rockslug"): ("bagOfSalt",),
+    ("Rockslugs", "Giant rockslug"): ("bagOfSalt",),
+    ("Mutated zygomites", "Zygomite"): ("fungicideSpray",),
+    ("Mutated zygomites", "Ancient Zygomite"): ("fungicideSpray",),
+    ("Mogres", "Mogre"): ("fishingExplosive",),
+    ("Ogres", "Mogre"): ("fishingExplosive",),
+    ("Molanisks", "Molanisk"): ("slayerBell",),
+    ("Warped creatures", "Warped Terrorbird"): ("crystalChime", "earmuffs"),
+    ("Warped creatures", "Warped Tortoise"): ("crystalChime",),
+    ("Warped creatures", "Mutated Terrorbird"): ("crystalChime", "earmuffs"),
+    ("Warped creatures", "Mutated Tortoise"): ("crystalChime",),
+    ("Harpie bug swarms", "Harpie Bug Swarm"): ("bugLantern",),
+    # Protective gear (not covered by Slayer helmet)
+    ("Basilisks", "Basilisk"): ("mirrorShield",),
+    ("Basilisks", "Basilisk Knight"): ("mirrorShield",),
+    ("Basilisks", "Monstrous basilisk"): ("mirrorShield",),
+    ("Basilisks", "Basilisk Sentinel"): ("mirrorShield",),
+    ("Cockatrice", "Cockatrice"): ("mirrorShield",),
+    ("Cockatrice", "Moonlight Cockatrice"): ("mirrorShield",),
+    ("Cockatrice", "Cockathrice"): ("mirrorShield",),
+    ("Cave horrors", "Cave horror"): ("witchwoodIcon",),
+    ("Cave horrors", "Cave abomination"): ("witchwoodIcon",),
+    ("Fever spiders", "Fever spider"): ("slayerGloves",),
+    ("Killerwatts", "Killerwatt"): ("insulatedBoots",),
+    ("Metal dragons", "Rune dragon"): ("insulatedBoots",),
+    ("Drakes", "Drake"): ("bootsOfStone",),
+    ("Drakes", "Guardian Drake"): ("bootsOfStone",),
+    ("Hydras", "Hydra"): ("bootsOfStone",),
+    ("Hydras", "Alchemical Hydra"): ("bootsOfStone",),
+    ("Hydras", "Colossal Hydra"): ("bootsOfStone",),
+    # Protective headgear (covered by any Slayer helmet)
+    ("Aberrant spectres", "Aberrant spectre"): ("nosePeg",),
+    ("Aberrant spectres", "Deviant spectre"): ("nosePeg",),
+    ("Aberrant spectres", "Abhorrent spectre"): ("nosePeg",),
+    ("Aberrant spectres", "Repugnant spectre"): ("nosePeg",),
+    ("Banshees", "Banshee"): ("earmuffs",),
+    ("Banshees", "Twisted Banshee"): ("earmuffs",),
+    ("Banshees", "Screaming banshee"): ("earmuffs",),
+    ("Banshees", "Screaming twisted banshee"): ("earmuffs",),
+    ("Dust devils", "Dust devil"): ("facemask",),
+    ("Dust devils", "Choke devil"): ("facemask",),
+    ("Smoke devils", "Smoke devil"): ("facemask",),
+    ("Smoke devils", "Nuclear smoke devil"): ("facemask",),
+    ("Smoke devils", "Thermonuclear smoke devil"): ("facemask",),
+    ("Wall beasts", "Wall beast"): ("spinyHelmet",),
+    ("Wall beasts", "Hole in the wall"): ("spinyHelmet",),
+}
 # A place split in two by which monsters are where: (task, place key) -> the new place's key, label, the monsters that
 # move to it, what it needs beyond the place, and its note
 SPLIT_PLACES = {
@@ -2246,6 +2308,13 @@ def variant_fixes(task_name, variants):
                 v["style"] = combat_override["style"]
             if combat_override.get("hidePrayer"):
                 v["hidePrayer"] = True
+        mandatory_carry = VARIANT_MANDATORY_CARRY.get((task_name, v["name"]))
+        if mandatory_carry:
+            existing = list(v.get("carry", []))
+            existing_keys = {c["item"] for c in existing}
+            extra = [{"item": key} for key in mandatory_carry if key not in existing_keys]
+            if extra:
+                v["carry"] = extra + existing
         if v.get("superiorOf"):
             base = SUPERIOR_OF.get(v["name"], v["superiorOf"])
             v["superiorOf"] = names.get(base.lower(), base)
@@ -2438,7 +2507,7 @@ def stale_overrides(tasks, wiki):
         elif key in keys[task]:
             problems.append(f"DROP_PLACES / {task} / {key}: still on the task")
     for table, entries in (("VARIANT_REQUIREMENTS", VARIANT_REQUIREMENTS), ("VARIANT_BRING", VARIANT_BRING),
-                           ("VARIANT_COMBAT", VARIANT_COMBAT)):
+                           ("VARIANT_COMBAT", VARIANT_COMBAT), ("VARIANT_MANDATORY_CARRY", VARIANT_MANDATORY_CARRY)):
         problems += [f"{table} / {task} / {name}: no such monster on the task" for task, name in entries
                      if name not in monsters.get(task, ())]
     for (task, key), (name, *_) in PIN_PLACES.items():
