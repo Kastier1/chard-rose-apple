@@ -73,6 +73,8 @@ public final class WeaponRanker
 	/** Spellbook spells take 5 ticks, whatever the staff ("Damage per second/Magic": 3 seconds). */
 	private static final int SPELL_SPEED = 5;
 	private static final int HARMONISED_SPELL_SPEED = 4;
+	/** "Twinflame staff": standard spells cast at 6 ticks with +10% acc/dmg and a 40% second hit on Bolt/Blast/Wave. */
+	private static final int TWINFLAME_SPELL_SPEED = 6;
 	/** Weapons with no speed in the item data are treated as 4-tick weapons. */
 	private static final int DEFAULT_SPEED = 4;
 	/** Dragon darts, assumed loaded in a blowpipe when the player has no darts ("Ammunition": +35 str, +25 atk). */
@@ -134,6 +136,9 @@ public final class WeaponRanker
 			{
 				applyMandatorySlots(atlatlOthers, mandatoryShield, mandatoryNeck);
 			}
+			List<Map<GearSlot, GearPiece>> spellbookOthers = style == GearStyle.MAGIC
+				? magicOthersVariants(others, pieces, target, mandatoryNeck == null, mandatoryShield == null)
+				: null;
 
 			Map<String, WeaponScore> best = new LinkedHashMap<>();
 			String reason = null;
@@ -156,8 +161,19 @@ public final class WeaponRanker
 					reason = reason != null ? reason : (mirrorNeeded ? NEEDS_MIRROR_SHIELD : NEEDS_WYVERN_SHIELD);
 					continue;
 				}
-				Map<GearSlot, GearPiece> weaponOthers = style == GearStyle.RANGED && WeaponRules.isAtlatl(weapon.getName())
-					? atlatlOthers : others;
+				List<Map<GearSlot, GearPiece>> candidateOthers;
+				if (style == GearStyle.RANGED && WeaponRules.isAtlatl(weapon.getName()))
+				{
+					candidateOthers = Collections.singletonList(atlatlOthers);
+				}
+				else if (style == GearStyle.MAGIC && !WeaponRules.isPoweredStaff(weapon.getName()))
+				{
+					candidateOthers = spellbookOthers;
+				}
+				else
+				{
+					candidateOthers = Collections.singletonList(others);
+				}
 				// Hoist per-weapon ammo lookup outside the (helm, salve) loop
 				GearPiece weaponAmmo = null;
 				if (style == GearStyle.RANGED)
@@ -170,20 +186,23 @@ public final class WeaponRanker
 				}
 				String[] why = new String[1];
 				WeaponScore top = null;
-				// Test (none, none), each helm alone, and each salve alone (salve and helm never stack)
-				top = betterScore(top, score(style, weapon, weaponOthers, null, null, owned, target, weaponAmmo,
-					bestDart, castableSpells, usePotions, usePrayer, why));
-				for (GearPiece head : helms)
+				for (Map<GearSlot, GearPiece> weaponOthers : candidateOthers)
 				{
-					top = betterScore(top, score(style, weapon, weaponOthers, head, null, owned, target, weaponAmmo,
+					// Test (none, none), each helm alone, and each salve alone (salve and helm never stack)
+					top = betterScore(top, score(style, weapon, weaponOthers, null, null, owned, target, weaponAmmo,
 						bestDart, castableSpells, usePotions, usePrayer, why));
-				}
-				if (mandatoryNeck == null)
-				{
-					for (GearPiece neck : salves)
+					for (GearPiece head : helms)
 					{
-						top = betterScore(top, score(style, weapon, weaponOthers, null, neck, owned, target, weaponAmmo,
+						top = betterScore(top, score(style, weapon, weaponOthers, head, null, owned, target, weaponAmmo,
 							bestDart, castableSpells, usePotions, usePrayer, why));
+					}
+					if (mandatoryNeck == null)
+					{
+						for (GearPiece neck : salves)
+						{
+							top = betterScore(top, score(style, weapon, weaponOthers, null, neck, owned, target, weaponAmmo,
+								bestDart, castableSpells, usePotions, usePrayer, why));
+						}
 					}
 				}
 				if (top == null)
@@ -458,6 +477,75 @@ public final class WeaponRanker
 			}
 		}
 		return best;
+	}
+
+	/**
+	 * Builds candidate non-weapon gear maps for spellbook magic weapons so items whose value comes from spell passives
+	 * (Elemental amulets, Chaos gauntlets, matching elemental Tomes) are tested even when another piece has higher raw
+	 * stats (like Occult necklace, Tormented bracelet, or Elidinis' ward).
+	 */
+	private static List<Map<GearSlot, GearPiece>> magicOthersVariants(Map<GearSlot, GearPiece> base,
+		List<GearPiece> pieces, Target target, boolean allowNeckSwap, boolean allowShieldSwap)
+	{
+		List<Map<GearSlot, GearPiece>> variants = new ArrayList<>();
+		variants.add(base);
+
+		if (allowNeckSwap)
+		{
+			GearPiece elemNeck = bestElementalAmulet(pieces, target.getWeakElement());
+			if (elemNeck != null && !elemNeck.equals(base.get(GearSlot.NECK)))
+			{
+				Map<GearSlot, GearPiece> withNeck = new EnumMap<>(base);
+				withNeck.put(GearSlot.NECK, elemNeck);
+				variants.add(withNeck);
+			}
+		}
+		if (allowShieldSwap && target.getWeakElement() != null)
+		{
+			String weak = target.getWeakElement();
+			GearPiece tome = bestMatching(pieces, GearSlot.SHIELD, n -> weak.equals(WeaponRules.tomeElement(n)));
+			if (tome != null && !tome.equals(base.get(GearSlot.SHIELD)))
+			{
+				int count = variants.size();
+				for (int i = 0; i < count; i++)
+				{
+					Map<GearSlot, GearPiece> withTome = new EnumMap<>(variants.get(i));
+					withTome.put(GearSlot.SHIELD, tome);
+					variants.add(withTome);
+				}
+			}
+		}
+		GearPiece chaos = bestMatching(pieces, GearSlot.HANDS, WeaponRules::isChaosGauntlets);
+		if (chaos != null && !chaos.equals(base.get(GearSlot.HANDS)))
+		{
+			int count = variants.size();
+			for (int i = 0; i < count; i++)
+			{
+				Map<GearSlot, GearPiece> withChaos = new EnumMap<>(variants.get(i));
+				withChaos.put(GearSlot.HANDS, chaos);
+				variants.add(withChaos);
+			}
+		}
+		return variants;
+	}
+
+	private static GearPiece bestElementalAmulet(List<GearPiece> pieces, String weakElement)
+	{
+		GearPiece all = bestMatching(pieces, GearSlot.NECK, n -> WeaponRules.lower(n).startsWith("elemental amulet"));
+		if (all != null)
+		{
+			return all;
+		}
+		if (weakElement != null)
+		{
+			GearPiece match = bestMatching(pieces, GearSlot.NECK,
+				n -> WeaponRules.elementalAmuletBonus(n, weakElement) > 0);
+			if (match != null)
+			{
+				return match;
+			}
+		}
+		return bestMatching(pieces, GearSlot.NECK, WeaponRules::isElementalAmulet);
 	}
 
 	/** Whether a non-weapon piece contributes offensive stats (or belongs to) {@code style}. */
@@ -1114,6 +1202,12 @@ public final class WeaponRanker
 		double magicDamage = Math.min(100, total.getMagicDamage() * (shadow ? SHADOW_MULTIPLIER : 1));
 		GearPiece shield = worn.get(GearSlot.SHIELD);
 		String tomeElement = shield != null ? WeaponRules.tomeElement(shield.getName()) : null;
+		GearPiece neck = worn.get(GearSlot.NECK);
+		String neckName = neck != null ? neck.getName() : null;
+		GearPiece hands = worn.get(GearSlot.HANDS);
+		boolean chaosGauntlets = hands != null && WeaponRules.isChaosGauntlets(hands.getName());
+		boolean twinflame = !isPowered && WeaponRules.isTwinflameStaff(name);
+		boolean smokeStaff = !isPowered && WeaponRules.isSmokeStaff(name);
 		// Of the dragonbane weapons only the wand is a magic weapon
 		WeaponRules.Bane dragonbane = t.is("dragon") ? WeaponRules.dragonbane(name) : null;
 		long defence = CombatMath.defenceRoll(t.getMagicLevel(), t.getDefMagic());
@@ -1134,27 +1228,34 @@ public final class WeaponRanker
 		}
 		else
 		{
-			int spellSpeed = WeaponRules.isHarmonisedStaff(name) ? HARMONISED_SPELL_SPEED : SPELL_SPEED;
+			int spellSpeed = WeaponRules.isHarmonisedStaff(name) ? HARMONISED_SPELL_SPEED
+				: twinflame ? TWINFLAME_SPELL_SPEED : SPELL_SPEED;
 			if (!t.is("leafy"))
 			{
 				for (StandardSpells.Spell s : castableSpells)
 				{
-					casts.add(new Cast(s.getName(), s.getMaxHit(), s.getElement(), spellSpeed, 0));
+					String sName = s.getName();
+					boolean bolt = sName.endsWith(" Bolt");
+					boolean twinEligible = bolt || sName.endsWith(" Blast") || sName.endsWith(" Wave");
+					casts.add(new Cast(sName, s.getMaxHit(), s.getElement(), spellSpeed, 0,
+						false, false, true, bolt, twinEligible));
 				}
 				if (t.is("demon"))
 				{
 					StandardSpells.Spell db = StandardSpells.bestDemonbane(magic);
 					if (db != null)
 					{
-						// Arceuus Demonbane spells are always 5 ticks (Harmonised staff only speeds up Standard spells)
-						casts.add(new Cast(db.getName(), db.getMaxHit(), null, SPELL_SPEED, 0, true, false));
+						// Arceuus Demonbane spells are always 5 ticks (Harmonised/Twinflame only modify Standard spells)
+						casts.add(new Cast(db.getName(), db.getMaxHit(), null, SPELL_SPEED, 0,
+							true, false, false, false, false));
 					}
 				}
 				StandardSpells.Spell ancient = StandardSpells.bestAncient(magic);
 				if (ancient != null)
 				{
-					// Ancient Magicks are always 5 ticks (Harmonised staff only speeds up Standard spells)
-					casts.add(new Cast(ancient.getName(), ancient.getMaxHit(), null, SPELL_SPEED, 0, false, true));
+					// Ancient Magicks are always 5 ticks (Harmonised/Twinflame only modify Standard spells)
+					casts.add(new Cast(ancient.getName(), ancient.getMaxHit(), null, SPELL_SPEED, 0,
+						false, true, false, false, false));
 				}
 			}
 			if (WeaponRules.castsMagicDart(name))
@@ -1162,7 +1263,7 @@ public final class WeaponRanker
 				int dart = StandardSpells.magicDart(magic, WeaponRules.isEnchantedSlayerStaff(name));
 				if (dart > 0)
 				{
-					casts.add(new Cast("Magic Dart", dart, null, SPELL_SPEED, 0));
+					casts.add(new Cast("Magic Dart", dart, null, SPELL_SPEED, 0, false, false, true, false, false));
 				}
 			}
 			if (casts.isEmpty())
@@ -1201,12 +1302,23 @@ public final class WeaponRanker
 			boolean ancientSpell = cast.ancient;
 			boolean markOfDarkness = demonbaneSpell && magic >= StandardSpells.MARK_OF_DARKNESS_LEVEL;
 			boolean purging = demonbaneSpell && WeaponRules.isPurgingStaff(name);
+			boolean standardStaffBonus = cast.standard && (twinflame || smokeStaff);
+			boolean twinHit = twinflame && cast.twinEligible;
+			int elemAmulet = WeaponRules.elementalAmuletBonus(neckName, element);
+			int chaosBonus = cast.bolt && chaosGauntlets ? 3 : 0;
+			// "Maximum magic hit" Step 1: Chaos gauntlets (+3 on Bolt) and Elemental amulet (+2) add to base max hit
+			int effectiveBase = base + elemAmulet + chaosBonus;
 
 			int eff = CombatMath.effectiveMagicLevel(magic, prayAcc, PERCENT, stance);
 			long roll = CombatMath.times(CombatMath.attackRoll(eff, magicAttack), boost.accuracyNum, boost.accuracyDen);
 			if (wildyWeapon)
 			{
 				roll = CombatMath.times(roll, 150, PERCENT);
+			}
+			if (standardStaffBonus)
+			{
+				// "Twinflame staff", "Smoke battlestaff": +10% accuracy on Standard spellbook spells
+				roll = CombatMath.times(roll, 110, PERCENT);
 			}
 			if (dragonbane != null)
 			{
@@ -1225,9 +1337,10 @@ public final class WeaponRanker
 				roll = CombatMath.times(roll, PERCENT + weakness, PERCENT);
 			}
 			int virtusPct = ancientSpell ? virtusAncientPct : 0;
-			// "Maximum magic hit": Dragon hunter wand (+40%) and Virtus (+3%/piece on Ancients) add before Slayer helm
-			int max = (int) Math.floor(base * (PERCENT + magicDamage + boost.magicDamagePct + prayDmgPct
-				+ dragonbaneDmgPct + virtusPct) / PERCENT + 1e-9);
+			int staffDmgPct = standardStaffBonus ? 10 : 0;
+			// "Maximum magic hit" Step 2: UniqueStaffBonus (+10%), Dragon hunter wand (+40%), Virtus (+3%/piece) add before Slayer helm
+			int max = (int) Math.floor(effectiveBase * (PERCENT + magicDamage + boost.magicDamagePct + prayDmgPct
+				+ dragonbaneDmgPct + virtusPct + staffDmgPct) / PERCENT + 1e-9);
 			if (boost.isHelm())
 			{
 				max = CombatMath.times(max, boost.damageNum, boost.damageDen);
@@ -1246,10 +1359,29 @@ public final class WeaponRanker
 			{
 				max = CombatMath.times(max, 110, PERCENT);
 			}
-			max += base * weakness / PERCENT;
+			max += effectiveBase * weakness / PERCENT;
 
 			double hit = CombatMath.hitChance(roll, defence);
-			double dps = CombatMath.dps(CombatMath.averageHit(hit, max), speed);
+			double average;
+			int shownMax;
+			if (twinHit && max > 0)
+			{
+				// "Twinflame staff": second hit shares the first accuracy roll and deals floor(40% * firstHit)
+				double sum = 0;
+				for (int r = 0; r <= max; r++)
+				{
+					int d1 = r == 0 ? 1 : r;
+					sum += d1 + (d1 * 2) / 5;
+				}
+				average = hit * (sum / (max + 1));
+				shownMax = max + (max * 2) / 5;
+			}
+			else
+			{
+				average = CombatMath.averageHit(hit, max);
+				shownMax = max;
+			}
+			double dps = CombatMath.dps(average, speed);
 			if (best == null || dps > best.getDps())
 			{
 				List<String> fx = new ArrayList<>(effects);
@@ -1272,6 +1404,22 @@ public final class WeaponRanker
 						fx.add(purging ? "2x demonbane" : "demonbane");
 					}
 				}
+				if (twinHit)
+				{
+					fx.add("twinflame");
+				}
+				else if (standardStaffBonus)
+				{
+					fx.add("standard +10%");
+				}
+				if (elemAmulet > 0)
+				{
+					fx.add("elemental amulet");
+				}
+				if (chaosBonus > 0)
+				{
+					fx.add("chaos gauntlets");
+				}
 				if (virtusPct > 0)
 				{
 					fx.add("Virtus");
@@ -1280,7 +1428,7 @@ public final class WeaponRanker
 				{
 					fx.add(element + " weakness");
 				}
-				best = new WeaponScore(GearStyle.MAGIC, weapon.getItemId(), name, dps, max, hit, speed, spell,
+				best = new WeaponScore(GearStyle.MAGIC, weapon.getItemId(), name, dps, shownMax, hit, speed, spell,
 					Collections.unmodifiableList(fx), boost.item, Collections.emptyList());
 			}
 		}
@@ -1328,13 +1476,17 @@ public final class WeaponRanker
 		final int stance;
 		final boolean demonbane;
 		final boolean ancient;
+		final boolean standard;
+		final boolean bolt;
+		final boolean twinEligible;
 
 		Cast(String name, int baseMaxHit, String element, int speed, int stance)
 		{
-			this(name, baseMaxHit, element, speed, stance, false, false);
+			this(name, baseMaxHit, element, speed, stance, false, false, false, false, false);
 		}
 
-		Cast(String name, int baseMaxHit, String element, int speed, int stance, boolean demonbane, boolean ancient)
+		Cast(String name, int baseMaxHit, String element, int speed, int stance, boolean demonbane, boolean ancient,
+			boolean standard, boolean bolt, boolean twinEligible)
 		{
 			this.name = name;
 			this.baseMaxHit = baseMaxHit;
@@ -1343,6 +1495,9 @@ public final class WeaponRanker
 			this.stance = stance;
 			this.demonbane = demonbane;
 			this.ancient = ancient;
+			this.standard = standard;
+			this.bolt = bolt;
+			this.twinEligible = twinEligible;
 		}
 	}
 

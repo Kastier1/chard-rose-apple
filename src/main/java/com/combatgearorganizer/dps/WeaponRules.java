@@ -326,6 +326,54 @@ final class WeaponRules
 		return lower(name).startsWith("harmonised nightmare staff");
 	}
 
+	/**
+	 * "Twinflame staff": 6-tick cast speed, +10% accuracy and damage on Standard spellbook spells, and fires a second
+	 * hit for floor(40% of the first hit) on Bolt, Blast and Wave spells.
+	 */
+	static boolean isTwinflameStaff(String name)
+	{
+		return lower(name).startsWith("twinflame staff");
+	}
+
+	/** "Smoke battlestaff" / "Mystic smoke staff": +10% accuracy and damage on Standard spellbook spells. */
+	static boolean isSmokeStaff(String name)
+	{
+		String n = lower(name);
+		return n.startsWith("smoke battlestaff") || n.startsWith("mystic smoke staff");
+	}
+
+	/** "Chaos gauntlets": +3 base max hit on Bolt spells (added before magic damage and elemental weakness). */
+	static boolean isChaosGauntlets(String name)
+	{
+		return lower(name).startsWith("chaos gauntlets");
+	}
+
+	/**
+	 * "Elemental amulet" (+2 base max hit to all Standard elemental spells) and single-element amulets ("Amulet of
+	 * air/water/earth/fire", +2 to matching element). Added before magic damage and elemental weakness.
+	 */
+	static int elementalAmuletBonus(String name, String element)
+	{
+		if (element == null)
+		{
+			return 0;
+		}
+		String n = lower(name);
+		if (n.startsWith("elemental amulet") || n.startsWith("amulet of " + element))
+		{
+			return 2;
+		}
+		return 0;
+	}
+
+	/** Whether this neck item is an Elemental amulet or one of the four single-element amulets. */
+	static boolean isElementalAmulet(String name)
+	{
+		String n = lower(name);
+		return n.startsWith("elemental amulet") || n.startsWith("amulet of air")
+			|| n.startsWith("amulet of water") || n.startsWith("amulet of earth") || n.startsWith("amulet of fire");
+	}
+
 	/** "Purging staff": doubles Arceuus Demonbane accuracy (+20%/+40% -> +40%/+80%) and Mark of Darkness damage (+25% -> +50%). */
 	static boolean isPurgingStaff(String name)
 	{

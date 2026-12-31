@@ -92,6 +92,15 @@ public class WeaponRulesTest
 		assertFalse(WeaponRules.isWildernessWeapon("Accursed sceptre (au)"));
 		assertTrue(WeaponRules.isVirtusPiece("Virtus robe top"));
 		assertFalse(WeaponRules.isVirtusPiece("Ancestral robe top"));
+		assertTrue(WeaponRules.isTwinflameStaff("Twinflame staff"));
+		assertTrue(WeaponRules.isSmokeStaff("Smoke battlestaff"));
+		assertTrue(WeaponRules.isSmokeStaff("Mystic smoke staff"));
+		assertTrue(WeaponRules.isChaosGauntlets("Chaos gauntlets"));
+		assertEquals(2, WeaponRules.elementalAmuletBonus("Elemental amulet", "water"));
+		assertEquals(2, WeaponRules.elementalAmuletBonus("Elemental amulet", "fire"));
+		assertEquals(2, WeaponRules.elementalAmuletBonus("Amulet of water", "water"));
+		assertEquals(0, WeaponRules.elementalAmuletBonus("Amulet of water", "fire"));
+		assertEquals(0, WeaponRules.elementalAmuletBonus("Occult necklace", "water"));
 	}
 
 	@Test

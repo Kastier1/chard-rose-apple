@@ -301,6 +301,65 @@ public class WeaponRankerTest
 	}
 
 	@Test
+	public void twinflameStaffElementalAmuletChaosGauntletsAndSmokeStaff()
+	{
+		// Water-weak non-demon (e.g. Fire giant: 100% water weakness)
+		Target fireGiant = Target.builder().name("Fire giant").defenceLevel(65).magicLevel(1).defMagic(0)
+			.weakElement("water").weakPercent(100).build();
+
+		// Twinflame staff at 75 Magic (+4 potion = 79) casts Water Wave at 6t with +10% acc/dmg and 40% second hit,
+		// beating Trident of the seas on a water-weak target
+		OwnedGear mid = new OwnedGear(true, WikiGear.all("Twinflame staff", "Trident of the seas",
+			"Elemental amulet", "Occult necklace"), Levels.of(75, 75, 75, 75, 77));
+		List<WeaponScore> magic = WeaponRanker.rank(mid, fireGiant).best(GearStyle.MAGIC);
+		WeaponScore twin = magic.get(0);
+		assertEquals(names(magic), "Twinflame staff", twin.getName());
+		assertEquals("Water Wave", twin.getUsing());
+		assertEquals(6, twin.getSpeed());
+		assertTrue(twin.getEffects().contains("twinflame"));
+		assertTrue(twin.getEffects().contains("water weakness"));
+		assertTrue(twin.getEffects().contains("elemental amulet"));
+		// Recommended automatically picks Elemental amulet (+2 base -> scales with 100% water weakness!) over Occult (+5%)
+		assertTrue(twin.getGear().toString(), twin.getGear().contains("Elemental amulet"));
+		assertTrue(twin.getDps() > score(magic, "Trident of the seas").getDps());
+
+		// Hand check Twinflame + Elemental amulet alone (79 Magic, Augury +4%, +10% Twinflame = +14%, 100% water weakness):
+		// effectiveBase = 20 (Wave) + 2 (Elemental amulet) = 22
+		// primary = floor(22 * 1.14) = 25; + 100% weakness of 22 = 47; second hit = floor(47 * 2 / 5) = 18; total = 65
+		OwnedGear bareTwin = new OwnedGear(true, WikiGear.all("Twinflame staff", "Elemental amulet"),
+			Levels.of(75, 75, 75, 75, 77));
+		WeaponScore bareScore = WeaponRanker.rank(bareTwin, fireGiant).best(GearStyle.MAGIC).get(0);
+		assertEquals(65, bareScore.getMaxHit());
+
+		// Single-element Amulet of water boosts water spells (+2 base) but NOT fire spells
+		Target fireWeak = fireGiant.toBuilder().weakElement("fire").weakPercent(100).build();
+		OwnedGear waterAmulet = new OwnedGear(true, WikiGear.all("Master wand", "Amulet of water"),
+			Levels.of(75, 75, 75, 75, 43));
+		WeaponScore onWater = WeaponRanker.rank(waterAmulet, fireGiant, false, false).best(GearStyle.MAGIC).get(0);
+		WeaponScore onFire = WeaponRanker.rank(waterAmulet, fireWeak, false, false).best(GearStyle.MAGIC).get(0);
+		assertTrue(onWater.getEffects().contains("elemental amulet"));
+		assertFalse(onFire.getEffects().contains("elemental amulet"));
+		assertTrue(onWater.getMaxHit() > onFire.getMaxHit());
+
+		// Chaos gauntlets (+3 base on Bolt spells) stack with Elemental amulet (+2 base) at 50 Magic (no Blast/Wave)
+		OwnedGear boltBank = new OwnedGear(true, WikiGear.all("Smoke battlestaff", "Chaos gauntlets",
+			"Elemental amulet"), Levels.of(50, 50, 50, 35, 43));
+		WeaponScore bolt = WeaponRanker.rank(boltBank, fireGiant, false, false).best(GearStyle.MAGIC).get(0);
+		assertEquals("Water Bolt", bolt.getUsing());
+		assertTrue(bolt.getEffects().contains("chaos gauntlets"));
+		assertTrue(bolt.getEffects().contains("elemental amulet"));
+		assertTrue(bolt.getEffects().contains("standard +10%"));
+		// effectiveBase = 12 (Fire Bolt tier unlocked at 35) + 3 (Chaos) + 2 (Elemental amulet) = 17;
+		// floor(17 * 1.10) = 18; + 100% weakness of 17 = 35
+		assertEquals(35, bolt.getMaxHit());
+
+		// Recommended automatically swaps in Tome of water (+10% multiplicative) over Elidinis' ward (f) (+5%) on Water spells
+		OwnedGear tomeBank = WikiGear.bank("Kodai wand", "Tome of water");
+		WeaponScore withTome = WeaponRanker.rank(tomeBank, fireGiant).best(GearStyle.MAGIC).get(0);
+		assertTrue(withTome.getGear().toString(), withTome.getGear().contains("Tome of water"));
+	}
+
+	@Test
 	public void demonbaneMagicSpellsAndPurgingStaffOnTormentedDemon()
 	{
 		Target tormentedDemon = Target.builder().name("Tormented Demon").defenceLevel(150).magicLevel(255)

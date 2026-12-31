@@ -105,6 +105,12 @@ public final class WikiGear
 			piece("Virtus mask", GearSlot.HEAD, false, 0, 0, 0, 12, 0, 0, 0, 1f, 0),
 			piece("Virtus robe top", GearSlot.BODY, false, 0, 0, 0, 35, 0, 0, 0, 1f, 0),
 			piece("Virtus robe bottom", GearSlot.LEGS, false, 0, 0, 0, 26, 0, 0, 0, 1f, 0),
+			piece("Twinflame staff", GearSlot.WEAPON, false, 7, -1, 28, 12, 0, 22, 0, 0f, 6),
+			piece("Smoke battlestaff", GearSlot.WEAPON, false, 7, -1, 25, 10, 0, 35, 0, 0f, 5),
+			piece("Elemental amulet", GearSlot.NECK, false, 0, 0, 0, 10, 0, 0, 0, 0f, 0),
+			piece("Amulet of water", GearSlot.NECK, false, 0, 0, 0, 10, 0, 0, 0, 0f, 0),
+			piece("Chaos gauntlets", GearSlot.HANDS, false, 0, 0, 0, 0, 0, 0, 0, 0f, 0),
+			piece("Tome of water", GearSlot.SHIELD, false, 0, 0, 0, 8, 0, 0, 0, 0f, 0),
 		})
 		{
 			BY_NAME.put(p.getName(), p);

@@ -4,6 +4,12 @@ All notable changes to **Slayer Atlas** are documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Twinflame staff, Elemental amulets, Chaos gauntlets & Smoke battlestaff in Magic DPS**:
+  - **Twinflame staff**: 6-tick Standard cast speed, `+10%` Standard spellbook accuracy & damage, and exact twin-cast second hit (`floor(40% × first hit)`) on Bolt, Blast, and Wave spells.
+  - **Elemental amulet** (`+2` base max hit to all Standard elemental spells) and single-element amulets (**Amulet of air / water / earth / fire**, `+2` to matching element), applied before `% magic damage`, Slayer helm, and elemental weakness so it scales with all of them, and automatically compared against Occult necklace in *Recommended*.
+  - **Chaos gauntlets** (`+3` base max hit on Bolt spells), **Smoke battlestaff** / **Mystic smoke staff** (`+10%` Standard accuracy & damage), and matching **Tome of fire / water / earth** comparison in *Recommended*.
+
 ## [1.2.3] - 2026-12-31
 
 ### Added
