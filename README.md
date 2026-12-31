@@ -293,6 +293,9 @@ A side panel shows your current task, kills left, and every place you can do it.
     that casts it. No special attacks, set effects, void, or bolt effects.
   - Monster bonuses: demonbane (Arclight and Emberlight +70%, Darklight and Silverlight +60%, burning claws +5%,
     scorching bow +30%, Arceuus Demonbane spells with Mark of Darkness and Purging staff doubling), dragonbane (dragon hunter lance +20%, crossbow +30% accuracy and +25% damage, wand +75% and +40%),
+    elemental magic gear (Twinflame staff 6t +10% standard acc/dmg + 40% second hit on Bolt/Blast/Wave, Smoke
+    battlestaff / Mystic smoke staff +10% standard acc/dmg, Elemental amulet & Amulets of air/water/earth/fire +2 base
+    max hit, Chaos gauntlets +3 Bolt base max hit, and Tome of fire/water/earth +10%),
     charged Wilderness weapons (+50% accuracy and damage on Wilderness trips), flat armour on melee and ranged hitsplats
     (including twin multi-hit weapons: Sulphur blades, Glacial temotli, Earthbound tecpatl, Torag's hammers, Dual
     macuahuitl, Scythe of Vitur; magic ignores flat armour), the keris against kalphites, the leaf-bladed battleaxe against turoth and kurask, silver and blisterwood or
